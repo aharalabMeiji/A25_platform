@@ -46,37 +46,44 @@ void draw() {
 
 void mousePressed() {
   if (displayManager == dP.onContents) {
-    if (gameOptions.get("gameMode")==0) {// game のメニュー画面
+    if (gameOptions.gameMode==0) {// game のメニュー画面
       for (button b : buttons) {
         if (b.mouseOn()) {//メニューをクリックすると選択される。
-          if (b.dictKey.equals("Times") && b.dictInt==game.times10 && gameOptions.get("Times")==game.times10){
+          if (b.dictKey.equals("gameMode")) gameOptions.gameMode=1;
+          else if (b.dictKey.equals("gamePlayer1")) gameOptions.gamePlayer1=b.dictInt;
+          else if (b.dictKey.equals("gamePlayer2")) gameOptions.gamePlayer2=b.dictInt;
+          else if (b.dictKey.equals("gamePlayer3")) gameOptions.gamePlayer3=b.dictInt;
+          else if (b.dictKey.equals("gamePlayer4")) gameOptions.gamePlayer4=b.dictInt;
+          else if (b.dictKey.equals("playerOrder")) gameOptions.playerOrder=b.dictInt;
+          else if (b.dictKey.equals("playoutPolicy")) gameOptions.playoutPolicy=b.dictInt;
+          else if (b.dictKey.equals("numGames") && b.dictInt==game.times10 && gameOptions.numGames ==game.times10){
             game.times10 += 10;
             if (game.times10 == 100) game.times10 = 10;
-            gameOptions.set("Times", game.times10);
-          } else if (b.dictKey.equals("Times") && b.dictInt==game.times100 && gameOptions.get("Times")==game.times100){
+            gameOptions.numGames = game.times10;
+          } else if (b.dictKey.equals("numGames") && b.dictInt==game.times100 && gameOptions.numGames ==game.times100){
             game.times100 += 100;
             if (game.times100 == 1000) game.times100 = 100;
-            gameOptions.set("Times", game.times100);
-          } else if (b.dictKey.equals("Times") && b.dictInt==game.times1000 && gameOptions.get("Times")==game.times1000){
+            gameOptions.numGames = game.times100;
+          } else if (b.dictKey.equals("numGames") && b.dictInt==game.times1000 && gameOptions.numGames ==game.times1000){
             game.times1000 += 1000;
             if (game.times1000 == 11000) game.times1000 = 1000;
-            gameOptions.set("Times", game.times1000);
-          } else if (b.dictKey.equals("Rrate") && gameOptions.get("Rrate")==game.Rrate){
-            game.Rrate ++;
-            if(game.Rrate==6) game.Rrate=1;
-            gameOptions.set("Rrate", game.Rrate);
-          } else if (b.dictKey.equals("Grate") && gameOptions.get("Grate")==game.Grate){
-            game.Grate ++;
-            if(game.Grate==6) game.Grate=1;
-            gameOptions.set("Grate", game.Grate);
-          } else if (b.dictKey.equals("Wrate") && gameOptions.get("Wrate")==game.Wrate){
-            game.Wrate ++;
-            if(game.Wrate==6) game.Wrate=1;
-            gameOptions.set("Wrate", game.Wrate);
-          } else if (b.dictKey.equals("Brate") && gameOptions.get("Brate")==game.Brate){
-            game.Brate ++;
-            if(game.Brate==6) game.Brate=1;
-            gameOptions.set("Brate", game.Brate);
+            gameOptions.numGames = game.times1000;
+          } else if (b.dictKey.equals("conditionalOrderRrate") && gameOptions.conditionalOrderRrate ==game.conditionalOrderRrate){
+            game.conditionalOrderRrate ++;
+            if(game.conditionalOrderRrate==6) game.conditionalOrderRrate=1;
+            gameOptions.conditionalOrderRrate = game.conditionalOrderRrate;
+          } else if (b.dictKey.equals("conditionalOrderGrate ") && gameOptions.conditionalOrderGrate ==game.conditionalOrderGrate ){
+            game.conditionalOrderGrate  ++;
+            if(game.conditionalOrderGrate ==6) game.conditionalOrderGrate =1;
+            gameOptions.conditionalOrderGrate = game.conditionalOrderGrate;
+          } else if (b.dictKey.equals("conditionalOrderWrate ") && gameOptions.conditionalOrderWrate ==game.conditionalOrderWrate ){
+            game.conditionalOrderWrate  ++;
+            if(game.conditionalOrderWrate ==6) game.conditionalOrderWrate =1;
+            gameOptions.set("conditionalOrderWrate ", game.conditionalOrderWrate );
+          } else if (b.dictKey.equals("conditionalOrderBrate ") && gameOptions.conditionalOrderBrate ==game.conditionalOrderBrate ){
+            game.conditionalOrderBrate  ++;
+            if(game.conditionalOrderBrate ==6) game.conditionalOrderBrate =1;
+            gameOptions.set("conditionalOrderBrate ", game.conditionalOrderBrate );
           } else {
             gameOptions.set(b.dictKey, b.dictInt);
           }
@@ -116,10 +123,12 @@ void mousePressed() {
         simulator.StartBoardId = (simulator.StartBoardId + 1)% total;
       }
     }
-    if (gameOptions.get("gameMode")==1) {// simulator のメニュー画面
+    if (gameOptions.gameMode ==1) {// simulator のメニュー画面
       for (button b : buttons) {
         if (b.mouseOn()) {
-          gameOptions.set(b.dictKey, b.dictInt);
+          if (b.dictKey=="gameMode") gameOptions.gameMode = 0;
+          else if (b.dictKey=="gamePlayer1") gameOptions.gamePlayer1 = 1;
+          //gameOptions.set(b.dictKey, b.dictInt);
           if (b.dictKey=="SimMethod" && b.dictInt==1) {
             gameOptions.set("SimTimes", 2);
           } else if (b.dictKey=="SimMethod" && b.dictInt==2) {
@@ -137,22 +146,22 @@ void mousePressed() {
             gameOptions.set("pruning", 2); 
           } else if (b.dictKey=="SimTimes" && (b.dictInt==21 || b.dictInt==22 || b.dictInt==23 || b.dictInt==24)){
             gameOptions.set("pruning", 999); 
-          } else if (b.dictKey.equals("Rrate") && gameOptions.get("Rrate")==simulator.Rrate){
-            simulator.Rrate ++;
-            if(simulator.Rrate==6) simulator.Rrate=1;
-            gameOptions.set("Rrate", simulator.Rrate);
-          } else if (b.dictKey.equals("Grate") && gameOptions.get("Grate")==simulator.Grate){
-            simulator.Grate ++;
-            if(simulator.Grate==6) simulator.Grate=1;
-            gameOptions.set("Grate", simulator.Grate);
-          } else if (b.dictKey.equals("Wrate") && gameOptions.get("Wrate")==simulator.Wrate){
-            simulator.Wrate ++;
-            if(simulator.Wrate==6) simulator.Wrate=1;
-            gameOptions.set("Wrate", simulator.Wrate);
-          } else if (b.dictKey.equals("Brate") && gameOptions.get("Brate")==simulator.Brate){
-            simulator.Brate ++;
-            if(simulator.Brate==6) simulator.Brate=1;
-            gameOptions.set("Brate", simulator.Brate);
+          } else if (b.dictKey.equals("conditionalOrderRrate") && gameOptions.conditionalOrderRrate ==simulator.conditionalOrderRrate){
+            simulator.conditionalOrderRrate ++;
+            if(simulator.conditionalOrderRrate==6) simulator.conditionalOrderRrate=1;
+            gameOptions.set("conditionalOrderRrate", simulator.conditionalOrderRrate);
+          } else if (b.dictKey.equals("conditionalOrderGrate ") && gameOptions.conditionalOrderGrate ==simulator.conditionalOrderGrate ){
+            simulator.conditionalOrderGrate  ++;
+            if(simulator.conditionalOrderGrate ==6) simulator.conditionalOrderGrate =1;
+            gameOptions.set("conditionalOrderGrate ", simulator.conditionalOrderGrate );
+          } else if (b.dictKey.equals("conditionalOrderWrate ") && gameOptions.conditionalOrderWrate ==simulator.conditionalOrderWrate ){
+            simulator.conditionalOrderWrate  ++;
+            if(simulator.conditionalOrderWrate ==6) simulator.conditionalOrderWrate =1;
+            gameOptions.set("conditionalOrderWrate ", simulator.conditionalOrderWrate );
+          } else if (b.dictKey.equals("conditionalOrderBrate ") && gameOptions.conditionalOrderBrate ==simulator.conditionalOrderBrate ){
+            simulator.conditionalOrderBrate  ++;
+            if(simulator.conditionalOrderBrate ==6) simulator.conditionalOrderBrate =1;
+            gameOptions.set("conditionalOrderBrate ", simulator.conditionalOrderBrate );
           }
           return;
         }

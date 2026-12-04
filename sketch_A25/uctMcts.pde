@@ -25,7 +25,7 @@ class uctClass {
   player nextPlayer=null;
   int nnNextPlayer=1;
   int underCalculation=0;
-  float Rrate=1, Grate=1, Wrate=1, Brate=1;
+  float conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;
   int qtyPlayouts=0;
   int[] qtyNodes=null;
   uctClass() {
@@ -71,8 +71,8 @@ class uctClass {
       if (uctOption==2) ret +="paranoid/";
       if (uctOption==3) ret +="hybrid/";
     }
-    if (gameOptions.get("Order")==order.weightedRandom) ret += "O"+gameOptions.get("Rrate")+gameOptions.get("Grate")+gameOptions.get("Wrate")+gameOptions.get("Brate");
-    if (gameOptions.get("Order")==order.inTurn) ret += "Oo";
+    if (gameOptions.playerOrder ==order.weightedRandom) ret += "O"+gameOptions.conditionalOrderRrate +gameOptions.conditionalOrderGrate +gameOptions.conditionalOrderWrate +gameOptions.conditionalOrderBrate ;
+    if (gameOptions.playerOrder ==order.inTurn) ret += "Oo";
     return ret;
   }
 
@@ -80,8 +80,8 @@ class uctClass {
     //println("uctMctsBrain:プレーヤーをランダムエージェントに設定");
     participants = new player[5];
     for (int p=1; p<5; p++) {
-      if (gameOptions.get("Playout")==1) this.participants[p] = new player(p, "random", brainType.Heuristic1);//
-      else if (gameOptions.get("Playout")==2) this.participants[p] = new player(p, "random", brainType.Heuristic2);//
+      if (gameOptions.playoutPolicy==1) this.participants[p] = new player(p, "random", brainType.Heuristic1);//
+      else if (gameOptions.playoutPolicy==2) this.participants[p] = new player(p, "random", brainType.Heuristic2);//
       else this.participants[p] = new player(p, "random", brainType.Random);
     }
     //println("uctMctsBrain:着手可能点を計算しておく");
@@ -96,7 +96,7 @@ class uctClass {
     pl.yellow=-1;
     winPoint=null;
     prize=new prize();
-    order.type=gameOptions.get("Order");// 手番のルール
+    order.type=gameOptions.playerOrder ;// 手番のルール
     order.init();// 手番のルール
     //println("uctMctsBrain:シミュレーション用のサブボード");
     mainBoard = new board();
@@ -116,10 +116,10 @@ class uctClass {
       qtyNodes[d]=0;
     }
     if (order.type==order.weightedRandom){
-      Rrate = order.Rrate;
-      Grate = order.Grate;
-      Wrate = order.Wrate;
-      Brate = order.Brate;
+      conditionalOrderRrate = order.conditionalOrderRrate;
+      conditionalOrderGrate  = order.conditionalOrderGrate ;
+      conditionalOrderWrate  = order.conditionalOrderWrate ;
+      conditionalOrderBrate  = order.conditionalOrderBrate ;
     }
     //uct.rootNodeに子供をぶら下げる
     if (pl.myBoard.attackChanceP()==false) {
@@ -443,22 +443,22 @@ class uctClass {
     float numer=0;
     int denom=0;
     if (nd.onRGWB[1] && nR!=0) {// if (nd.onRGWB[1])
-      numer = Rrate;//1 ここを変えるとバランスが変わる<- order.Rrate からコピー
+      numer = conditionalOrderRrate;//1 ここを変えるとバランスが変わる<- order.conditionalOrderRrate からコピー
       sum += (wR/nR*numer) ;
       denom += numer;
     }
     if (nd.onRGWB[2] && nG!=0) {
-      numer = Grate;//1
+      numer = conditionalOrderGrate ;//1
       sum += (wG/nG*numer);
       denom += numer;
     }
     if (nd.onRGWB[3] && nW!=0) {
-      numer = Wrate;//1
+      numer = conditionalOrderWrate ;//1
       sum += (wW/nW*numer);
       denom += numer;
     }
     if (nd.onRGWB[4] && nB!=0) {
-      numer = Brate;//1
+      numer = conditionalOrderBrate ;//1
       sum += (wB/nB*numer);
       denom += numer;
     }

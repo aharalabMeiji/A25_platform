@@ -53,40 +53,67 @@ class globals {
 
 
 //
-
-IntDict gameOptions = new IntDict(); // 0:PlayGame 1:Simulate
-void initGameOptions() {
-  gameOptions.set("gameMode", 0);
-  gameOptions.set("Player1", 0);
-  gameOptions.set("Player2", 0);
-  gameOptions.set("Player3", 0);
-  gameOptions.set("Player4", 0);
-  gameOptions.set("Order", 0);// 0 Random, 1:Manual, 2:Conditional random, 3:in turn
-  gameOptions.set("Playout", 0);// 0:Random, 1:corner, 2:cross-corner
-  gameOptions.set("Times", 1);// 1:once, 100:100 times, 10000:10000 times
-  gameOptions.set("SimTimes", 2);
-  gameOptions.set("SimMethod", 1);
-  gameOptions.set("expandThreshold", 10);
-  gameOptions.set("depthMax", 4);
-  gameOptions.set("wCancel", 1);
-  gameOptions.set("Absence0R", 0);
-  gameOptions.set("Absence0G", 0);
-  gameOptions.set("Absence0W", 0);
-  gameOptions.set("Absence0B", 0);
-  gameOptions.set("Absence1R", 0);
-  gameOptions.set("Absence1G", 0);
-  gameOptions.set("Absence1W", 0);
-  gameOptions.set("Absence1B", 0);
-  gameOptions.set("chanceNodeOn", 1);
-  gameOptions.set("uctOption", 1);//1: maxn, 2:paranoid , 3:maxn + paranoid
-  gameOptions.set("pruning", 999);
-  gameOptions.set("Rrate", 1);
-  gameOptions.set("Grate", 1);
-  gameOptions.set("Wrate", 1);
-  gameOptions.set("Brate", 1);
+gameOptions gameOptions = new gameOptions();
+class gameOptions{
+  int gameMode = 0; // 0 game, 1 simulation
+  int gamePlayer1 = 0; // 0 random, 1 MC, 2 UCB1,...
+  int gamePlayer2 = 0; // 0 random, 1 MC, 2 UCB1,...
+  int gamePlayer3 = 0; // 0 random, 1 MC, 2 UCB1,...
+  int gamePlayer4 = 0; // 0 random, 1 MC, 2 UCB1,...
+  int playerOrder = 0;// 0 Random, 1:Manual, 2:Conditional random, 3:in turn
+  int conditionalOrderRrate = 1 ;//Conditional random,
+  int conditionalOrderGrate = 1 ;
+  int conditionalOrderWrate = 1 ;
+  int conditionalOrderBrate = 1 ;
+  int playoutPolicy = 0;// 0:Random, 1:corner, 2:cross-corner
+  int numGames = 1; // in game mode,  1:once, 100:100 times, 10000:10000 times
+  int SimTimes = 2;
+  int SimMethod = 1;
+  int expandThreshold = 10;// in each node, the threshold to expand game tree
+  int depthMax = 4;// -> copy to uct.depthMax
+  int wCancel = 1;// in UCT mode, stop loop at termination or not
+  int Absence0R = 0; // 'Otachi' of R player this turn
+  int Absence0G = 0; // 'Otachi' of G player this turn
+  int Absence0W = 0; // 'Otachi' of W player this turn
+  int Absence0B = 0; // 'Otachi' of B player this turn
+  int Absence1R = 0; // 'Otachi' of R player next turn
+  int Absence1G = 0; // 'Otachi' of G player next turn
+  int Absence1W = 0; // 'Otachi' of W player next turn
+  int Absence1B = 0; // 'Otachi' of B player next turn
+  int chanceNodeOn = 1;// use chance node 
+  int uctOption = 1;//1: maxn, 2:paranoid , 3:maxn + paranoid
+  int pruning = 999;/// threshold for pruning
+  void init() {
+    gameMode = 0; // 0 game, 1 simulation
+    gamePlayer1 = 0; // 0 random, 1 MC, 2 UCB1,...
+    gamePlayer2 = 0; // 0 random, 1 MC, 2 UCB1,...
+    gamePlayer3 = 0; // 0 random, 1 MC, 2 UCB1,...
+    gamePlayer4 = 0; // 0 random, 1 MC, 2 UCB1,...
+    playerOrder = 0;// 0 Random, 1:Manual, 2:Conditional random, 3:in turn
+    conditionalOrderRrate = 1 ;//Conditional random,
+    conditionalOrderGrate  = 1 ;
+    conditionalOrderWrate  = 1 ;
+    conditionalOrderBrate  = 1 ;
+    playoutPolicy = 0;// 0:Random, 1:corner, 2:cross-corner
+    Times = 1; // in game mode,  1:once, 100:100 times, 10000:10000 times
+    SimTimes = 2;
+    SimMethod = 1;
+    expandThreshold = 10;// in each node, the threshold to expand game tree
+    depthMax = 4;// -> copy to uct.depthMax
+    wCancel = 1;// in UCT mode, stop loop at termination or not
+    Absence0R = 0; // 'Otachi' of R player this turn
+    Absence0G = 0; // 'Otachi' of G player this turn
+    Absence0W = 0; // 'Otachi' of W player this turn
+    Absence0B = 0; // 'Otachi' of B player this turn
+    Absence1R = 0; // 'Otachi' of R player next turn
+    Absence1G = 0; // 'Otachi' of G player next turn
+    Absence1W = 0; // 'Otachi' of W player next turn
+    Absence1B = 0; // 'Otachi' of B player next turn
+    chanceNodeOn = 1;// use chance node 
+    uctOption = 1;//1: maxn, 2:paranoid , 3:maxn + paranoid
+    pruning = 999;/// threshold for pruning
+  }
 }
-
-
 
 int winPointRule = 1;// 0: 単独勝利のみ勝ち、 1:トップ者で按分、2:トップであれば勝ち
 
@@ -103,7 +130,7 @@ class games {
   int times10=10;
   int times100=100;
   int times1000=1000;
-  int Rrate=1, Grate=1, Wrate=1, Brate=1;
+  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;
 }
 
 // simulators
@@ -115,7 +142,7 @@ class simulators {
   board subBoard;
   uctNode rootNode=null;
   int nextPlayer=1;//1~4
-  int Rrate=1, Grate=1, Wrate=1, Brate=1;
+  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;
   void clearMainBoardSvs(){
     for (int j=0; j<=25; j++) {
       mainBoard.sv[j]=0;
@@ -131,9 +158,9 @@ class simulators {
   void initParticipantsRandom(){
     simulator.Participants = new player[5];
     for (int p=1; p<5; p++) {
-      if (gameOptions.get("Playout")==1) 
+      if (gameOptions.playoutPolicy==1) 
         Participants[p] = new player(p, "random", brainType.Heuristic1);//
-      else if (gameOptions.get("Playout")==2) 
+      else if (gameOptions.playoutPolicy==2) 
         Participants[p] = new player(p, "random", brainType.Heuristic2);//
       else 
         Participants[p] = new player(p, "random", brainType.Random);

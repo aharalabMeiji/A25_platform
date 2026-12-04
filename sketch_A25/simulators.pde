@@ -255,7 +255,7 @@ void fullRandomMC() {
     //数字の色
     simulator.mainBoard.svColor = simulator.nextPlayer;
     simulator.mainBoard.simulatorNumber=0;
-    order.type=gameOptions.get("Order");// 手番の重みづけ設定
+    order.type=gameOptions.playerOrder ;// 手番の重みづけ設定
     order.init();// 手番の重みづけ設定
     simulationManager=sP.setStartBoard;
   } else if (simulationManager == sP.setStartBoard) {
@@ -490,7 +490,7 @@ void UCB1(ucbClass ucb) {
     for (int j=0; j<25; j++) {// copyBoardを使えないか？
       ucb.rootNode.bd[j] = simulator.mainBoard.s[j].col;
     }
-    order.type=gameOptions.get("Order");// 手番の重みづけ設定
+    order.type=gameOptions.playerOrder ;// 手番の重みづけ設定
     order.init();// 手番の重みづけ設定
     if (simulator.mainBoard.attackChanceP()) {//アタックチャンスのための１世代めの追加//UCB1
       simulator.mainBoard.attackChanceP=true;
@@ -850,7 +850,7 @@ void UCT1() {
 
     //盤面データ
     simulator.mainBoard.copyBoardToSub(uct.nextPlayer.myBoard);
-    order.type=gameOptions.get("Order");// 手番の重みづけ設定
+    order.type=gameOptions.playerOrder ;// 手番の重みづけ設定
     order.init();
     // brain 準備
     int answer = uct.mctsBrainPreparation(uct.nextPlayer);

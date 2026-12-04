@@ -1,5 +1,25 @@
 // contents line 750
 
+contents contents = new contents();
+class contents{
+  float top=60, left=utils.hOffset;
+  String buttonText="";
+  contents(){
+  }
+  void show(){
+    if (buttons==null)      buttons = new ArrayList<button>();
+    else       buttons.clear();
+    background(255);
+    fill(0);
+    showMessage("Attack 25 simulator", 20, 20);
+    
+  }
+  void showMessage(String text, int left, int top){
+    textSize(utils.fontSize);
+    textAlign(LEFT, CENTER);
+    text(text, left, top);
+  }
+};
 void showContents() {
   if (buttons==null) {
     buttons = new ArrayList<button>();
@@ -19,7 +39,7 @@ void showContents() {
   buttonMenuGame.setLT(left, top, buttonText);
   buttonMenuGame.setItem("gameMode", 0);
   buttons.add(buttonMenuGame);
-  if (gameOptions.get("gameMode") == 0) fill(255, 0, 0);
+  if (gameOptions.gameMode == 0) fill(255, 0, 0);
   else fill(0);
   text(buttonText, left, top);
   left += (textWidth(buttonText)+20);
@@ -28,7 +48,7 @@ void showContents() {
   buttonMenuSimulation.setLT(left, top, buttonText);
   buttonMenuSimulation.setItem("gameMode", 1);
   buttons.add(buttonMenuSimulation);
-  if (gameOptions.get("gameMode") == 1) fill(255, 0, 0);
+  if (gameOptions.gameMode == 1) fill(255, 0, 0);
   else fill(0);
   text(buttonText, left, top);
   //
@@ -37,18 +57,18 @@ void showContents() {
   //
   top += utils.vStep;
   left=utils.hOffset;
-  if (gameOptions.get("gameMode") == 0) {// Game options
-    // Player1
-    String captionText = "Player1(Red):   ";
+  if (gameOptions.gameMode == 0) {// Game options
+    // gamePlayer1
+    String captionText = "gamePlayer1(Red):   ";
     fill(0);
     text(captionText, left, top);
     left += (textWidth(captionText)+utils.hSpace);
     buttonText = "[Human]";
     button buttonHuman1=new button();
     buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player1", 0);
+    buttonHuman1.setItem("gamePlayer1", 0);
     buttons.add(buttonHuman1);
-    if (gameOptions.get("Player1") == 0) fill(255, 0, 0);
+    if (gameOptions.gamePlayer1== 0) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[H]";
@@ -60,9 +80,9 @@ void showContents() {
     buttonText = "[Random]";
     button buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player1", 1);
+    buttonRandom1.setItem("gamePlayer1", 1);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Player1") == 1) fill(255, 0, 0);
+    if (gameOptions.gamePlayer1 == 1) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[R]";
@@ -74,9 +94,9 @@ void showContents() {
     //buttonText = "[Heuristic]";
     //button buttonHeuristic2=new button();
     //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player1", 2);
+    //buttonHeuristic2.setItem("gamePlayer1", 2);
     ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player1")%10 == 2) fill(255, 0, 0);
+    //if (gameOptions.gamePlayer1%10 == 2) fill(255, 0, 0);
     //else fill(0);
     //fill(200, 200, 200);
     //text(buttonText, left, top);
@@ -85,9 +105,9 @@ void showContents() {
     buttonText = "[UCB]";
     button buttonUCT1=new button();
     buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player1", 3);
+    buttonUCT1.setItem("gamePlayer1", 3);
     buttons.add(buttonUCT1);
-    if (gameOptions.get("Player1")%10 == 3) fill(255, 0, 0);
+    if (gameOptions.gamePlayer1 % 10 == 3) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[B]";
@@ -99,9 +119,9 @@ void showContents() {
     buttonText = "[UCT]";
     button buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player1", 4);
+    buttonUCTMCTS1.setItem("gamePlayer1", 4);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player1")%10==4) fill(255, 0, 0);
+    if (gameOptions.gamePlayer1 % 10==4) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[T]";
@@ -110,15 +130,15 @@ void showContents() {
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
     //
-    buttonText = "[pUCT]";
+    buttonText = "[UCTp]";
     buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player1", 5);
+    buttonUCTMCTS1.setItem("gamePlayer1", 5);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player1")%10==5) fill(255, 0, 0);
+    if (gameOptions.gamePlayer1 % 10==5) fill(255, 0, 0);
     else {
       fill(0);
-      buttonText="[pT]";
+      buttonText="[Tp]";
       buttonUCTMCTS1.setLT(left, top, buttonText);
     }
     text(buttonText, left, top);
@@ -127,9 +147,9 @@ void showContents() {
     buttonText = "[p1Paranoid]";
     button buttonUCTP1PARA=new button();
     buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player1", 6);
+    buttonUCTP1PARA.setItem("gamePlayer1", 6);
     buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player1")%10==6) fill(255, 0, 0);
+    if (gameOptions.gamePlayer1 % 10==6) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[p1Para]";
@@ -138,19 +158,19 @@ void showContents() {
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
 
-    // Player2
+    // gamePlayer2
     top += utils.vStep;
     left=utils.hOffset;
-    captionText = "Player2(Green):";
+    captionText = "gamePlayer2(Green):";
     fill(0);
     text(captionText, left, top);
     left += (textWidth(captionText)+utils.hSpace);
     buttonText = "[Human]";
     buttonHuman1=new button();
     buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player2", 0);
+    buttonHuman1.setItem("gamePlayer2", 0);
     buttons.add(buttonHuman1);
-    if (gameOptions.get("Player2") == 0) fill(255, 0, 0);
+    if (gameOptions.gamePlayer2 == 0) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[H]";
@@ -162,9 +182,9 @@ void showContents() {
     buttonText = "[Random]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player2", 1);
+    buttonRandom1.setItem("gamePlayer2", 1);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Player2") == 1) fill(255, 0, 0);
+    if (gameOptions.gamePlayer2 == 1) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[R]";
@@ -176,9 +196,9 @@ void showContents() {
     //buttonText = "[Heuristic]";
     //buttonHeuristic2=new button();
     //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player2", 2);
+    //buttonHeuristic2.setItem("gamePlayer2", 2);
     ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player2") == 2) fill(255, 0, 0);
+    //if (gameOptions.gamePlayer2 == 2) fill(255, 0, 0);
     //else fill(0);
     //fill(200, 200, 200);
     //text(buttonText, left, top);
@@ -187,9 +207,9 @@ void showContents() {
     buttonText = "[UCB]";
     buttonUCT1=new button();
     buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player2", 3);
+    buttonUCT1.setItem("gamePlayer2", 3);
     buttons.add(buttonUCT1);
-    if (gameOptions.get("Player2") == 3) fill(255, 0, 0);
+    if (gameOptions.gamePlayer2%10 == 3) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[B]";
@@ -202,9 +222,9 @@ void showContents() {
     buttonText = "[UCT]";
     buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player2", 4);
+    buttonUCTMCTS1.setItem("gamePlayer2", 4);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player2")%10==4) fill(255, 0, 0);
+    if (gameOptions.gamePlayer2%10==4) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[T]";
@@ -216,9 +236,9 @@ void showContents() {
     buttonText = "[pUCT]";
     buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player2", 5);
+    buttonUCTMCTS1.setItem("gamePlayer2", 5);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player2")%10==5) fill(255, 0, 0);
+    if (gameOptions.gamePlayer2%10==5) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[pT]";
@@ -230,9 +250,9 @@ void showContents() {
     buttonText = "[p1Paranoid]";
     buttonUCTP1PARA=new button();
     buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player2", 6);
+    buttonUCTP1PARA.setItem("gamePlayer2", 6);
     buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player2")%10==6) fill(255, 0, 0);
+    if (gameOptions.gamePlayer2%10==6) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[p1Para]";
@@ -241,19 +261,19 @@ void showContents() {
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
 
-    // Player3
+    // gamePlayer3
     top += utils.vStep;
     left=utils.hOffset;
-    captionText = "Player3(White):";
+    captionText = "gamePlayer3(White):";
     fill(0);
     text(captionText, left, top);
     left += (textWidth(captionText)+utils.hSpace);
     buttonText = "[Human]";
     buttonHuman1=new button();
     buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player3", 0);
+    buttonHuman1.setItem("gamePlayer3", 0);
     buttons.add(buttonHuman1);
-    if (gameOptions.get("Player3") == 0) fill(255, 0, 0);
+    if (gameOptions.gamePlayer3 == 0) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[H]";
@@ -265,9 +285,9 @@ void showContents() {
     buttonText = "[Random]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player3", 1);
+    buttonRandom1.setItem("gamePlayer3", 1);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Player3") == 1) fill(255, 0, 0);
+    if (gameOptions.gamePlayer3  == 1) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[R]";
@@ -279,9 +299,9 @@ void showContents() {
     //buttonText = "[Heuristic]";
     //buttonHeuristic2=new button();
     //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player3", 2);
+    //buttonHeuristic2.setItem("gamePlayer3", 2);
     ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player3") == 2) fill(255, 0, 0);
+    //if (gameOptions.gamePlayer3  == 2) fill(255, 0, 0);
     //else fill(0);
     //fill(200, 200, 200);
     //text(buttonText, left, top);
@@ -290,9 +310,9 @@ void showContents() {
     buttonText = "[UCB]";
     buttonUCT1=new button();
     buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player3", 3);
+    buttonUCT1.setItem("gamePlayer3", 3);
     buttons.add(buttonUCT1);
-    if (gameOptions.get("Player3") == 3)fill(255, 0, 0);
+    if (gameOptions.gamePlayer3 %10 == 3)fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[B]";
@@ -304,9 +324,9 @@ void showContents() {
     buttonText = "[UCT]";
     buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player3", 4);
+    buttonUCTMCTS1.setItem("gamePlayer3", 4);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player3")%10==4) fill(255, 0, 0);
+    if (gameOptions.gamePlayer3 %10==4) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[T]";
@@ -318,9 +338,9 @@ void showContents() {
     buttonText = "[pUCT]";
     buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player3", 5);
+    buttonUCTMCTS1.setItem("gamePlayer3", 5);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player3")%10==5) fill(255, 0, 0);
+    if (gameOptions.gamePlayer3 %10==5) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[pT]";
@@ -332,9 +352,9 @@ void showContents() {
     buttonText = "[p1Paranoid]";
     buttonUCTP1PARA=new button();
     buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player3", 6);
+    buttonUCTP1PARA.setItem("gamePlayer3", 6);
     buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player3")%10==6) fill(255, 0, 0);
+    if (gameOptions.gamePlayer3 %10==6) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[p1Para]";
@@ -343,19 +363,19 @@ void showContents() {
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
 
-    // Player4
+    // gamePlayer4
     top += utils.vStep;
     left=utils.hOffset;
-    captionText = "Player4(Blue):  ";
+    captionText = "gamePlayer4(Blue):  ";
     fill(0);
     text(captionText, left, top);
     left += (textWidth(captionText)+utils.hSpace);
     buttonText = "[Human]";
     buttonHuman1=new button();
     buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player4", 0);
+    buttonHuman1.setItem("gamePlayer4", 0);
     buttons.add(buttonHuman1);
-    if (gameOptions.get("Player4") == 0) fill(255, 0, 0);
+    if (gameOptions.gamePlayer4 == 0) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[H]";
@@ -367,9 +387,9 @@ void showContents() {
     buttonText = "[Random]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player4", 1);
+    buttonRandom1.setItem("gamePlayer4", 1);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Player4") == 1) fill(255, 0, 0);
+    if (gameOptions.gamePlayer4 == 1) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[R]";
@@ -381,9 +401,9 @@ void showContents() {
     //buttonText = "[Heuristic]";
     //buttonHeuristic2=new button();
     //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player4", 2);
+    //buttonHeuristic2.setItem("gamePlayer4", 2);
     ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player4") == 2) fill(255, 0, 0);
+    //if (gameOptions.gamePlayer4 == 2) fill(255, 0, 0);
     //else fill(0);
     //fill(200, 200, 200);
     //text(buttonText, left, top);
@@ -392,9 +412,9 @@ void showContents() {
     buttonText = "[UCB]";
     buttonUCT1=new button();
     buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player4", 3);
+    buttonUCT1.setItem("gamePlayer4", 3);
     buttons.add(buttonUCT1);
-    if (gameOptions.get("Player4") == 3) fill(255, 0, 0);
+    if (gameOptions.gamePlayer4%10 == 3) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[B]";
@@ -406,9 +426,9 @@ void showContents() {
     buttonText = "[UCT]";
     buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player4", 4);
+    buttonUCTMCTS1.setItem("gamePlayer4", 4);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player4")%10==4) fill(255, 0, 0);
+    if (gameOptions.gamePlayer4%10==4) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[T]";
@@ -420,9 +440,9 @@ void showContents() {
     buttonText = "[pUCT]";
     buttonUCTMCTS1=new button();
     buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player4", 5);
+    buttonUCTMCTS1.setItem("gamePlayer4", 5);
     buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player4")%10==5) fill(255, 0, 0);
+    if (gameOptions.gamePlayer4%10==5) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[pT]";
@@ -434,9 +454,9 @@ void showContents() {
     buttonText = "[p1Paranoid]";
     buttonUCTP1PARA=new button();
     buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player4", 6);
+    buttonUCTP1PARA.setItem("gamePlayer4", 6);
     buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player4")%10==6) fill(255, 0, 0);
+    if (gameOptions.gamePlayer4%10==6) fill(255, 0, 0);
     else {
       fill(0);
       buttonText="[p1Para]";
@@ -445,7 +465,7 @@ void showContents() {
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
 
-    // Order
+    // playerOrder
     top += utils.vStep;
     left=utils.hOffset;
     captionText = "Order:";
@@ -456,9 +476,9 @@ void showContents() {
     buttonText = "[Auto(Random)]";
     buttonHuman1=new button();
     buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Order", order.fullRandom);
+    buttonHuman1.setItem("playerOrder", order.fullRandom);
     buttons.add(buttonHuman1);
-    if (gameOptions.get("Order") == order.fullRandom) fill(255, 0, 0);
+    if (gameOptions.playerOrder  == order.fullRandom) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -466,9 +486,9 @@ void showContents() {
     buttonText = "[Manual]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Order", order.manual);
+    buttonRandom1.setItem("playerOrder", order.manual);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Order") == order.manual) fill(255, 0, 0);
+    if (gameOptions.playerOrder  == order.manual) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -476,9 +496,9 @@ void showContents() {
     buttonText = "[Weighted Random]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Order", order.weightedRandom);
+    buttonRandom1.setItem("playerOrder", order.weightedRandom);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Order") == order.weightedRandom) fill(255, 0, 0);
+    if (gameOptions.playerOrder  == order.weightedRandom) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -486,15 +506,15 @@ void showContents() {
     buttonText = "[in turn]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Order", order.inTurn);
+    buttonRandom1.setItem("playerOrder", order.inTurn);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Order") == order.inTurn) fill(255, 0, 0);
+    if (gameOptions.playerOrder  == order.inTurn) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
 
     // weighted random
-    if (gameOptions.get("Order") == order.weightedRandom){
+    if (gameOptions.playerOrder  == order.weightedRandom){
       top += utils.vStep;
       left=utils.hOffset;
       captionText = "Weight:";
@@ -506,10 +526,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Rrate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderRrate +"]";
       buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Rrate", game.Rrate);
+      buttonRandom1.setItem("conditionalOrderRrate", game.conditionalOrderRrate);
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);
@@ -520,10 +540,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Grate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderGrate +"]";
       buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Grate", game.Grate);
+      buttonRandom1.setItem("conditionalOrderGrate ", game.conditionalOrderGrate );
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);
@@ -534,10 +554,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Wrate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderWrate +"]";
       buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Wrate", game.Wrate);
+      buttonRandom1.setItem("conditionalOrderWrate ", game.conditionalOrderWrate );
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);
@@ -548,10 +568,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Brate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderBrate +"]";
       buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Brate", game.Brate);
+      buttonRandom1.setItem("conditionalOrderBrate ", game.conditionalOrderBrate );
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);
@@ -562,16 +582,16 @@ void showContents() {
     // Times
     top += utils.vStep;
     left=utils.hOffset;
-    captionText = "Times:";
+    captionText = "numGames:";
     fill(0);
     text(captionText, left, top);
     left += (textWidth(captionText)+utils.hSpace);
     buttonText = "[Once]";
     buttonHuman1=new button();
     buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Times", 1);
+    buttonHuman1.setItem("numGames", 1);
     buttons.add(buttonHuman1);
-    if (gameOptions.get("Times") == 1) fill(255, 0, 0);
+    if (gameOptions.numGames  == 1) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -579,9 +599,9 @@ void showContents() {
     buttonText = "["+game.times10+" times]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Times", game.times10);
+    buttonRandom1.setItem("numGames", game.times10);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Times") == game.times10) fill(255, 0, 0);
+    if (gameOptions.numGames  == game.times10) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -589,9 +609,9 @@ void showContents() {
     buttonText = "["+game.times100+" times]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Times", game.times100);
+    buttonRandom1.setItem("numGames", game.times100);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Times") == game.times100) fill(255, 0, 0);
+    if (gameOptions.numGames  == game.times100) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -599,9 +619,9 @@ void showContents() {
     buttonText = "["+game.times1000+" times]";
     buttonRandom1=new button();
     buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Times", game.times1000);
+    buttonRandom1.setItem("numGames", game.times1000);
     buttons.add(buttonRandom1);
-    if (gameOptions.get("Times") == game.times1000) fill(255, 0, 0);
+    if (gameOptions.numGames  == game.times1000) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -696,7 +716,7 @@ void showContents() {
     //text(buttonText, left, top);
     //left += (textWidth(buttonText)+utils.hSpace);
 
-} else if (gameOptions.get("gameMode") == 1) {///////////////////////////////////////// Simulation options
+} else if (gameOptions.gameMode == 1) {///////////////////////////////////////// Simulation options
     fill(0);
     text(utils.filename, utils.mainL+utils.fontSize*22, utils.mainU-utils.fontSize);
     // シミュレーション方法選択
@@ -1112,7 +1132,7 @@ void showContents() {
       }
     }
     //
-    // Playout
+    // playoutPolicy
     top += utils.vStep;
     left=utils.hOffset;
     captionText = "Playout:";
@@ -1123,9 +1143,9 @@ void showContents() {
     buttonText ="[Random]";
     button button1=new button();
     button1.setLT(left, top, buttonText);
-    button1.setItem("Playout", 0);
+    button1.setItem("playoutPolicy", 0);
     buttons.add(button1);
-    if (gameOptions.get("Playout") == 0) fill(255, 0, 0);
+    if (gameOptions.playoutPolicy == 0) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -1133,9 +1153,9 @@ void showContents() {
     buttonText = "[Corner]";
     button1=new button();
     button1.setLT(left, top, buttonText);
-    button1.setItem("Playout", 1);
+    button1.setItem("playoutPolicy", 1);
     buttons.add(button1);
-    if (gameOptions.get("Playout") == 1) fill(255, 0, 0);
+    if (gameOptions.playoutPolicy == 1) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -1143,17 +1163,17 @@ void showContents() {
     buttonText = "[Cross-Corner]";
     button1=new button();
     button1.setLT(left, top, buttonText);
-    button1.setItem("Playout", 2);
+    button1.setItem("playoutPolicy", 2);
     buttons.add(button1);
-    if (gameOptions.get("Playout") == 2) fill(255, 0, 0);
+    if (gameOptions.playoutPolicy == 2) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
 
-    // Order
+    // playerOrder
     top += utils.vStep;
     left=utils.hOffset;
-    captionText = "Order:";
+    captionText = "playerOrder:";
     fill(0);
     text(captionText, left, top);
     left += (textWidth(captionText)+utils.hSpace);
@@ -1161,9 +1181,9 @@ void showContents() {
     buttonText = "[Full Random]";
     button1=new button();
     button1.setLT(left, top, buttonText);
-    button1.setItem("Order", 0);
+    button1.setItem("playerOrder", 0);
     buttons.add(button1);
-    if (gameOptions.get("Order") == 0) fill(255, 0, 0);
+    if (gameOptions.playerOrder  == 0) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -1171,9 +1191,9 @@ void showContents() {
     buttonText = "[Weighted Random]";
     button1=new button();
     button1.setLT(left, top, buttonText);
-    button1.setItem("Order", 3);
+    button1.setItem("playerOrder", 3);
     buttons.add(button1);
-    if (gameOptions.get("Order") == 3) fill(255, 0, 0);
+    if (gameOptions.playerOrder  == 3) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
@@ -1181,14 +1201,14 @@ void showContents() {
     buttonText = "[in turn]";
     button1=new button();
     button1.setLT(left, top, buttonText);
-    button1.setItem("Order", 4);
+    button1.setItem("playerOrder", 4);
     buttons.add(button1);
-    if (gameOptions.get("Order") == 4) fill(255, 0, 0);
+    if (gameOptions.playerOrder  == 4) fill(255, 0, 0);
     else fill(0);
     text(buttonText, left, top);
     left += (textWidth(buttonText)+utils.hSpace);
     //
-    if (gameOptions.get("Order") == order.weightedRandom){
+    if (gameOptions.playerOrder  == order.weightedRandom){
       //
       top += utils.vStep;
       left=utils.hOffset;
@@ -1201,10 +1221,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Rrate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderRrate +"]";
       button buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Rrate", simulator.Rrate);
+      buttonRandom1.setItem("conditionalOrderRrate", simulator.conditionalOrderRrate);
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);
@@ -1215,10 +1235,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Grate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderGrate +"]";
       buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Grate", simulator.Grate);
+      buttonRandom1.setItem("conditionalOrderGrate ", simulator.conditionalOrderGrate );
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);
@@ -1229,10 +1249,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Wrate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderWrate +"]";
       buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Wrate", simulator.Wrate);
+      buttonRandom1.setItem("conditionalOrderWrate ", simulator.conditionalOrderWrate );
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);
@@ -1243,10 +1263,10 @@ void showContents() {
       fill(0);
       text(captionText, left, top);
       left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Brate")+"]";
+      buttonText = "["+gameOptions.conditionalOrderBrate +"]";
       buttonRandom1=new button();
       buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Brate", simulator.Brate);
+      buttonRandom1.setItem("conditionalOrderBrate ", simulator.conditionalOrderBrate );
       buttons.add(buttonRandom1);
       fill(255, 0, 0);
       text(buttonText, left, top);

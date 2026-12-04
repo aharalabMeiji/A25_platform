@@ -122,21 +122,21 @@ class playerOrder{
   int manual=1;
   int weightedRandom=3;
   int inTurn=4;
-  int Rrate,Grate,Wrate,Brate;
+  int conditionalOrderRrate,conditionalOrderGrate ,conditionalOrderWrate ,conditionalOrderBrate ;
   playerOrder(){
     randomOrderCount=0;
     loop=1;
-    Rrate=Grate=Wrate=Brate=1;
+    conditionalOrderRrate=conditionalOrderGrate =conditionalOrderWrate =conditionalOrderBrate =1;
   }
   void init() {
     randomOrderCount=0;
     if (type==fullRandom){
       loop=1;
     } else if(type==weightedRandom){
-      Rrate=gameOptions.get("Rrate");
-      Grate=gameOptions.get("Grate");
-      Wrate=gameOptions.get("Wrate");
-      Brate=gameOptions.get("Brate");
+      conditionalOrderRrate=gameOptions.conditionalOrderRrate ;
+      conditionalOrderGrate =gameOptions.conditionalOrderGrate ;
+      conditionalOrderWrate =gameOptions.conditionalOrderWrate ;
+      conditionalOrderBrate =gameOptions.conditionalOrderBrate ;
     } else if (type==inTurn){
       randomOrderCount=int(random(4)+1);
     }
@@ -146,10 +146,10 @@ class playerOrder{
     if (type==fullRandom){
       return int(random(4)+1);
     } else if(type==weightedRandom){
-      int p= int(random(Rrate+Grate+Wrate+Brate));
-      if (p<Rrate) return 1;
-      else if (p<Rrate+Grate) return 2;
-      else if (p<Rrate+Grate+Wrate) return 3;
+      int p= int(random(conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate +conditionalOrderBrate ));
+      if (p<conditionalOrderRrate) return 1;
+      else if (p<conditionalOrderRrate+conditionalOrderGrate ) return 2;
+      else if (p<conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate ) return 3;
       else return 4;
     } else if (type==inTurn){
       int ret = (randomOrderCount-1)%4 + 1;
@@ -232,7 +232,7 @@ void showGames() {
       kifu.csvPath = folder.getAbsolutePath() + "\\" + "csv"+ kifu.mmddhhmm+".csv";
     }
     // 全員人間の場合には、エディットモードに入る。
-    if (gameOptions.get("Player1")==0 && gameOptions.get("Player2")==0 && gameOptions.get("Player3")==0 && gameOptions.get("Player4")==0){
+    if (gameOptions.gamePlayer1==0 && gameOptions.gamePlayer2==0 && gameOptions.gamePlayer3==0 && gameOptions.gamePlayer4==0){
       game.editMode = true;
       game.editBoard=new ArrayList<board>();
       board tmpNewBoard=new board();
@@ -244,7 +244,7 @@ void showGames() {
     }
     kifu.string="";// 初期盤面以降の着手をここに記録する。
     // 手番のルールを初期化
-    order.type=gameOptions.get("Order");
+    order.type=gameOptions.playerOrder ;
     order.init();
     //盤面を一度表示
     background(255);
@@ -257,7 +257,7 @@ void showGames() {
     showPassButton();
     managerPhase=mP.WaitChoosePlayer;// show setting and wait start
   } else if (managerPhase==mP.WaitChoosePlayer) {   
-    if (gameOptions.get("Order") == 0 || gameOptions.get("Order") == 3 || gameOptions.get("Order") == 4) {
+    if (gameOptions.playerOrder  == 0 || gameOptions.playerOrder  == 3 || gameOptions.playerOrder  == 4) {
       game.nextPlayer = order.getNext();// 次の手番を決める //
       for (int p = 1; p<=4; p++) {
         game.participants[p].turn = false;
@@ -455,7 +455,7 @@ void showGames() {
     }
     game.nextPlayer = simulatorStartBoard.get(simulator.StartBoardId).nextPlayer;
     // 繰り返し判定
-    if (utils.gameMainBoard.simulatorNumber == gameOptions.get("Times") ) {
+    if (utils.gameMainBoard.simulatorNumber == gameOptions.numGames  ) {
       // 結果の表示
       background(255);
       utils.gameMainBoard.displayGame();
@@ -657,7 +657,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
       }
     }
   } else if (managerPhase==mP.WaitChoosePlayer) {// 次の手番がマニュアルのとき
-    if (gameOptions.get("Order") == 1) {// マウスクリックで次の手番を指定する
+    if (gameOptions.playerOrder  == 1) {// マウスクリックで次の手番を指定する
       for (int p = 1; p<=4; p++) { //
         if (game.participants[p].mouseOn(0)) {
           game.nextPlayer = p;
