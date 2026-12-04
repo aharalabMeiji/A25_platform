@@ -471,16 +471,16 @@ class uctClass {
         if (nd.player==_p) {
           return true;
         }
-        if (gameOptions.get("Absence0R")==1 && nd.player==1) {
+        if (gameOptions.Absence0R==1 && nd.player==1) {
           return true;
         }
-        if (gameOptions.get("Absence0G")==1 && nd.player==2) {
+        if (gameOptions.Absence0G==1 && nd.player==2) {
           return true;
         }
-        if (gameOptions.get("Absence0W")==1 && nd.player==3) {
+        if (gameOptions.Absence0W==1 && nd.player==3) {
           return true;
         }
-        if (gameOptions.get("Absence0B")==1 && nd.player==4) {
+        if (gameOptions.Absence0B==1 && nd.player==4) {
           return true;
         }
       }
@@ -490,13 +490,13 @@ class uctClass {
         if (gameOptions.get("Absence1R")==1 && _p==1) {
           return true;
         }
-        if (gameOptions.get("Absence1G")==1 && _p==2) {
+        if (gameOptions.Absence1G==1 && _p==2) {
           return true;
         }
-        if (gameOptions.get("Absence1W")==1 && _p==3) {
+        if (gameOptions.Absence1W==1 && _p==3) {
           return true;
         }
-        if (gameOptions.get("Absence1B")==1 && _p==4) {
+        if (gameOptions.Absence1B==1 && _p==4) {
           return true;
         }
       }
@@ -505,13 +505,13 @@ class uctClass {
         if (gameOptions.get("Absence1R")==1 && _p==1) {
           return true;
         }
-        if (gameOptions.get("Absence1G")==1 && _p==2) {
+        if (gameOptions.Absence1G==1 && _p==2) {
           return true;
         }
-        if (gameOptions.get("Absence1W")==1 && _p==3) {
+        if (gameOptions.Absence1W==1 && _p==3) {
           return true;
         }
-        if (gameOptions.get("Absence1B")==1 && _p==4) {
+        if (gameOptions.Absence1B==1 && _p==4) {
           return true;
         }
       }

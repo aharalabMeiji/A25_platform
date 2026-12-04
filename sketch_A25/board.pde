@@ -64,8 +64,8 @@ class board {
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
     String simMethod = "MC ";
-    if (gameOptions.get("SimTimes") == 1) simMethod += "/1k";
-    else if (gameOptions.get("SimTimes") == 2) simMethod += "/10k";
+    if (gameOptions.playoutCount == 1) simMethod += "/1k";
+    else if (gameOptions.playoutCount == 2) simMethod += "/10k";
     else simMethod += "/limit";
     if (gameOptions.playoutPolicy==1) simMethod +="/Po1";
     else if (gameOptions.playoutPolicy==2) simMethod +="/Po2";
@@ -115,8 +115,8 @@ class board {
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
     String simMethod = "MC(UCB) ";
-    if (gameOptions.get("SimTimes") == 11) simMethod += "/10 sec";
-    else if (gameOptions.get("SimTimes") == 12) simMethod += "/60 sec";
+    if (gameOptions.playoutCount == 11) simMethod += "/10 sec";
+    else if (gameOptions.playoutCount == 12) simMethod += "/60 sec";
     else simMethod += "/limit";
     if (gameOptions.playoutPolicy==1) simMethod +="/Po1";
     else if (gameOptions.playoutPolicy==2) simMethod +="/Po2";
@@ -200,22 +200,22 @@ class board {
     //Uct :盤左下
     fill(0);
     String simMethod = "MCTS(UCT) ";
-    if (gameOptions.get("SimTimes") == 21) simMethod += "E10/D4/wC";
-    else if (gameOptions.get("SimTimes") == 22) simMethod += "E10/D4/woC";
-    else if (gameOptions.get("SimTimes") == 23) simMethod += "E10/D5/wC";
-    else if (gameOptions.get("SimTimes") == 24) simMethod += "E10/D5/woC";
-    else if (gameOptions.get("SimTimes") == 26) simMethod += "E100/D4";
-    else if (gameOptions.get("SimTimes") == 27) simMethod += "E100/D4";
-    else if (gameOptions.get("SimTimes") == 28) simMethod += "E100/D5";
-    else if (gameOptions.get("SimTimes") == 29) simMethod += "E100/D5";
+    if (gameOptions.playoutCount == 21) simMethod += "E10/D4/wC";
+    else if (gameOptions.playoutCount == 22) simMethod += "E10/D4/woC";
+    else if (gameOptions.playoutCount == 23) simMethod += "E10/D5/wC";
+    else if (gameOptions.playoutCount == 24) simMethod += "E10/D5/woC";
+    else if (gameOptions.playoutCount == 26) simMethod += "E100/D4";
+    else if (gameOptions.playoutCount == 27) simMethod += "E100/D4";
+    else if (gameOptions.playoutCount == 28) simMethod += "E100/D5";
+    else if (gameOptions.playoutCount == 29) simMethod += "E100/D5";
     else {
-      simMethod += "E"+str(gameOptions.get("expandThreshold"))+"/D"+str(gameOptions.get("depthMax"));
-      if (gameOptions.get("wCancel")==1) simMethod += "/wC";
+      simMethod += "E"+str(gameOptions.expandThreshold)+"/D"+str(gameOptions.depthMax);
+      if (gameOptions.useEarlyStopRule==1) simMethod += "/wC";
       else simMethod += "/woC";
     }
-    if (gameOptions.get("chanceNodeOn")==1) simMethod += "/CN";
-    if (gameOptions.get("pruning")==1) simMethod += "/P1";
-    if (gameOptions.get("pruning")==2) simMethod += "/P2";
+    if (gameOptions.chanceNodeOn==1) simMethod += "/CN";
+    if (gameOptions.pruning==1) simMethod += "/P1";
+    if (gameOptions.pruning==2) simMethod += "/P2";
     simMethod += "/";
     text(simMethod, utils.subL, utils.subU);
     simMethod ="";
@@ -228,19 +228,19 @@ class board {
       simMethod += (""+gameOptions.conditionalOrderWrate +":");
       simMethod += (""+gameOptions.conditionalOrderBrate +"]");
     } else if (gameOptions.playerOrder ==order.inTurn) simMethod +="/inTurn";
-    if (gameOptions.get("uctOption")==2) simMethod +="/para";
-    else if (gameOptions.get("uctOption")==3) simMethod +="/hybr";
+    if (gameOptions.uctOption==2) simMethod +="/para";
+    else if (gameOptions.uctOption==3) simMethod +="/hybr";
     else simMethod +="/maxn";
     simMethod += "/<";
-    if (gameOptions.get("Absence0R")==1) simMethod += "R";
-    if (gameOptions.get("Absence0G")==1) simMethod += "G";
-    if (gameOptions.get("Absence0W")==1) simMethod += "W";
-    if (gameOptions.get("Absence0B")==1) simMethod += "B";
+    if (gameOptions.Absence0R==1) simMethod += "R";
+    if (gameOptions.Absence0G==1) simMethod += "G";
+    if (gameOptions.Absence0W==1) simMethod += "W";
+    if (gameOptions.Absence0B==1) simMethod += "B";
     simMethod += "|";
     if (gameOptions.get("Absence1R")==1) simMethod += "R";
-    if (gameOptions.get("Absence1G")==1) simMethod += "G";
-    if (gameOptions.get("Absence1W")==1) simMethod += "W";
-    if (gameOptions.get("Absence1B")==1) simMethod += "B";
+    if (gameOptions.Absence1G==1) simMethod += "G";
+    if (gameOptions.Absence1W==1) simMethod += "W";
+    if (gameOptions.Absence1B==1) simMethod += "B";
     simMethod += ">";
     text(simMethod, utils.subL, utils.subU+utils.vStep);
   }

@@ -220,11 +220,11 @@ void displayAllStats(int cursor, int player) {
 
 
 void showSimulator() {
-  if (gameOptions.get("SimMethod")==1) {
+  if (gameOptions.simStrategy==1) {
     fullRandomMC();
-  } else if (gameOptions.get("SimMethod")==2) {
+  } else if (gameOptions.simStrategy==2) {
     UCB1(ucb1);
-  } else if (gameOptions.get("SimMethod")==3) {
+  } else if (gameOptions.simStrategy==3) {
     UCT1();
   } else {
     fullRandomMC();
@@ -335,16 +335,16 @@ void fullRandomMC() {
 
       simulator.mainBoard.simulatorNumber ++;//シミュレーション回数（分母）
       //表示データの更新
-      int simTimes = gameOptions.get("SimTimes");
-      if (simTimes==1) {// 1000 times
+      int playoutCount = gameOptions.playoutCount;
+      if (playoutCount==1) {// 1000 times
         if (simulator.mainBoard.simulatorNumber>=1000) {
           simulationManager=sP.GameEnd;
         }
-      } else if (simTimes==2) {// 10000 times
+      } else if (playoutCount==2) {// 10000 times
         if (simulator.mainBoard.simulatorNumber>=10000) {
           simulationManager=sP.GameEnd;
         }
-      } else {// simTimes==3 // 収束するまで
+      } else {// playoutCount==3 // 収束するまで
         if (winrateConvergents && panelsConvergent) {
           simulationManager=sP.GameEnd;
         }
@@ -416,16 +416,16 @@ void fullRandomMC() {
         }
       }
       simulator.mainBoard.simulatorNumber ++;//シミュレーション回数（分母）
-      int simTimes = gameOptions.get("SimTimes");
-      if (simTimes==1) {// 1000 times
+      int playoutCount = gameOptions.playoutCount;
+      if (playoutCount==1) {// 1000 times
         if (simulator.mainBoard.simulatorNumber>=1000) {
           simulationManager=sP.GameEnd;
         }
-      } else if (simTimes==2) {// 10000 times
+      } else if (playoutCount==2) {// 10000 times
         if (simulator.mainBoard.simulatorNumber>=10000) {
           simulationManager=sP.GameEnd;
         }
-      } else {// simTimes==3 //
+      } else {// playoutCount==3 //
         // 収束するまで
         if (winrateConvergents && panelsConvergent) {
           simulationManager=sP.GameEnd;
@@ -618,15 +618,15 @@ void UCB1(ucbClass ucb) {
           maxNd.pa[p] += wp.panels[p];//
         }
 
-        if (gameOptions.get("SimTimes")==11) {// 10sec
+        if (gameOptions.playoutCount==11) {// 10sec
           if (millis()-startTime>=10000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.get("SimTimes")==12) {// 60sec
+        } else if (gameOptions.playoutCount==12) {// 60sec
           if (millis()-startTime>=60000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.get("SimTimes")==13) {// limit
+        } else if (gameOptions.playoutCount==13) {// limit
           if (winrateConvergents && panelsConvergent) {
             simulationManager=sP.GameEnd;
           }
@@ -684,15 +684,15 @@ void UCB1(ucbClass ucb) {
         simulator.mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
         simulator.mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
         //maxNd.UCTwp(maxNd.player, simulator.mainBoard.simulatorNumber,1) ;
-        if (gameOptions.get("SimTimes")==11) {// 10sec
+        if (gameOptions.playoutCount==11) {// 10sec
           if (millis()-startTime>=10000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.get("SimTimes")==12) {// 60sec
+        } else if (gameOptions.playoutCount==12) {// 60sec
           if (millis()-startTime>=60000) {
             simulationManager=sP.GameEnd;
           }
-        } else {/// gameOptions.get("SimTimes")==13
+        } else {/// gameOptions.playoutCount==13
           if (simulator.mainBoard.simulatorNumber%1000==0) {//収束しているかを判定する
             winrateConvergents=false;
             panelsConvergent=false;
@@ -754,88 +754,88 @@ void UCB1(ucbClass ucb) {
 
 
 void UCT1() {
-  int SimTimes = gameOptions.get("SimTimes");
+  int playoutCount = gameOptions.playoutCount;
   if (simulationManager==sP.GameStart) {
     //println("UCT1.GameStart");
     startTime=millis();
     uct.chanceNodeOn=0;
-    if (SimTimes == 21) {
+    if (playoutCount == 21) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=10;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 22) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 22) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 23) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 23) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
       uct.cancelCountMax=20;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 24) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 24) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
       uct.cancelCountMax=100000;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 26) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 26) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 1;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 27) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 27) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 2;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 28) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 28) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 1;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 29) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 29) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 2;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 25) {
-      uct.expandThreshold=gameOptions.get("expandThreshold");
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 25) {
+      uct.expandThreshold=gameOptions.expandThreshold;
       uct.terminateThreshold = uct.expandThreshold*1000000;
-      uct.depthMax=gameOptions.get("depthMax");
-      if (gameOptions.get("wCancel")==1) {
+      uct.depthMax=gameOptions.depthMax;
+      if (gameOptions.useEarlyStopRule==1) {
         uct.cancelCountMax=5;
-      } else if (gameOptions.get("wCancel")==3) {
+      } else if (gameOptions.useEarlyStopRule==3) {
         uct.cancelCountMax=10;
-      } else if (gameOptions.get("wCancel")==4) {
+      } else if (gameOptions.useEarlyStopRule==4) {
         uct.cancelCountMax=20;
-      } else if (gameOptions.get("wCancel")==5) {
+      } else if (gameOptions.useEarlyStopRule==5) {
         uct.cancelCountMax=50;
-      } else if (gameOptions.get("wCancel")==6) {
+      } else if (gameOptions.useEarlyStopRule==6) {
         uct.cancelCountMax=100;
-      } else if (gameOptions.get("wCancel")==2) {
+      } else if (gameOptions.useEarlyStopRule==2) {
         uct.cancelCountMax=100000;
       }
-      uct.uctOption=gameOptions.get("uctOption");
+      uct.uctOption=gameOptions.uctOption;
     }
-    uct.chanceNodeOn=gameOptions.get("chanceNodeOn");
-    uct.pruningThreshold=gameOptions.get("pruning");
+    uct.chanceNodeOn=gameOptions.chanceNodeOn;
+    uct.pruningThreshold=gameOptions.pruning;
     // プレーヤーをランダムプレーヤーに設定
     simulator.initParticipantsRandom();
     // メインボードのsvの初期化
@@ -1036,19 +1036,19 @@ void mousePreesedSimulator() {
     if (! simulator.mainBoard.attackChanceP()) {
       simulator.mainBoard.svColor = (simulator.mainBoard.svColor)%4+1;
       //println("main board has been clicked"+simulator.mainBoard.svColor);
-      if (gameOptions.get("SimMethod")==1) {
+      if (gameOptions.simStrategy==1) {
         for (uctNode nd : simulator.rootNode.legalMoves) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
         }
         simulator.mainBoard.displaySimRandom();
-      } else if (gameOptions.get("SimMethod")==2) {
+      } else if (gameOptions.simStrategy==2) {
         for (uctNode nd : ucb1.fullNodes) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
         }
         simulator.mainBoard.displaySimUcb();
-      } else if (gameOptions.get("SimMethod")==3) {
+      } else if (gameOptions.simStrategy==3) {
         for (uctNode nd : uct.rootNode.legalMoves) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
@@ -1060,7 +1060,7 @@ void mousePreesedSimulator() {
       showScreenCapture();
     }
   }
-  if (gameOptions.get("SimMethod")==1) {
+  if (gameOptions.simStrategy==1) {
     if (buttonPrevSV.mouseOn()) {
       int loopSize=simulator.rootNode.legalMoves.size();
       attackChanceCursor = (attackChanceCursor+loopSize-1)%loopSize;
