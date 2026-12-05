@@ -487,7 +487,7 @@ class uctClass {
     }
     if (nd.ancestor.move==25) {
       if (nd.depth==2) {
-        if (gameOptions.get("Absence1R")==1 && _p==1) {
+        if (gameOptions.Absence1R==1 && _p==1) {
           return true;
         }
         if (gameOptions.Absence1G==1 && _p==2) {
@@ -502,7 +502,7 @@ class uctClass {
       }
     } else {
       if (nd.depth==1) {
-        if (gameOptions.get("Absence1R")==1 && _p==1) {
+        if (gameOptions.Absence1R==1 && _p==1) {
           return true;
         }
         if (gameOptions.Absence1G==1 && _p==2) {

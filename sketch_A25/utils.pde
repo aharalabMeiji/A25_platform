@@ -1,6 +1,5 @@
 // globals //
-globals utils=new globals();
-
+globals utils;
 class globals {
   board gameMainBoard;// use in games
   board gameSubBoard;// use in board.buildVP

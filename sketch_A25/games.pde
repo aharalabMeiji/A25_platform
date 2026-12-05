@@ -57,7 +57,7 @@ void showSaveBoard() {
   buttonSaveBoard.setLT(dx, dy, buttonSaveBoardText);
 }
 
-void showSaveTree(){
+void showSaveTree() {
   float dx=utils.subL+textWidth("[Return to menu]")+utils.hSpace+textWidth("[Screenshot]")+utils.hSpace;
   float dy=utils.subU+utils.mainH*1.5+utils.hOffset;
   // ゲーム木保存 ボタン（シミュレーターでのみ使用）
@@ -69,7 +69,7 @@ void showSaveTree(){
   buttonSaveTree.setLT(dx, dy, buttonSaveTreeText);
 }
 
-void showDispTree(){
+void showDispTree() {
   float dx=utils.subL+textWidth("[Return to menu]")+utils.hSpace+textWidth("[Screenshot]")+utils.hSpace+textWidth("[Save Tree (csv)]")+utils.hSpace;
   float dy=utils.subU+utils.mainH*1.5+utils.hOffset;
   // ゲーム木表示 ボタン（シミュレーター、UCTでのみ使用）
@@ -79,7 +79,6 @@ void showDispTree(){
   String buttonDispTreeText="[Disp Tree]";
   text(buttonDispTreeText, dx, dy);
   buttonDispTree.setLT(dx, dy, buttonDispTreeText);
-  
 }
 
 void showPassButton() { //
@@ -93,7 +92,7 @@ void showPassButton() { //
   buttonPass.setLT(dx, dy, buttonPassText);
 }
 
-void showMainBoardButton(){
+void showMainBoardButton() {
   float dx=utils.mainL, dy=utils.mainU+utils.mainH*2.5;
   // メインボードをボタン扱いする。
   buttonMainBoard.left = dx;
@@ -114,7 +113,7 @@ void showUndoButton() { //
 }
 
 playerOrder order=new playerOrder();
-class playerOrder{
+class playerOrder {
   int type=0;
   int randomOrderCount;
   int loop=1;
@@ -122,36 +121,36 @@ class playerOrder{
   int manual=1;
   int weightedRandom=3;
   int inTurn=4;
-  int conditionalOrderRrate,conditionalOrderGrate ,conditionalOrderWrate ,conditionalOrderBrate ;
-  playerOrder(){
+  int conditionalOrderRrate, conditionalOrderGrate, conditionalOrderWrate, conditionalOrderBrate ;
+  playerOrder() {
     randomOrderCount=0;
     loop=1;
     conditionalOrderRrate=conditionalOrderGrate =conditionalOrderWrate =conditionalOrderBrate =1;
   }
   void init() {
     randomOrderCount=0;
-    if (type==fullRandom){
+    if (type==fullRandom) {
       loop=1;
-    } else if(type==weightedRandom){
+    } else if (type==weightedRandom) {
       conditionalOrderRrate=gameOptions.conditionalOrderRrate ;
       conditionalOrderGrate =gameOptions.conditionalOrderGrate ;
       conditionalOrderWrate =gameOptions.conditionalOrderWrate ;
       conditionalOrderBrate =gameOptions.conditionalOrderBrate ;
-    } else if (type==inTurn){
+    } else if (type==inTurn) {
       randomOrderCount=int(random(4)+1);
     }
   }
-  
+
   int getNext() {
-    if (type==fullRandom){
+    if (type==fullRandom) {
       return int(random(4)+1);
-    } else if(type==weightedRandom){
+    } else if (type==weightedRandom) {
       int p= int(random(conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate +conditionalOrderBrate ));
       if (p<conditionalOrderRrate) return 1;
       else if (p<conditionalOrderRrate+conditionalOrderGrate ) return 2;
       else if (p<conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate ) return 3;
       else return 4;
-    } else if (type==inTurn){
+    } else if (type==inTurn) {
       int ret = (randomOrderCount-1)%4 + 1;
       randomOrderCount ++;
       return ret;
@@ -160,30 +159,51 @@ class playerOrder{
   }
 }
 
-void backgroundHeader(){
-  stroke(255);fill(255);
-  rect(0,0,utils.mainU-1, utils.mainW*10);
+void backgroundHeader() {
+  stroke(255);
+  fill(255);
+  rect(0, 0, utils.mainU-1, utils.mainW*10);
 }
 
 void showGames() {
   if (managerPhase==mP.GameStart) {
     //println("ゲームモードのプレイヤー初期化");
-    for(int p=1; p<=4; p++){
-      String pp = ""+p;
-      if (gameOptions.get("Player"+pp)==0) {
+    for (int p=1; p<=4; p++) {
+      int switchValue = 0;
+      switch(p) {
+      case 1:
+        switchValue=gameOptions.gamePlayer1;
+        break;
+      case 2:
+        switchValue=gameOptions.gamePlayer2;
+        break;
+      case 3:
+        switchValue=gameOptions.gamePlayer3;
+        break;
+      default:
+        switchValue=gameOptions.gamePlayer4;
+        break;
+      }
+      String pp = str(p);
+      switch(switchValue) {
+      case 0:
         game.participants[p] = new player(p, "human"+pp, brainType.Human);
-      } else if (gameOptions.get("Player"+pp)==3) {
+        break;
+      case 3:
         game.participants[p] = new player(p, "ucb"+pp, brainType.UCB1);
-      } else if (gameOptions.get("Player"+pp)==4) {
+        break;
+      case 4:
         game.participants[p] = new player(p, "uct"+pp, brainType.UCTE10D4);
-      } else if (gameOptions.get("Player"+pp)==5) {
+        break;
+      case 5:
         game.participants[p] = new player(p, "p-uct"+pp, brainType.UCTD4P1);
-      } else if (gameOptions.get("Player"+pp)==6) {
+        break;
+      case 6:
         game.participants[p] = new player(p, "p-para"+pp, brainType.UCTD4P1Para);
-      } else {
-        game.participants[p] = new player(p, "random"+pp, brainType.Random);
-        //game.participants[p] = new player(p, "random"+pp, brainType.Heuristic1);
-        //game.participants[p] = new player(p, "random"+pp, brainType.Heuristic2);
+        break;
+      default:
+        game.participants[p] = new player(p, "random1", brainType.Random);
+        break;//brainType.Heuristic1, brainType.Heuristic2
       }
     }
     utils.gameMainBoard.attackChanceP=false;//アタックチャンス終了フラグはいったん寝せておく
@@ -232,7 +252,7 @@ void showGames() {
       kifu.csvPath = folder.getAbsolutePath() + "\\" + "csv"+ kifu.mmddhhmm+".csv";
     }
     // 全員人間の場合には、エディットモードに入る。
-    if (gameOptions.gamePlayer1==0 && gameOptions.gamePlayer2==0 && gameOptions.gamePlayer3==0 && gameOptions.gamePlayer4==0){
+    if (gameOptions.gamePlayer1==0 && gameOptions.gamePlayer2==0 && gameOptions.gamePlayer3==0 && gameOptions.gamePlayer4==0) {
       game.editMode = true;
       game.editBoard=new ArrayList<board>();
       board tmpNewBoard=new board();
@@ -256,7 +276,7 @@ void showGames() {
     showScreenCapture();
     showPassButton();
     managerPhase=mP.WaitChoosePlayer;// show setting and wait start
-  } else if (managerPhase==mP.WaitChoosePlayer) {   
+  } else if (managerPhase==mP.WaitChoosePlayer) {
     if (gameOptions.playerOrder  == 0 || gameOptions.playerOrder  == 3 || gameOptions.playerOrder  == 4) {
       game.nextPlayer = order.getNext();// 次の手番を決める //
       for (int p = 1; p<=4; p++) {
@@ -270,10 +290,10 @@ void showGames() {
     for (int p = 1; p<=4; p++) {
       game.participants[p].displayGame();//
     }
-    if (game.editMode){
+    if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
-      if (game.editBoard.size()>1){
+      if (game.editBoard.size()>1) {
         showUndoButton();
       }
     }
@@ -284,9 +304,8 @@ void showGames() {
     fill(0);
     textAlign(LEFT, CENTER);
     textSize(utils.fontSize*0.6);
-    text(kifu.string, utils.subL, utils.subU + utils.mainH + utils.hOffset);     //残り枚数のカウントと分岐処理    
+    text(kifu.string, utils.subL, utils.subU + utils.mainH + utils.hOffset);     //残り枚数のカウントと分岐処理
     //managerPhase = mP.AfterChoosePlayer;
-
   } else if (managerPhase==mP.AfterChoosePlayer) {
     // from game.nextPlayer, set the player's turn
     // 特にすることはなし。
@@ -320,10 +339,10 @@ void showGames() {
     showScreenCapture();
     showSaveBoard();
     showPassButton();
-    if (game.editMode){
+    if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
-      if (game.editBoard.size()>1){
+      if (game.editBoard.size()>1) {
         showUndoButton();
       }
     }
@@ -331,10 +350,10 @@ void showGames() {
     if (game.participants[game.nextPlayer].myBrain!=brainType.Human) {// call strategy algorithm
       utils.gameMainBoard.copyBoardToSub(game.participants[game.nextPlayer].myBoard);// copy a current board to the player's.
       int attack = game.participants[game.nextPlayer].callBrain();
-      if (attack==-2){// refrainのコード
+      if (attack==-2) {// refrainのコード
         //print("["+attack+"]");
       } else {
-        kifu.string += (kifu.playerColCode[game.nextPlayer]+nf(attack+1,2));
+        kifu.string += (kifu.playerColCode[game.nextPlayer]+nf(attack+1, 2));
         utils.gameMainBoard.buildVP(game.nextPlayer);
         if (attack==25) {
           // パスを選択
@@ -347,8 +366,8 @@ void showGames() {
         } else {
           println("ERROR:OnMoving@draw");
           print("ボード：");
-          for (int kki=0;kki<5;kki++){
-            for (int kkj=0;kkj<5;kkj++){
+          for (int kki=0; kki<5; kki++) {
+            for (int kkj=0; kkj<5; kkj++) {
               print(" "+utils.gameMainBoard.s[kkj+kki*5].col);
             }
             print(":");
@@ -370,10 +389,10 @@ void showGames() {
     showReturnButton();
     showScreenCapture();
     showSaveBoard();
-    if (game.editMode){
+    if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
-      if (game.editBoard.size()>1){
+      if (game.editBoard.size()>1) {
         showUndoButton();
       }
     }
@@ -402,7 +421,7 @@ void showGames() {
     }
     showReturnButton();
     showScreenCapture();
-    if (game.editMode){
+    if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
       //if (game.editBoard.size()>1){
@@ -464,10 +483,10 @@ void showGames() {
       }
       showReturnButton();
       showScreenCapture();
-      if (game.editMode){
+      if (game.editMode) {
         showSaveReplaceButton();
         showSaveAppendButton();
-        if (game.editBoard.size()>1){
+        if (game.editBoard.size()>1) {
           showUndoButton();
         }
       }
@@ -511,7 +530,7 @@ void showGames() {
       // 棋譜文字列の初期化
       kifu.string="";
       order.init();
-      managerPhase = mP.WaitChoosePlayer; 
+      managerPhase = mP.WaitChoosePlayer;
     }
     ///////mP.GameEndここまで
   } else if (managerPhase==mP.BeforeAttackChance) {///////mP.BeforeAttackChance
@@ -551,10 +570,10 @@ void showGames() {
       }
       showReturnButton();
       showScreenCapture();
-      if (game.editMode){
+      if (game.editMode) {
         showSaveReplaceButton();
         showSaveAppendButton();
-        if (game.editBoard.size()>1){
+        if (game.editBoard.size()>1) {
           showUndoButton();
         }
       }
@@ -567,7 +586,7 @@ void showGames() {
     //
     managerPhase=mP.WaitChoosePlayer;
   } else if (managerPhase==mP.Halt) {// 停止状態
-  ;
+    ;
   }
 }
 
@@ -588,7 +607,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
     float dx=utils.subL+textWidth("[Return to menu]")+utils.hSpace+textWidth("[Save screenshot]")+utils.hSpace+textWidth("[Save board]")+utils.hSpace, dy=utils.subU+utils.mainH+30;
     text("saved", dx, dy);
   } else if (buttonSaveReplace.mouseOn()) {
-    if (game.editMode){ 
+    if (game.editMode) {
       println("save replace");
       int now = simulator.StartBoardId%simulatorStartBoard.size();
       int[] tmpBoard = new int[25];
@@ -602,7 +621,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
       text("saved", dx, dy);
     }
   } else if (buttonSaveAppend.mouseOn()) {
-    if (game.editMode){ 
+    if (game.editMode) {
       int now = simulator.StartBoardId%simulatorStartBoard.size();
       println("save append");
       int[] tmpBoard = new int[25];
@@ -615,9 +634,9 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
       text("saved", dx, dy);
     }
   } else if (buttonUndo.mouseOn()) {///undo
-    if (game.editMode){ 
+    if (game.editMode) {
       println("undo");
-      if (game.editBoard.size()>1){
+      if (game.editBoard.size()>1) {
         // game.editBoardの最後の一つを消す
         int lastId=game.editBoard.size()-1;
         game.editBoard.remove(lastId);
@@ -625,17 +644,16 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
         game.editBoard.get(lastId-1).copyBoardToSub(utils.gameMainBoard);
         //処々の調整を行う。
         int kifuStringLength = kifu.string.length();
-        if (kifuStringLength>=3 && kifu.string.charAt(kifuStringLength-3) == 'Y'){
+        if (kifuStringLength>=3 && kifu.string.charAt(kifuStringLength-3) == 'Y') {
           if (kifuStringLength>=6)
             kifu.string = kifu.string.substring(0, kifuStringLength-6);
           utils.gameMainBoard.attackChanceP=false;
-        }
-        else {
+        } else {
           if (kifuStringLength>=3)
             kifu.string = kifu.string.substring(0, kifuStringLength-3);
         }
         // 表示を修正する。
-        for(int k=0;k<25; k++){
+        for (int k=0; k<25; k++) {
           utils.gameMainBoard.s[k].marked=0;
         }
         background(255);
@@ -646,10 +664,10 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
         showReturnButton();
         showScreenCapture();
         showSaveBoard();
-        if (game.editMode){
+        if (game.editMode) {
           showSaveReplaceButton();
           showSaveAppendButton();
-          if (game.editBoard.size()>1){
+          if (game.editBoard.size()>1) {
             showUndoButton();
           }
         }
@@ -695,7 +713,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
           utils.gameMainBoard.s[i].marked=0;
         }
         game.participants[game.nextPlayer].noPass = max(0, game.participants[game.nextPlayer].noPass-1);
-        
+
         for (int p = 1; p<=4; p++) {
           game.participants[p].turn = false;
         }
@@ -705,18 +723,18 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
           game.participants[p].displayGame();//
         }
         // edit modeならではの作業
-        if (game.editMode){
-          if (ACP){
+        if (game.editMode) {
+          if (ACP) {
             print("thru here, cause of Attack chnace::");
           } else {
             board tmpNewBoard = new board();
             utils.gameMainBoard.copyBoardToSub(tmpNewBoard);
             game.editBoard.add(tmpNewBoard);
             println("new board has been recorded.");
-          } 
+          }
           showSaveReplaceButton();
           showSaveAppendButton();
-          if (game.editBoard.size()>1){
+          if (game.editBoard.size()>1) {
             showUndoButton();
           }
         }
@@ -743,14 +761,14 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
       showReturnButton();
       showScreenCapture();
       showPassButton();
-      if (game.editMode){
+      if (game.editMode) {
         board tmpNewBoard = new board();
         utils.gameMainBoard.copyBoardToSub(tmpNewBoard);
         game.editBoard.add(tmpNewBoard);
         println("new board has been recorded.");
         showSaveReplaceButton();
         showSaveAppendButton();
-        if (game.editBoard.size()>1){
+        if (game.editBoard.size()>1) {
           showUndoButton();
         }
       }
@@ -773,7 +791,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
             utils.gameMainBoard.s[i].marked=0;
           }
           //ここでエディットモードのときには盤面を保存。
-          if (game.editMode){
+          if (game.editMode) {
             board tmpNewBoard = new board();
             utils.gameMainBoard.copyBoardToSub(tmpNewBoard);
             game.editBoard.add(tmpNewBoard);

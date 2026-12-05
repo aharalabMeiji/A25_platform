@@ -5,14 +5,15 @@
 import javax.swing.JOptionPane; //
 import org.apache.commons.math3.random.MersenneTwister;
 
-MersenneTwister mt;
+//MersenneTwister mt;
+
 
 void setup() {
   size(960, 960);
   //int randomSeed = 1;
   //mt = new MersenneTwister(MTseed);
   frameRate(10000);//draw()の実行をできるだけ早く繰り返す
-  
+  utils=new globals();
   utils.setups();
   simulator.mainBoard = new board();
   simulator.subBoard = new board();
@@ -121,42 +122,40 @@ void mousePressed() {
     if (gameOptions.gameMode ==1) {// simulator のメニュー画面
       for (button b : buttons) {
         if (b.mouseOn()) {
-          if (b.dictKey=="gameMode") gameOptions.gameMode = 0;
-          else if (b.dictKey=="gamePlayer1") gameOptions.gamePlayer1 = 1;
-          //gameOptions.set(b.dictKey, b.dictInt);
-          if (b.dictKey=="simStrategy" && b.dictInt==1) {
-            gameOptions.set("playoutCount", 2);
-          } else if (b.dictKey=="simStrategy" && b.dictInt==2) {
-            gameOptions.set("playoutCount", 12);
-          } else if (b.dictKey=="simStrategy" && b.dictInt==3) {
-            gameOptions.set("playoutCount", 21);
-          } else if (b.dictKey=="playoutCount" && b.dictInt==25) {
-            gameOptions.set("expandThreshold", 10);
-            gameOptions.set("terminateThreshold", 5);
-            gameOptions.set("depthMax", 4);
-            gameOptions.set("useEarlyStopRule", 1);
-          } else if (b.dictKey=="playoutCount" && (b.dictInt==26 || b.dictInt==28)){
-            gameOptions.set("pruning", 1); 
-          } else if (b.dictKey=="playoutCount" && (b.dictInt==27 || b.dictInt==29)){
-            gameOptions.set("pruning", 2); 
-          } else if (b.dictKey=="playoutCount" && (b.dictInt==21 || b.dictInt==22 || b.dictInt==23 || b.dictInt==24)){
-            gameOptions.set("pruning", 999); 
-          } else if (b.dictKey.equals("conditionalOrderRrate") && gameOptions.conditionalOrderRrate ==simulator.conditionalOrderRrate){
+          if (b.dictKey==buttonId.gameMode) {
+            gameOptions.gameMode = 0;
+          } else if (b.dictKey==buttonId.simStrategy && b.dictInt==1) {
+            gameOptions.playoutCount=2;
+          } else if (b.dictKey==buttonId.simStrategy && b.dictInt==2) {
+            gameOptions.playoutCount=12;
+          } else if (b.dictKey==buttonId.simStrategy && b.dictInt==3) {
+            gameOptions.playoutCount=21;
+          } else if (b.dictKey==buttonId.playoutCount && b.dictInt==25) {
+            gameOptions.expandThreshold=10;
+            gameOptions.depthMax=4;
+            gameOptions.useEarlyStopRule=1;
+          } else if (b.dictKey==buttonId.playoutCount && (b.dictInt==26 || b.dictInt==28)){
+            gameOptions.pruning=1; 
+          } else if (b.dictKey==buttonId.playoutCount && (b.dictInt==27 || b.dictInt==29)){
+            gameOptions.pruning=2; 
+          } else if (b.dictKey==buttonId.playoutCount && (b.dictInt==21 || b.dictInt==22 || b.dictInt==23 || b.dictInt==24)){
+            gameOptions.pruning=999; 
+          } else if (b.dictKey==buttonId.conditionalOrderRrate && gameOptions.conditionalOrderRrate ==simulator.conditionalOrderRrate){
             simulator.conditionalOrderRrate ++;
             if(simulator.conditionalOrderRrate==6) simulator.conditionalOrderRrate=1;
-            gameOptions.set("conditionalOrderRrate", simulator.conditionalOrderRrate);
-          } else if (b.dictKey.equals("conditionalOrderGrate ") && gameOptions.conditionalOrderGrate ==simulator.conditionalOrderGrate ){
+            gameOptions.conditionalOrderRrate=simulator.conditionalOrderRrate;
+          } else if (b.dictKey==buttonId.conditionalOrderGrate && gameOptions.conditionalOrderGrate ==simulator.conditionalOrderGrate ){
             simulator.conditionalOrderGrate  ++;
             if(simulator.conditionalOrderGrate ==6) simulator.conditionalOrderGrate =1;
-            gameOptions.set("conditionalOrderGrate ", simulator.conditionalOrderGrate );
-          } else if (b.dictKey.equals("conditionalOrderWrate ") && gameOptions.conditionalOrderWrate ==simulator.conditionalOrderWrate ){
+            gameOptions.conditionalOrderGrate=simulator.conditionalOrderGrate ;
+          } else if (b.dictKey==buttonId.conditionalOrderWrate && gameOptions.conditionalOrderWrate ==simulator.conditionalOrderWrate ){
             simulator.conditionalOrderWrate  ++;
             if(simulator.conditionalOrderWrate ==6) simulator.conditionalOrderWrate =1;
-            gameOptions.set("conditionalOrderWrate ", simulator.conditionalOrderWrate );
-          } else if (b.dictKey.equals("conditionalOrderBrate ") && gameOptions.conditionalOrderBrate ==simulator.conditionalOrderBrate ){
+            gameOptions.conditionalOrderWrate=simulator.conditionalOrderWrate ;
+          } else if (b.dictKey==buttonId.conditionalOrderBrate && gameOptions.conditionalOrderBrate ==simulator.conditionalOrderBrate ){
             simulator.conditionalOrderBrate  ++;
             if(simulator.conditionalOrderBrate ==6) simulator.conditionalOrderBrate =1;
-            gameOptions.set("conditionalOrderBrate ", simulator.conditionalOrderBrate );
+            gameOptions.conditionalOrderBrate=simulator.conditionalOrderBrate ;
           }
           return;
         }

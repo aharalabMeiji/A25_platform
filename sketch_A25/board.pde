@@ -237,7 +237,7 @@ class board {
     if (gameOptions.Absence0W==1) simMethod += "W";
     if (gameOptions.Absence0B==1) simMethod += "B";
     simMethod += "|";
-    if (gameOptions.get("Absence1R")==1) simMethod += "R";
+    if (gameOptions.Absence1R==1) simMethod += "R";
     if (gameOptions.Absence1G==1) simMethod += "G";
     if (gameOptions.Absence1W==1) simMethod += "W";
     if (gameOptions.Absence1B==1) simMethod += "B";

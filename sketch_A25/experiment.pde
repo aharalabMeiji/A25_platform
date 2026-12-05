@@ -183,7 +183,7 @@ void showExperiment(){
         game.participants[game.nextPlayer] = MAXNplayer;
         game.participants[game.nextPlayer].position = game.nextPlayer;
         game.participants[game.nextPlayer].yellow = -1;
-        utils.experimentMainBoard.copyBoardToSub(game.participants[game.nextPlayer].myBoard);// copy a current board to the player's. //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>//
+        utils.experimentMainBoard.copyBoardToSub(game.participants[game.nextPlayer].myBoard);// copy a current board to the player's. //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>//
         int maxnAttack0 = game.participants[game.nextPlayer].callBrain();
         int maxnYellow0 = game.participants[game.nextPlayer].yellow;
         String maxnText0=kifu.playerColCode[game.nextPlayer]+nf(maxnAttack0+1,2);
@@ -258,7 +258,7 @@ void showExperiment(){
       }
       game.participants[game.nextPlayer].noPass = max(0, game.participants[game.nextPlayer].noPass-1);
     } else {
-      println("failure"); //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>//
+      println("failure"); //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>//
     }
     managerPhase = mP.AfterMoving;
   } else if (managerPhase == mP.AfterMoving){
@@ -414,7 +414,7 @@ void showExpSim(){// 100 times simulation
   // csvへ出力：E100D4P1_20260907.csvのような感じ
   // 横方向は、着手可能場所ごとに、RGWBの推定勝率を書く感じ。
   // たとえば、id, R10_R, R10_G, R10_W,　R10_B, R15_R, R15_G, R15_W,　R15_B, ... のような感じ。
-  UCT1(); //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>//
+  UCT1(); //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>// //<>//
   // 結果を吸い取れるか。
   if (simulationManager==sP.GameEnd){
     println("once end");
