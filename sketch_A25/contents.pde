@@ -1,28 +1,32 @@
 // contents line 750
 
-contents contents = new contents();
+contents contents;
 class contents{
-  float top=60, left=utils.hOffset;
+  float top=60, left=30;
   String buttonText="";
   contents(){
   }
   void showMessage(String text, int left, int top){
+    fill(0);
     textSize(utils.fontSize);
     textAlign(LEFT, CENTER);
     text(text, left, top);
   }
   void showMessage(String text, float left, float top){
+    fill(0);
     textSize(utils.fontSize);
     textAlign(LEFT, CENTER);
     text(text, left, top);
   }
   void showMessagePass(String text, int left, int top){
+    fill(0);
     textSize(utils.fontSize);
     textAlign(LEFT, CENTER);
     text(text, left, top);
     this.left += (textWidth(text)+utils.hSpace);
   }
   void showMessagePass(String text, float left, float top){
+    fill(0);
     textSize(utils.fontSize);
     textAlign(LEFT, CENTER);
     text(text, left, top);
@@ -46,28 +50,28 @@ class contents{
     _button.setLT(this.left, this.top, _textOn);
     _button.setItem(_dictKey, _dictInt);
     buttons.add(_button);
+    println();
     if (_buttonValue%10 == _dictInt) {
       fill(255, 0, 0);
       text(_textOn, this.left, this.top);
       this.left += (textWidth(_textOn)+utils.hSpace);
-    }
-    else {
+    } else {
       fill(0);
-      text(_textOff, this.left, this.top);
-      this.left += (textWidth(_textOff)+utils.hSpace);
+      text(_textOn, this.left, this.top);
+      this.left += (textWidth(_textOn)+utils.hSpace);
     }
   }
   void show(){
     if (buttons==null) buttons = new ArrayList<button>();
     else buttons.clear();
     background(255);
-    fill(0);
     showMessage("Attack 25 simulator", 20, 20);
     // filename
-    fill(0);
     showMessage(utils.filename, utils.mainL+utils.fontSize*22, utils.mainU-utils.fontSize);    
+    this.top=60;
+    this.left=utils.fontSize;
     // gameMode
-    showButtonMultipleChoice(" Game ", " Game ", new button(), buttonId.gameMode, 0, gameOptions.gameMode);
+    showButtonMultipleChoice(" Game ", " Game ", new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>//
     showButtonMultipleChoice("Simulation", "Simulation", new button(), buttonId.gameMode, 1, gameOptions.gameMode);
     newLine();
     // Game options player 1
@@ -103,7 +107,7 @@ class contents{
       showButtonMultipleChoice("[pUCTpara]", "[pTpara]", new button(), buttonId.gamePlayer3, 6, gameOptions.gamePlayer3);
       newLine();
       // gamePlayer4
-      showMessagePass("gamePlayer4(White):", this.left, this.top);
+      showMessagePass("gamePlayer4(Blue) :", this.left, this.top);
       showButtonMultipleChoice("[Human]", "[H]", new button(), buttonId.gamePlayer4, 0, gameOptions.gamePlayer4);
       showButtonMultipleChoice("[Random]", "[R]", new button(), buttonId.gamePlayer4, 1, gameOptions.gamePlayer4);
       //showButtonMultipleChoice("[Heuristic]", "[R]", new button(), buttonId.gamePlayer4, 2, gameOptions.gamePlayer4);

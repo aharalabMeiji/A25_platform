@@ -6,8 +6,6 @@ import javax.swing.JOptionPane; //
 import org.apache.commons.math3.random.MersenneTwister;
 
 //MersenneTwister mt;
-
-
 void setup() {
   size(960, 960);
   //int randomSeed = 1;
@@ -15,6 +13,7 @@ void setup() {
   frameRate(10000);//draw()の実行をできるだけ早く繰り返す
   utils=new globals();
   utils.setups();
+  contents = new contents();
   simulator.mainBoard = new board();
   simulator.subBoard = new board();
   game.participants = new player[5];

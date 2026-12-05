@@ -1,9 +1,11 @@
 // line
 class button {
   float left=100, top=100;
-  float wid=80, hei=utils.fontSize;
+  float wid=80, hei=03;
   int dictKey=0;
   int dictInt=0;
+  button (){
+  }
   void setLT(float _l, float _t, String text) {
     left = _l;
     top = _t;

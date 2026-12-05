@@ -621,7 +621,7 @@ int uctMctsMainLoop(player pl) {
     for (uctNode ancestor : uct.rootNode.legalMoves) {//
       //println("ancestorごとに、uct値が最大となるアクティブノードを見つける");
       //println("uctMctsMainLoop  02-2-1:",ancestor.id,"active nodes="+ancestor.activeNodes.size());//uctMctsMainLoop block 02-2-1
-      int tmptmptick=millis();
+      //int tmptmptick=millis();
       float uctMax=-1;
       uctNode uctMaxNode=null;
       for (int zz=ancestor.activeNodes.size()-1; zz>=0; zz--) {//消去する可能性があるので、後ろからサーチする。
