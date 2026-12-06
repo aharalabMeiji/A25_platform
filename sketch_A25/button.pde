@@ -34,8 +34,8 @@ class button {
 
 // buttons
 ArrayList<button> buttons;
-button buttonStart, buttonExperiment=null;
-button buttonNew, buttonOpenFile, buttonOpenPsrFile, buttonSaveFile, buttonDeleteFromList, buttonKifuFolder;
+//button buttonStart, buttonExperiment=null;
+//button buttonNew, buttonOpenFile, buttonOpenPsrFile, buttonSaveFile, buttonDeleteFromList, buttonKifuFolder;
 button buttonPrevBoard, buttonDownBoard, buttonNextBoard;// board 列表示の前進・現在・後進（ゲームモード、シムモード）（たぶんゲーム木モードも）
 button buttonReturnToMenu, buttonMenuGame, buttonMenuSimulation, buttonPass, buttonUndo;
 button buttonSaveScreenShot;// スクショのボタン

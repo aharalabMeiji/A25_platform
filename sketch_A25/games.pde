@@ -46,6 +46,7 @@ void showSaveAppendButton() { //
   text(buttonSaveAppendText, dx, dy);
   buttonSaveAppend.setLT(dx, dy, buttonSaveAppendText);
 }
+
 void showSaveBoard() {
   float dx=utils.subL+textWidth("[Save & replace] [Save & append] ")+utils.hSpace, dy=utils.subU+utils.mainH*1.5-utils.vStep+utils.hOffset;
   // 保存 ボタン（ゲームでのみ使用）
@@ -293,13 +294,14 @@ void showGames() {
     if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
+      showSaveBoard();
       if (game.editBoard.size()>1) {
         showUndoButton();
       }
     }
     showReturnButton();
     showScreenCapture();
-    //showSaveBoard();
+    showSaveBoard();
     //棋譜の表示
     fill(0);
     textAlign(LEFT, CENTER);
@@ -342,6 +344,7 @@ void showGames() {
     if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
+      showSaveBoard();
       if (game.editBoard.size()>1) {
         showUndoButton();
       }
@@ -392,6 +395,7 @@ void showGames() {
     if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
+      showSaveBoard();
       if (game.editBoard.size()>1) {
         showUndoButton();
       }
@@ -424,6 +428,7 @@ void showGames() {
     if (game.editMode) {
       showSaveReplaceButton();
       showSaveAppendButton();
+      showSaveBoard();
       //if (game.editBoard.size()>1){
       //  showUndoButton();
       //}//ゲームが終わったら、undoできない。
@@ -486,6 +491,7 @@ void showGames() {
       if (game.editMode) {
         showSaveReplaceButton();
         showSaveAppendButton();
+        showSaveBoard();
         if (game.editBoard.size()>1) {
           showUndoButton();
         }
@@ -573,6 +579,7 @@ void showGames() {
       if (game.editMode) {
         showSaveReplaceButton();
         showSaveAppendButton();
+        showSaveBoard();
         if (game.editBoard.size()>1) {
           showUndoButton();
         }
@@ -667,6 +674,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
         if (game.editMode) {
           showSaveReplaceButton();
           showSaveAppendButton();
+          showSaveBoard();
           if (game.editBoard.size()>1) {
             showUndoButton();
           }
@@ -734,6 +742,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
           }
           showSaveReplaceButton();
           showSaveAppendButton();
+          showSaveBoard();
           if (game.editBoard.size()>1) {
             showUndoButton();
           }
@@ -768,6 +777,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
         println("new board has been recorded.");
         showSaveReplaceButton();
         showSaveAppendButton();
+        showSaveBoard();
         if (game.editBoard.size()>1) {
           showUndoButton();
         }

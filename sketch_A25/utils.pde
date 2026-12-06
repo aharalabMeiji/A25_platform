@@ -82,6 +82,7 @@ class gameOptions{
   int chanceNodeOn = 1;// use chance node 
   int uctOption = 1;//1: maxn, 2:paranoid , 3:maxn + paranoid
   int pruning = 999;/// threshold for pruning
+  int START=1;
   void init() {
     gameMode = 0; // 0 game, 1 simulation
     gamePlayer1 = 0; // 0 random, 1 MC, 2 UCB1,...
@@ -111,6 +112,7 @@ class gameOptions{
     chanceNodeOn = 1;// use chance node 
     uctOption = 1;//1: maxn, 2:paranoid , 3:maxn + paranoid
     pruning = 999;/// threshold for pruning
+    START=1;
   }
 }
 

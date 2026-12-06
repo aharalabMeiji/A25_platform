@@ -8,7 +8,7 @@ int rotation(int pos, int theta) {
   else return 24-rot[pos];
 }
 
-int playByJoseki(player pl, int[] myPanel, int[] hisPanel1, int[] hisPanel2, int[] hisPanel3, int answer1, int answer2, int answer3, int pattern) {
+int playByJoseki(player pl, int[] myPanel, int[] hisPanel1, int[] hisPanel2, int[] hisPanel3, int[] answers, float[] probabilities) {
   int lenA=myPanel.length;
   int lenB=hisPanel1.length;
   int lenC=hisPanel2.length;
@@ -80,24 +80,25 @@ int playByJoseki(player pl, int[] myPanel, int[] hisPanel1, int[] hisPanel2, int
       }
     }
     if (ret){
-      //int[] t2tt={0,3,2,1};
-      //int tt=t2tt[t];
+      int lenAnswers = answers.length;
+      int lenProbabilities = probabilities.length;
+      if (lenAnswers!=lenProbabilities) return -1;
+      float[] cumulativeProbabilities = new float[lenProbabilities];
+      float sum = 0;
+      for (int i = 0; i < lenProbabilities; i++) {
+        sum += probabilities[i];
+        cumulativeProbabilities[i] = sum;
+      }
+      float r = random(cumulativeProbabilities[cumulativeProbabilities.length - 1]);
+      int answerArg=0;
+      for (int i = 0; i < cumulativeProbabilities.length; i++) {
+        if (r < cumulativeProbabilities[i]) {
+          answerArg=i;
+          break;
+        }
+      }
       int tt = t;
-      if(pattern==0 || pattern==1){
-        return rotation(answer1,tt);
-      }
-      if(pattern==2){
-        int k=int(random(2));
-        if (k==0) return rotation(answer1,tt); else return rotation(answer2,tt);
-      }
-      if(pattern==3){
-         int k=int(random(3));
-        if (k==0) return rotation(answer1,tt); else if(k==1) return rotation(answer2,tt); else return rotation(answer3,tt);
-      }   
-      else {
-        if (pl.noPass==0) return 25;
-        else return rotation(answer1,tt);
-      }        
+      return rotation(answers[answerArg],tt);
     }
   }
   return -1;
@@ -105,6 +106,7 @@ int playByJoseki(player pl, int[] myPanel, int[] hisPanel1, int[] hisPanel2, int
 
 int uctMctsStartingJoseki(player pl) {
   int count=0;
+  int[] none={};
   for (int k=0; k<25; k++) {
     if (pl.myBoard.s[k].col!=0) {
       count++;
@@ -118,6 +120,15 @@ int uctMctsStartingJoseki(player pl) {
     return 7;
   }
   //if (count==2) {////////////////////////////////// 3 /////////
+    // . . . . .
+    // . . A . .
+    // . . A . .
+    // . . . . .
+    // . . . . .
+    //pl.myBoard.buildVP(pl.position);
+    //int answer = playByJoseki(pl, new int[]{7, 12}, none, none, none, new int[]{2}, new float[]{1.0});
+    //if (answer>=0 && pl.myBoard.vp[answer]>0) return answer;
+
   //  uct.mainBoard=new board();
   //  pl.myBoard.buildVP(pl.position);
   //  if (pl.myBoard.s[7].col>0 && pl.myBoard.vp[2]>0) return 2;

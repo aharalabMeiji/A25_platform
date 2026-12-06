@@ -114,9 +114,10 @@ class board {
     int now = (simulator.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
-    String simMethod = "MC(UCB) ";
+    String simMethod = "UCB1 ";
     if (gameOptions.playoutCount == 11) simMethod += "/10 sec";
-    else if (gameOptions.playoutCount == 12) simMethod += "/60 sec";
+    else if (gameOptions.playoutCount == 12) simMethod += "/30 sec";
+    else if (gameOptions.playoutCount == 13) simMethod += "/60 sec";
     else simMethod += "/limit";
     if (gameOptions.playoutPolicy==1) simMethod +="/Po1";
     else if (gameOptions.playoutPolicy==2) simMethod +="/Po2";

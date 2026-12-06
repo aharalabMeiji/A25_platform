@@ -622,11 +622,15 @@ void UCB1(ucbClass ucb) {
           if (millis()-startTime>=10000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.playoutCount==12) {// 60sec
+        } else if (gameOptions.playoutCount==12) {// 30sec
+          if (millis()-startTime>=30000) {
+            simulationManager=sP.GameEnd;
+          }
+        } else if (gameOptions.playoutCount==13) {// 60sec
           if (millis()-startTime>=60000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.playoutCount==13) {// limit
+        } else if (gameOptions.playoutCount==14) {// limit
           if (winrateConvergents && panelsConvergent) {
             simulationManager=sP.GameEnd;
           }
@@ -740,13 +744,13 @@ void UCB1(ucbClass ucb) {
     }
   } else if (simulationManager==sP.GameEnd) {
     //すたっつの表示
-    for (uctNode nd : ucb.fullNodes) {
-      print(nd.id+" ");
-      for(int p=1;p<5;p++){
-        print((nd.wa[p]/nd.na),(nd.pa[p]/nd.na)+" ");
-      }
-      println(nd.na);
-    }
+    //for (uctNode nd : ucb.fullNodes) {
+    //  print(nd.id+" ");
+    //  for(int p=1;p<5;p++){
+    //    print((nd.wa[p]/nd.na),(nd.pa[p]/nd.na)+" ");
+    //  }
+    //  println(nd.na);
+    //}
   }
   //println(millis()-startTime);
   //startTime=millis();
