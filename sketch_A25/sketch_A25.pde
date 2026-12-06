@@ -178,6 +178,46 @@ void mousePressed() {
             simulator.conditionalOrderBrate  ++;
             if(simulator.conditionalOrderBrate ==6) simulator.conditionalOrderBrate =1;
             gameOptions.conditionalOrderBrate=simulator.conditionalOrderBrate ;
+          } else if (b.dictKey==buttonId.expandThreshold){
+            gameOptions.expandThreshold = b.dictInt;
+          } else if (b.dictKey==buttonId.depthMax){
+            gameOptions.depthMax = b.dictInt;
+          } else if (b.dictKey==buttonId.useEarlyStopRule){
+            gameOptions.useEarlyStopRule = b.dictInt;
+          } else if (b.dictKey==buttonId.playoutPolicy){
+            gameOptions.playoutPolicy = b.dictInt;
+          } else if (b.dictKey==buttonId.playerOrder){
+            gameOptions.playerOrder = b.dictInt;
+          } else if (b.dictKey==buttonId.conditionalOrderRrate){
+            gameOptions.conditionalOrderRrate = b.dictInt;
+          } else if (b.dictKey==buttonId.conditionalOrderGrate){
+            gameOptions.conditionalOrderGrate = b.dictInt;
+          } else if (b.dictKey==buttonId.conditionalOrderWrate){
+            gameOptions.conditionalOrderWrate = b.dictInt;
+          } else if (b.dictKey==buttonId.conditionalOrderBrate){
+            gameOptions.conditionalOrderBrate = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence0R){
+            gameOptions.Absence0R = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence0G){
+            gameOptions.Absence0G = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence0W){
+            gameOptions.Absence0W = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence0B){
+            gameOptions.Absence0B = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence1R){
+            gameOptions.Absence1R = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence1G){
+            gameOptions.Absence1G = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence1W){
+            gameOptions.Absence1W = b.dictInt;
+          } else if (b.dictKey==buttonId.Absence1B){
+            gameOptions.Absence1B = b.dictInt;
+          } else if (b.dictKey==buttonId.chanceNodeOn){
+            gameOptions.chanceNodeOn = b.dictInt;
+          } else if (b.dictKey==buttonId.pruning){
+            gameOptions.pruning = b.dictInt;
+          } else if (b.dictKey==buttonId.uctOption){
+            gameOptions.uctOption = b.dictInt;
           } else if (b.dictKey==buttonId.START){
             displayManager = dP.onSimulator;
             simulationManager = sP.GameStart;

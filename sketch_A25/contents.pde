@@ -361,7 +361,9 @@ class contents{
       }
       showButtonMultipleChoiceX("[ S T A R T ]",new button(), buttonId.START, 1, gameOptions.START);
       // 202607の実験のためのボタン
-      showButtonCounter("[100 times sim]",new button(), buttonId.Experiment,0);
+      if (gameOptions.simStrategy == 3 ){
+        showButtonCounter("[100 times sim]",new button(), buttonId.Experiment,0);
+      }
     }
   }
 };

@@ -63,21 +63,21 @@ class board {
     int now = (simulator.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
-    String simMethod = "MC ";
-    if (gameOptions.playoutCount == 1) simMethod += "/1k";
-    else if (gameOptions.playoutCount == 2) simMethod += "/10k";
-    else simMethod += "/limit";
-    if (gameOptions.playoutPolicy==1) simMethod +="/Po1";
-    else if (gameOptions.playoutPolicy==2) simMethod +="/Po2";
+    String simStrategy = "MC ";
+    if (gameOptions.playoutCount == 1) simStrategy += "/1k";
+    else if (gameOptions.playoutCount == 2) simStrategy += "/10k";
+    else simStrategy += "/limit";
+    if (gameOptions.playoutPolicy==2) simStrategy +="/PoCorner";
+    else if (gameOptions.playoutPolicy==3) simStrategy +="/PoCornerCross";
     if (gameOptions.playerOrder ==order.weightedRandom) {
-      simMethod +="/Od[";
-      simMethod += (""+gameOptions.conditionalOrderRrate +":");
-      simMethod += (""+gameOptions.conditionalOrderGrate +":");
-      simMethod += (""+gameOptions.conditionalOrderWrate +":");
-      simMethod += (""+gameOptions.conditionalOrderBrate +"]");
-    } else if (gameOptions.playerOrder ==3) simMethod +="/Od3";
-    simMethod += "/";
-    text(simMethod, utils.subL, utils.subU);
+      simStrategy +="/Od[";
+      simStrategy += (""+gameOptions.conditionalOrderRrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderGrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderWrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderBrate +"]");
+    } else if (gameOptions.playerOrder ==3) simStrategy +="/Od3";
+    simStrategy += "/";
+    text(simStrategy, utils.subL, utils.subU);
   }
   void displaySimUcb() {
     textAlign(CENTER, CENTER);
@@ -114,23 +114,23 @@ class board {
     int now = (simulator.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
-    String simMethod = "UCB1 ";
-    if (gameOptions.playoutCount == 11) simMethod += "/10 sec";
-    else if (gameOptions.playoutCount == 12) simMethod += "/30 sec";
-    else if (gameOptions.playoutCount == 13) simMethod += "/60 sec";
-    else simMethod += "/limit";
-    if (gameOptions.playoutPolicy==1) simMethod +="/Po1";
-    else if (gameOptions.playoutPolicy==2) simMethod +="/Po2";
+    String simStrategy = "UCB1 ";
+    if (gameOptions.playoutCount == 11) simStrategy += "/10 sec";
+    else if (gameOptions.playoutCount == 12) simStrategy += "/30 sec";
+    else if (gameOptions.playoutCount == 13) simStrategy += "/60 sec";
+    else simStrategy += "/limit";
+    if (gameOptions.playoutPolicy==2) simStrategy +="/PoCorner";
+    else if (gameOptions.playoutPolicy==3) simStrategy +="/PoCornerCross";
     if (gameOptions.playerOrder ==order.weightedRandom) {
-      simMethod +="/Od[";
-      simMethod += (""+gameOptions.conditionalOrderRrate +":");
-      simMethod += (""+gameOptions.conditionalOrderGrate +":");
-      simMethod += (""+gameOptions.conditionalOrderWrate +":");
-      simMethod += (""+gameOptions.conditionalOrderBrate +"]");
-    } else if (gameOptions.playerOrder ==order.inTurn) simMethod +="/inTurn";
-    simMethod += "/";
+      simStrategy +="/Od[";
+      simStrategy += (""+gameOptions.conditionalOrderRrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderGrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderWrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderBrate +"]");
+    } else if (gameOptions.playerOrder ==order.inTurn) simStrategy +="/inTurn";
+    simStrategy += "/";
 
-    text(simMethod, utils.subL, utils.subU);
+    text(simStrategy, utils.subL, utils.subU);
   }
   void displaySimUct() {
     textAlign(CENTER, CENTER);
@@ -200,50 +200,50 @@ class board {
     }
     //Uct :盤左下
     fill(0);
-    String simMethod = "MCTS(UCT) ";
-    if (gameOptions.playoutCount == 21) simMethod += "E10/D4/wC";
-    else if (gameOptions.playoutCount == 22) simMethod += "E10/D4/woC";
-    else if (gameOptions.playoutCount == 23) simMethod += "E10/D5/wC";
-    else if (gameOptions.playoutCount == 24) simMethod += "E10/D5/woC";
-    else if (gameOptions.playoutCount == 26) simMethod += "E100/D4";
-    else if (gameOptions.playoutCount == 27) simMethod += "E100/D4";
-    else if (gameOptions.playoutCount == 28) simMethod += "E100/D5";
-    else if (gameOptions.playoutCount == 29) simMethod += "E100/D5";
+    String simStrategy = "UCT ";
+    if (gameOptions.playoutCount == 21) simStrategy += "E10/D4/wC";
+    else if (gameOptions.playoutCount == 22) simStrategy += "E10/D4/woC";
+    else if (gameOptions.playoutCount == 23) simStrategy += "E10/D5/wC";
+    else if (gameOptions.playoutCount == 24) simStrategy += "E10/D5/woC";
+    else if (gameOptions.playoutCount == 26) simStrategy += "E100/D4";
+    else if (gameOptions.playoutCount == 27) simStrategy += "E100/D4";
+    else if (gameOptions.playoutCount == 28) simStrategy += "E100/D5";
+    else if (gameOptions.playoutCount == 29) simStrategy += "E100/D5";
     else {
-      simMethod += "E"+str(gameOptions.expandThreshold)+"/D"+str(gameOptions.depthMax);
-      if (gameOptions.useEarlyStopRule==1) simMethod += "/wC";
-      else simMethod += "/woC";
+      simStrategy += "E"+str(gameOptions.expandThreshold)+"/D"+str(gameOptions.depthMax);
+      if (gameOptions.useEarlyStopRule==1) simStrategy += "/wC";
+      else simStrategy += "/woC";
     }
-    if (gameOptions.chanceNodeOn==1) simMethod += "/CN";
-    if (gameOptions.pruning==1) simMethod += "/P1";
-    if (gameOptions.pruning==2) simMethod += "/P2";
-    simMethod += "/";
-    text(simMethod, utils.subL, utils.subU);
-    simMethod ="";
-    if (gameOptions.playoutPolicy==1) simMethod +="/CornerPO";
-    else if (gameOptions.playoutPolicy==2) simMethod +="/CrossPO";
+    if (gameOptions.chanceNodeOn==1) simStrategy += "/CN";
+    if (gameOptions.pruning==1) simStrategy += "/P1";
+    if (gameOptions.pruning==2) simStrategy += "/P2";
+    simStrategy += "/";
+    text(simStrategy, utils.subL, utils.subU);
+    simStrategy ="";
+    if (gameOptions.playoutPolicy==2) simStrategy +="/PoCorner";
+    else if (gameOptions.playoutPolicy==3) simStrategy +="/PoCornerCross";
     if (gameOptions.playerOrder ==order.weightedRandom) {
-      simMethod +="/Od[";
-      simMethod += (""+gameOptions.conditionalOrderRrate +":");
-      simMethod += (""+gameOptions.conditionalOrderGrate +":");
-      simMethod += (""+gameOptions.conditionalOrderWrate +":");
-      simMethod += (""+gameOptions.conditionalOrderBrate +"]");
-    } else if (gameOptions.playerOrder ==order.inTurn) simMethod +="/inTurn";
-    if (gameOptions.uctOption==2) simMethod +="/para";
-    else if (gameOptions.uctOption==3) simMethod +="/hybr";
-    else simMethod +="/maxn";
-    simMethod += "/<";
-    if (gameOptions.Absence0R==1) simMethod += "R";
-    if (gameOptions.Absence0G==1) simMethod += "G";
-    if (gameOptions.Absence0W==1) simMethod += "W";
-    if (gameOptions.Absence0B==1) simMethod += "B";
-    simMethod += "|";
-    if (gameOptions.Absence1R==1) simMethod += "R";
-    if (gameOptions.Absence1G==1) simMethod += "G";
-    if (gameOptions.Absence1W==1) simMethod += "W";
-    if (gameOptions.Absence1B==1) simMethod += "B";
-    simMethod += ">";
-    text(simMethod, utils.subL, utils.subU+utils.vStep);
+      simStrategy +="/Od[";
+      simStrategy += (""+gameOptions.conditionalOrderRrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderGrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderWrate +":");
+      simStrategy += (""+gameOptions.conditionalOrderBrate +"]");
+    } else if (gameOptions.playerOrder ==order.inTurn) simStrategy +="/inTurn";
+    if (gameOptions.uctOption==2) simStrategy +="/para";
+    else if (gameOptions.uctOption==3) simStrategy +="/hybr";
+    else simStrategy +="/maxn";
+    simStrategy += "/<";
+    if (gameOptions.Absence0R==1) simStrategy += "R";
+    if (gameOptions.Absence0G==1) simStrategy += "G";
+    if (gameOptions.Absence0W==1) simStrategy += "W";
+    if (gameOptions.Absence0B==1) simStrategy += "B";
+    simStrategy += "|";
+    if (gameOptions.Absence1R==1) simStrategy += "R";
+    if (gameOptions.Absence1G==1) simStrategy += "G";
+    if (gameOptions.Absence1W==1) simStrategy += "W";
+    if (gameOptions.Absence1B==1) simStrategy += "B";
+    simStrategy += ">";
+    text(simStrategy, utils.subL, utils.subU+utils.vStep);
   }
   //着手可能点のカウント
   int countVp() {

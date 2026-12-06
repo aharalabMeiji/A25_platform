@@ -80,8 +80,8 @@ class uctClass {
     //println("uctMctsBrain:プレーヤーをランダムエージェントに設定");
     participants = new player[5];
     for (int p=1; p<5; p++) {
-      if (gameOptions.playoutPolicy==1) this.participants[p] = new player(p, "random", brainType.Heuristic1);//
-      else if (gameOptions.playoutPolicy==2) this.participants[p] = new player(p, "random", brainType.Heuristic2);//
+      if (gameOptions.playoutPolicy==2) this.participants[p] = new player(p, "random", brainType.Heuristic1);//
+      else if (gameOptions.playoutPolicy==3) this.participants[p] = new player(p, "random", brainType.Heuristic2);//
       else this.participants[p] = new player(p, "random", brainType.Random);
     }
     //println("uctMctsBrain:着手可能点を計算しておく");

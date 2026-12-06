@@ -64,7 +64,7 @@ class gameOptions{
   int conditionalOrderGrate = 1 ;
   int conditionalOrderWrate = 1 ;
   int conditionalOrderBrate = 1 ;
-  int playoutPolicy = 0;// 0:Random, 1:corner, 2:cross-corner
+  int playoutPolicy = 1;// 1:Random, 2:corner, 3:cross-corner
   int numGames = 1; // in game mode,  1:once, 100:100 times, 10000:10000 times
   int playoutCount = 2;
   int simStrategy = 1;
@@ -94,7 +94,7 @@ class gameOptions{
     conditionalOrderGrate  = 1 ;
     conditionalOrderWrate  = 1 ;
     conditionalOrderBrate  = 1 ;
-    playoutPolicy = 0;// 0:Random, 1:corner, 2:cross-corner
+    playoutPolicy = 1;// 1:Random, 2:corner, 3:cross-corner
     numGames = 1; // in game mode,  1:once, 100:100 times, 10000:10000 times
     simStrategy = 1;// 1:MC, 2:UCB1, ...
     playoutCount = 2;
@@ -128,7 +128,7 @@ class buttonId{
   int conditionalOrderGrate = 17 ;
   int conditionalOrderWrate = 18 ;
   int conditionalOrderBrate = 19 ;
-  int playoutPolicy = 20;// 0:Random, 1:corner, 2:cross-corner
+  int playoutPolicy = 20;// 1:Random, 2:corner, 3:cross-corner
   int numGames = 21; // in game mode,  1:once, 100:100 times, 10000:10000 times
   int playoutCount = 22;
   int simStrategy = 23;
@@ -201,9 +201,9 @@ class simulators {
   void initParticipantsRandom(){
     simulator.Participants = new player[5];
     for (int p=1; p<5; p++) {
-      if (gameOptions.playoutPolicy==1) 
+      if (gameOptions.playoutPolicy==2) 
         Participants[p] = new player(p, "random", brainType.Heuristic1);//
-      else if (gameOptions.playoutPolicy==2) 
+      else if (gameOptions.playoutPolicy==3) 
         Participants[p] = new player(p, "random", brainType.Heuristic2);//
       else 
         Participants[p] = new player(p, "random", brainType.Random);
