@@ -173,7 +173,6 @@ int uctMctsStartingJoseki(player pl) {
     // . . . . .
     // . . . . .
     answer = playByJoseki(pl, new int[]{2, 7, 12}, none, none, none, new int[]{17}, new float[]{1.0});
-    println(answer);
     if (answer>=0 && pl.myBoard.vp[answer]>0) return answer;
     // . . B . .
     // . . B . .
