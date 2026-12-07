@@ -143,7 +143,7 @@ class playerOrder {
   }
 
   int getNext() {
-    if (type==fullRandom) {
+    if (type==fullRandom || type==manual) {
       return int(random(4)+1);
     } else if (type==weightedRandom) {
       int p= int(random(conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate +conditionalOrderBrate ));
@@ -156,7 +156,7 @@ class playerOrder {
       randomOrderCount ++;
       return ret;
     }
-    return 0;
+    return int(random(4)+1);// order=manualのときは結局ここになる。
   }
 }
 
@@ -311,6 +311,7 @@ void showGames() {
   } else if (managerPhase==mP.AfterChoosePlayer) {
     // from game.nextPlayer, set the player's turn
     // 特にすることはなし。
+    //println("mP.AfterChoosePlayer:game.nextPlayer="+game.nextPlayer);
     if (1<= game.nextPlayer && game.nextPlayer<=4 ) {
       managerPhase = mP.BeforeMoving;
     } else {
@@ -318,6 +319,7 @@ void showGames() {
       managerPhase = mP.ErrorStop;
     }
   } else if (managerPhase==mP.BeforeMoving) {
+    //println("mP.BeforeMoving");
     if (game.participants[game.nextPlayer].myBrain!=brainType.Human) {// non-human player uses algorithm
       managerPhase = mP.OnMoving;
     } else if (game.participants[game.nextPlayer].myBrain==brainType.Human) {// Human player uses mouse click
@@ -350,9 +352,14 @@ void showGames() {
       }
     }
     // CPUのときのムーブ処理
+    //println("mP.BeforeMoving");
     if (game.participants[game.nextPlayer].myBrain!=brainType.Human) {// call strategy algorithm
+      //println(game.nextPlayer,game.participants[game.nextPlayer].myBrain);
       utils.gameMainBoard.copyBoardToSub(game.participants[game.nextPlayer].myBoard);// copy a current board to the player's.
+      //for (int k=0;k<25;k++) print(game.participants[game.nextPlayer].myBoard.s[k].col);
+      //println();
       int attack = game.participants[game.nextPlayer].callBrain();
+      println(attack);
       if (attack==-2) {// refrainのコード
         //print("["+attack+"]");
       } else {
@@ -602,10 +609,9 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
     displayManager = dP.onContents;
     managerPhase=mP.GameStart;
     return;
-  } else if (buttonSaveScreenShot.mouseOn()) {//　メニューに戻る、をクリックされたとき
-    //save("screenshot.png");
+  } else if (buttonSaveScreenShot.mouseOn()) {//　スクリーンショットをクリックされたとき
     selectOutput("スクリーンショットを保存", "saveScreenShotSelected");
-  } else if (buttonSaveBoard.mouseOn()) {
+  } else if (buttonSaveBoard.mouseOn()) {// 盤面保存をクリックしたとき
     int[] tmpBoard = new int[25];
     for (int k=0; k<25; k++) {
       tmpBoard[k]=utils.gameMainBoard.s[k].col;
@@ -613,7 +619,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
     simulatorStartBoard.add (new startBoard(tmpBoard, game.nextPlayer));
     float dx=utils.subL+textWidth("[Return to menu]")+utils.hSpace+textWidth("[Save screenshot]")+utils.hSpace+textWidth("[Save board]")+utils.hSpace, dy=utils.subU+utils.mainH+30;
     text("saved", dx, dy);
-  } else if (buttonSaveReplace.mouseOn()) {
+  } else if (buttonSaveReplace.mouseOn()) {//編集モードで、盤面を置き換えるをクリックしたとき
     if (game.editMode) {
       println("save replace");
       int now = simulator.StartBoardId%simulatorStartBoard.size();
@@ -627,7 +633,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
       float dx=utils.subL+textWidth("[Return to menu]")+utils.hSpace+textWidth("[Screenshot]")+utils.hSpace, dy=utils.subU+utils.mainH+30;
       text("saved", dx, dy);
     }
-  } else if (buttonSaveAppend.mouseOn()) {
+  } else if (buttonSaveAppend.mouseOn()) {//編集モードで、盤面を追加するをクリックしたとき
     if (game.editMode) {
       int now = simulator.StartBoardId%simulatorStartBoard.size();
       println("save append");
@@ -640,7 +646,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
       float dx=utils.subL+textWidth("[Return to menu]")+utils.hSpace+textWidth("[Screenshot]")+utils.hSpace, dy=utils.subU+utils.mainH+30;
       text("saved", dx, dy);
     }
-  } else if (buttonUndo.mouseOn()) {///undo
+  } else if (buttonUndo.mouseOn()) {//編集モードで、undoをクリックしたとき
     if (game.editMode) {
       println("undo");
       if (game.editBoard.size()>1) {
@@ -682,11 +688,12 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
         managerPhase=mP.WaitChoosePlayer;
       }
     }
-  } else if (managerPhase==mP.WaitChoosePlayer) {// 次の手番がマニュアルのとき
+  } else if (managerPhase==mP.WaitChoosePlayer) {// 次の手番がマニュアル指定のとき
     if (gameOptions.playerOrder  == 1) {// マウスクリックで次の手番を指定する
       for (int p = 1; p<=4; p++) { //
         if (game.participants[p].mouseOn(0)) {
           game.nextPlayer = p;
+          break;
         }
       }
       if (1<=game.nextPlayer && game.nextPlayer<=4) {
@@ -694,6 +701,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
           game.participants[p].turn = false;
         }
         game.participants[game.nextPlayer].turn = true;
+        //println("nextplayer is "+game.nextPlayer);
         managerPhase = mP.AfterChoosePlayer;
         utils.gameMainBoard.displayGame();
       }

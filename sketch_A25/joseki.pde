@@ -188,23 +188,20 @@ int uctMctsStartingJoseki(player pl) {
     // . . . . .
     answer = playByJoseki(pl, none, new int[]{2}, new int[]{7, 12}, none, new int[]{11,13}, new float[]{0.5,0.5});
     if (answer>=0 &&  (answer==25 || pl.myBoard.vp[answer]>0)) return answer;
-  //  // . . C . .
-  //  // . . B . .
-  //  // . . A . .
-  //  // . . . . .
-  //  // . . . . .
-  //  //int[] a34a={12};    
-  //  //int[] a34b={7};
-  //  //int[] a34c={2};
-  //  //answer = playByJoseki(pl, a34a, a34b, a34c, none, 1, 0, 0, 1);///////////////////////////////////// old move
-  //  //if (answer>=0 &&  (answer==25 || pl.myBoard.vp[answer]>0)) return answer;
-  //  // . . B . .
-  //  // . . C . .
-  //  // . . D . .
-  //  // . . . . .
-  //  // . . . . .
-  //  //answer = playByJoseki(pl, none, a34a, a34b, a34c, 11, 0, 0, 1);///////////////////////////////////// old move
-  //  //if (answer>=0 &&  (answer==25 || pl.myBoard.vp[answer]>0)) return answer;
+    // . . C . .
+    // . . B . .
+    // . . A . .
+    // . . . . .
+    // . . . . .
+    answer = playByJoseki(pl, new int[]{12}, new int[]{7}, new int[]{2}, none, new int[]{11,13,26}, new float[]{0.25,0.25,0.5});//
+    if (answer>=0 &&  (answer==25 || pl.myBoard.vp[answer]>0)) return answer;
+    // . . B . .
+    // . . C . .
+    // . . D . .
+    // . . . . .
+    // . . . . .
+    //answer = playByJoseki(pl, none, a34a, a34b, a34c, 11, 0, 0, 1);///////////////////////////////////// old move
+    //if (answer>=0 &&  (answer==25 || pl.myBoard.vp[answer]>0)) return answer;
   //}
   //if (count==4) {
   //  // . . A . .
@@ -212,17 +209,14 @@ int uctMctsStartingJoseki(player pl) {
   //  // . . A . .
   //  // . . A . .
   //  // . . . . .
-  //  pl.myBoard.buildVP(pl.position);
-  //  int[] a41a={2, 7, 12, 17};
-  //  int[] none={};
-  //  int answer = playByJoseki(pl, a41a, none, none, none, 22,0,0,0);
+  //  int answer = playByJoseki(pl, new int[]{2, 7, 12, 17}, none, none, none, new int[]{22}, new float[]{1.0});
   //  if (answer>=0 && pl.myBoard.vp[answer]>0) return answer;
   //  // . . B . .
   //  // . . B . .
   //  // . . B . .
   //  // . . B . .
   //  // . . . . .
-  //  answer = playByJoseki(pl, none, a41a, none, none, 13,0,0,10);
+  //  answer = playByJoseki(pl, none, new int[]{2, 7, 12, 17}, none, none, new int[]{11,13,26}, new float[]{0.25,0.25,0.5});
   //  if (answer>=0 && (answer==25 || pl.myBoard.vp[answer]>0)) return answer;   
   //  // . . B . .
   //  // . . C . .

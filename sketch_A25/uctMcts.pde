@@ -222,6 +222,7 @@ class uctClass {
       }
       //println("uctMctsBrain:最後までシミュレーションを数回行う");
       // ここをUCBにするアイディアもあるが、結局淘汰されるようなので、０でなければなんでもいいみたい。
+      //println("id="+nd.id);
       for (int count=0; count<this.minimumPlayout*4; count++) {
         //フラグonRGWBが倒れている選択肢については、シミュレーションしない。
         int nextplayer = (count%4)+1;
@@ -233,6 +234,7 @@ class uctClass {
         qtyPlayouts ++;
         pl.myBoard.simulatorNumber ++;
         if (chanceNodeOn==1) {// //chanceNodeOn=1; waRには「積み上げ」、waには「平均化」
+          //print(count+" OK5");
           nd.addNa(nextplayer, 1);
           for (int p=1; p<=4; p++) {
             nd.addWa(nextplayer, p, winPoint.points[p]);

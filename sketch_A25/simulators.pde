@@ -99,7 +99,7 @@ winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//
         order.randomOrderCount=nextplayer+1;
         nextplayer=0;
       }
-      //print(simulatorNextPlayer);////////////////////////////////////////////
+      //println(nextplayer,simulatorNextPlayer);////////////////////////////////////////////
       if (1<= simulatorNextPlayer && simulatorNextPlayer<=4 ) {
         //println("playSimulatorToEnd:player変数が持っている盤面をsubにコピーする。");
         sub.copyBoardToSub(_participants[simulatorNextPlayer].myBoard);
