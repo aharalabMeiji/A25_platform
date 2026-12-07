@@ -1,16 +1,18 @@
 // line
 class button {
   float left=100, top=100;
-  float wid=80, hei=utils.fontSize;
-  String dictKey="";
+  float wid=80, hei=03;
+  int dictKey=0;
   int dictInt=0;
+  button (){
+  }
   void setLT(float _l, float _t, String text) {
     left = _l;
     top = _t;
     wid = textWidth(text)+5;
     hei=utils.fontSize;
   }
-  void setItem(String k, int i) {
+  void setItem(int k, int i) {
     dictKey = k;
     dictInt = i;
   }
@@ -32,8 +34,8 @@ class button {
 
 // buttons
 ArrayList<button> buttons;
-button buttonStart, buttonExperiment=null;
-button buttonNew, buttonOpenFile, buttonOpenPsrFile, buttonSaveFile, buttonDeleteFromList, buttonKifuFolder;
+//button buttonStart, buttonExperiment=null;
+//button buttonNew, buttonOpenFile, buttonOpenPsrFile, buttonSaveFile, buttonDeleteFromList, buttonKifuFolder;
 button buttonPrevBoard, buttonDownBoard, buttonNextBoard;// board 列表示の前進・現在・後進（ゲームモード、シムモード）（たぶんゲーム木モードも）
 button buttonReturnToMenu, buttonMenuGame, buttonMenuSimulation, buttonPass, buttonUndo;
 button buttonSaveScreenShot;// スクショのボタン

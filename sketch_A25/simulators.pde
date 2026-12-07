@@ -99,7 +99,7 @@ winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//
         order.randomOrderCount=nextplayer+1;
         nextplayer=0;
       }
-      //print(simulatorNextPlayer);////////////////////////////////////////////
+      //println(nextplayer,simulatorNextPlayer);////////////////////////////////////////////
       if (1<= simulatorNextPlayer && simulatorNextPlayer<=4 ) {
         //println("playSimulatorToEnd:player変数が持っている盤面をsubにコピーする。");
         sub.copyBoardToSub(_participants[simulatorNextPlayer].myBoard);
@@ -220,247 +220,17 @@ void displayAllStats(int cursor, int player) {
 
 
 void showSimulator() {
-  if (gameOptions.get("SimMethod")==1) {
+  if (gameOptions.simStrategy==1) {
     fullRandomMC();
-  } else if (gameOptions.get("SimMethod")==2) {
+  } else if (gameOptions.simStrategy==2) {
     UCB1(ucb1);
-  } else if (gameOptions.get("SimMethod")==3) {
+  } else if (gameOptions.simStrategy==3) {
     UCT1();
   } else {
     fullRandomMC();
   }
 }
 
-void fullRandomMC() {
-  // 完全ランダム＝モンテカルロ1手読み
-  if (simulationManager==sP.GameStart) {
-    // シミュレーション開始。共通の準備@fullRandomMC
-    startTime=millis();
-    simulator.rootNode = new uctNode();
-    simulator.rootNode.legalMoves = new ArrayList<uctNode>();
-    attackChanceVP = new int[625];//
-    prevWinrate1=prevWinrate2=prevPanels1=prevPanels2=0;//収束の計算
-    // プレーヤーをランダムプレーヤーに設定
-    simulator.initParticipantsRandom();
-    // メインボードのsvの初期化
-    simulator.clearMainBoardSvs();
-    //メインボードの初期可
-    simulator.initMainBoardSs(simulatorStartBoard.get(simulator.StartBoardId).theArray);
-    //次の手番の指定
-    simulator.nextPlayer = simulatorStartBoard.get(simulator.StartBoardId).nextPlayer;
-    if (simulator.nextPlayer==0) simulator.nextPlayer=1;
-
-    // 着手可能点を計算しておく。
-    simulator.mainBoard.buildVP(simulator.nextPlayer);// 0~24の話
-    //数字の色
-    simulator.mainBoard.svColor = simulator.nextPlayer;
-    simulator.mainBoard.simulatorNumber=0;
-    order.type=gameOptions.get("Order");// 手番の重みづけ設定
-    order.init();// 手番の重みづけ設定
-    simulationManager=sP.setStartBoard;
-  } else if (simulationManager == sP.setStartBoard) {
-    // 問題がアタックチャンス問題のときには、別処理にする。
-    if (simulator.mainBoard.attackChanceP()) {
-      // ////////問題がアタックチャンス問題のときの「準備」@fullRandomMC
-      // vpの初期化と、svの初期化
-      simulator.mainBoard.attackChanceP=true;
-      simulator.mainBoard.buildVP(simulator.nextPlayer);
-      simulator.rootNode.legalMoves.clear();
-      attackChanceCursor=1;
-      for (int j=0; j<25; j++) { //加えるほう
-        for (int i=0; i<25; i++) { //黄色にするほう
-          int k = i*25+j;//これがアタックチャンスのmove番号
-          if (simulator.mainBoard.vp[j]>0 && (simulator.mainBoard.s[i].col>=1 && simulator.mainBoard.s[i].col<=4)) {
-            attackChanceVP[k]=1;
-            uctNode newNode = new uctNode();
-            newNode.setItem(simulator.nextPlayer, k);
-            //newNodeに盤面情報を入れるならここ
-            simulator.rootNode.legalMoves.add(newNode);
-            newNode.parent = simulator.rootNode;
-          } else if (simulator.mainBoard.vp[j]>0 && i==j) {//　ルール上これも許される。
-            attackChanceVP[k]=1;
-            uctNode newNode = new uctNode();
-            newNode.setItem(simulator.nextPlayer, k);
-            //newNodeに盤面情報を入れるならここ
-            simulator.rootNode.legalMoves.add(newNode);
-            newNode.parent = simulator.rootNode;
-          } else {
-            attackChanceVP[k]=0;
-          }
-        }
-      }
-      simulationManager = sP.runMC;
-    } else {
-      // //問題がアタックチャンスでないときの「準備」@fullRandomMC
-      simulator.mainBoard.attackChanceP=false;
-      simulator.mainBoard.buildVP(simulator.nextPlayer);
-      simulator.rootNode.legalMoves.clear();
-      for (int k=0; k<25; k++) {
-        if (simulator.mainBoard.vp[k]>0 ) {
-          uctNode newNode = new uctNode();
-          newNode.setItem(simulator.nextPlayer, k);
-          //newNodeに盤面情報を入れるならここ
-          simulator.rootNode.legalMoves.add(newNode);
-          newNode.parent = simulator.rootNode;
-        }
-      }
-      uctNode newNode = new uctNode();
-      newNode.setItem(simulator.nextPlayer, 25);
-      //newNodeに盤面情報を入れるならここ
-      simulator.rootNode.legalMoves.add(newNode);
-      newNode.parent = simulator.rootNode;
-      simulationManager = sP.runMC;
-    }
-  } else if (simulationManager == sP.runMC) {
-    if (simulator.mainBoard.attackChanceP()) {
-      // ////問題がアタックチャンス問題のときの「ループ」@fullRandomMC
-      //int loopLen = simulator.rootNode.legalMoves.size();
-      for (uctNode nd : simulator.rootNode.legalMoves) {
-        order.randomOrderCount=nd.player+1;//in turnのための手順初期化
-        for (int i=0; i<25; i++) {// 問題画面をsimulatorSubにコピー
-          simulator.subBoard.s[i].col = simulator.mainBoard.s[i].col;
-        }
-        int k = nd.move;
-        int j = k%25;
-        int i = int(k/25);
-        simulator.subBoard.move(simulator.nextPlayer, j);// 1手着手する
-        simulator.subBoard.setCol(i, 5);// 黄色を置く
-        winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
-        nd.na ++;
-        for (int p=1; p<=4; p++) {
-          nd.wa[p] += wp.points[p];// 総勝ち数
-          nd.pa[p] += wp.panels[p];// 最終パネル枚数の総数
-        }
-      }
-
-      simulator.mainBoard.simulatorNumber ++;//シミュレーション回数（分母）
-      //表示データの更新
-      int simTimes = gameOptions.get("SimTimes");
-      if (simTimes==1) {// 1000 times
-        if (simulator.mainBoard.simulatorNumber>=1000) {
-          simulationManager=sP.GameEnd;
-        }
-      } else if (simTimes==2) {// 10000 times
-        if (simulator.mainBoard.simulatorNumber>=10000) {
-          simulationManager=sP.GameEnd;
-        }
-      } else {// simTimes==3 // 収束するまで
-        if (winrateConvergents && panelsConvergent) {
-          simulationManager=sP.GameEnd;
-        }
-      }
-      if (simulator.mainBoard.simulatorNumber%500==0) {
-        // 収束判定
-        prize prize=new prize();
-        prize.getPrize3FromNodeList(simulator.nextPlayer, simulator.rootNode.legalMoves);
-        if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
-          winrateConvergents=true;
-        else
-          winrateConvergents=false;
-        // 収束判定
-        prevWinrate1=prize.getWinrate(1);
-        prevWinrate2=prize.getWinrate(2);
-        if (abs(prevPanels1-prize.getPanels(1))<0.005 && abs(prevPanels2-prize.getPanels(2))<0.005 )
-          panelsConvergent=true;
-        else
-          panelsConvergent=false;
-        prevPanels1 = prize.getPanels(1);
-        prevPanels2 = prize.getPanels(2);
-        // 盤表示
-        simulator.mainBoard.displaySimRandom();
-        // 左下表示
-        displayBestStats(prize, utils.subU+utils.fontSize*1.5);
-        // 右下表示
-        displayAllStats(attackChanceCursor, simulator.nextPlayer);
-        // 下部ボタン表示
-        showReturnButton();
-        showScreenCapture();
-      }
-    } else {// 通常時
-      ///////////////////通常営業の「ループ」@fullRandomMC
-      for (uctNode nd : simulator.rootNode.legalMoves) {
-        order.randomOrderCount=nd.player+1;// in turn のための初期化
-        // 問題画面をsimulatorSubにコピー
-        for (int k=0; k<25; k++) {
-          simulator.subBoard.s[k].col = simulatorStartBoard.get(simulator.StartBoardId).theArray[k];
-        }
-        if (nd.move<25) {
-          simulator.subBoard.move(simulator.nextPlayer, nd.move);// 1手着手する
-          for (int k=0; k<25; k++) {
-            nd.bd[k] = simulator.subBoard.s[k].col;
-          }
-          //println(simulator.nextPlayer, j, "*");
-          winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
-          nd.na ++;
-          for (int p=1; p<=4; p++) {
-            nd.wa[p] += wp.points[p];
-            nd.pa[p] += wp.panels[p];
-          }
-          //println(nd.move,nd.wa[1], nd.na);
-          //画面表示指示
-          simulator.mainBoard.sv[nd.move] = nd.wa[simulator.nextPlayer]/nd.na;//　その着手点はちょっと優秀ということになる。
-          simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.nextPlayer]/nd.na;// 最終パネル数の累積
-          simulator.mainBoard.s[nd.move].marked=simulator.nextPlayer;// svを表示する意味
-        } else {// あえて着手しなかった場合
-          for (int k=0; k<25; k++) {
-            nd.bd[k] = simulator.subBoard.s[k].col;
-          }
-          winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
-          nd.na ++;
-          for (int p=1; p<=4; p++) {
-            nd.wa[p] += wp.points[p];
-            nd.pa[p] += wp.panels[p];
-          }
-          simulator.mainBoard.sv[nd.move] = nd.wa[simulator.nextPlayer]/nd.na;//　その着手点はちょっと優秀ということになる。
-          simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.nextPlayer]/nd.na;// 最終パネル数の累積
-        }
-      }
-      simulator.mainBoard.simulatorNumber ++;//シミュレーション回数（分母）
-      int simTimes = gameOptions.get("SimTimes");
-      if (simTimes==1) {// 1000 times
-        if (simulator.mainBoard.simulatorNumber>=1000) {
-          simulationManager=sP.GameEnd;
-        }
-      } else if (simTimes==2) {// 10000 times
-        if (simulator.mainBoard.simulatorNumber>=10000) {
-          simulationManager=sP.GameEnd;
-        }
-      } else {// simTimes==3 //
-        // 収束するまで
-        if (winrateConvergents && panelsConvergent) {
-          simulationManager=sP.GameEnd;
-        }
-      }
-      if (simulator.mainBoard.simulatorNumber%500==0) {
-        // 収束判定
-        prize prize=new prize();
-        prize.getPrize3FromNodeList(simulator.nextPlayer, simulator.rootNode.legalMoves);
-        if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
-          winrateConvergents=true;
-        else
-          winrateConvergents=false;
-        // 収束判定
-        prevWinrate1=prize.getWinrate(1);
-        prevWinrate2=prize.getWinrate(2);
-        if (abs(prevPanels1-prize.getPanels(1))<0.005 && abs(prevPanels2-prize.getPanels(2))<0.005 )
-          panelsConvergent=true;
-        else
-          panelsConvergent=false;
-        prevPanels1 = prize.getPanels(1);
-        prevPanels2 = prize.getPanels(2);
-        // 盤表示
-        simulator.mainBoard.displaySimRandom();
-        // 下部ボタン表示
-        showMainBoardButton();
-        showReturnButton();
-        showScreenCapture();
-      }
-    }
-    //print(",");
-  } else if (simulationManager==sP.GameEnd) {
-    ;//println(millis()-startTime);
-  }
-}
 
 
 void UCB1(ucbClass ucb) {
@@ -490,7 +260,7 @@ void UCB1(ucbClass ucb) {
     for (int j=0; j<25; j++) {// copyBoardを使えないか？
       ucb.rootNode.bd[j] = simulator.mainBoard.s[j].col;
     }
-    order.type=gameOptions.get("Order");// 手番の重みづけ設定
+    order.type=gameOptions.playerOrder ;// 手番の重みづけ設定
     order.init();// 手番の重みづけ設定
     if (simulator.mainBoard.attackChanceP()) {//アタックチャンスのための１世代めの追加//UCB1
       simulator.mainBoard.attackChanceP=true;
@@ -618,15 +388,19 @@ void UCB1(ucbClass ucb) {
           maxNd.pa[p] += wp.panels[p];//
         }
 
-        if (gameOptions.get("SimTimes")==11) {// 10sec
+        if (gameOptions.playoutCount==11) {// 10sec
           if (millis()-startTime>=10000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.get("SimTimes")==12) {// 60sec
+        } else if (gameOptions.playoutCount==12) {// 30sec
+          if (millis()-startTime>=30000) {
+            simulationManager=sP.GameEnd;
+          }
+        } else if (gameOptions.playoutCount==13) {// 60sec
           if (millis()-startTime>=60000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.get("SimTimes")==13) {// limit
+        } else if (gameOptions.playoutCount==14) {// limit
           if (winrateConvergents && panelsConvergent) {
             simulationManager=sP.GameEnd;
           }
@@ -684,15 +458,15 @@ void UCB1(ucbClass ucb) {
         simulator.mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
         simulator.mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
         //maxNd.UCTwp(maxNd.player, simulator.mainBoard.simulatorNumber,1) ;
-        if (gameOptions.get("SimTimes")==11) {// 10sec
+        if (gameOptions.playoutCount==11) {// 10sec
           if (millis()-startTime>=10000) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.get("SimTimes")==12) {// 60sec
+        } else if (gameOptions.playoutCount==12) {// 60sec
           if (millis()-startTime>=60000) {
             simulationManager=sP.GameEnd;
           }
-        } else {/// gameOptions.get("SimTimes")==13
+        } else {/// gameOptions.playoutCount==13
           if (simulator.mainBoard.simulatorNumber%1000==0) {//収束しているかを判定する
             winrateConvergents=false;
             panelsConvergent=false;
@@ -740,13 +514,13 @@ void UCB1(ucbClass ucb) {
     }
   } else if (simulationManager==sP.GameEnd) {
     //すたっつの表示
-    for (uctNode nd : ucb.fullNodes) {
-      print(nd.id+" ");
-      for(int p=1;p<5;p++){
-        print((nd.wa[p]/nd.na),(nd.pa[p]/nd.na)+" ");
-      }
-      println(nd.na);
-    }
+    //for (uctNode nd : ucb.fullNodes) {
+    //  print(nd.id+" ");
+    //  for(int p=1;p<5;p++){
+    //    print((nd.wa[p]/nd.na),(nd.pa[p]/nd.na)+" ");
+    //  }
+    //  println(nd.na);
+    //}
   }
   //println(millis()-startTime);
   //startTime=millis();
@@ -754,88 +528,88 @@ void UCB1(ucbClass ucb) {
 
 
 void UCT1() {
-  int SimTimes = gameOptions.get("SimTimes");
+  int playoutCount = gameOptions.playoutCount;
   if (simulationManager==sP.GameStart) {
     //println("UCT1.GameStart");
     startTime=millis();
     uct.chanceNodeOn=0;
-    if (SimTimes == 21) {
+    if (playoutCount == 21) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=10;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 22) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 22) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 23) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 23) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
       uct.cancelCountMax=20;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 24) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 24) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
       uct.cancelCountMax=100000;
       uct.pruningThreshold = 999;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 26) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 26) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 1;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 27) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 27) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 2;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 28) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 28) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 1;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 29) {
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 29) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 2;
-      uct.uctOption=gameOptions.get("uctOption");
-    } else if (SimTimes == 25) {
-      uct.expandThreshold=gameOptions.get("expandThreshold");
+      uct.uctOption=gameOptions.uctOption;
+    } else if (playoutCount == 25) {
+      uct.expandThreshold=gameOptions.expandThreshold;
       uct.terminateThreshold = uct.expandThreshold*1000000;
-      uct.depthMax=gameOptions.get("depthMax");
-      if (gameOptions.get("wCancel")==1) {
+      uct.depthMax=gameOptions.depthMax;
+      if (gameOptions.useEarlyStopRule==1) {
         uct.cancelCountMax=5;
-      } else if (gameOptions.get("wCancel")==3) {
+      } else if (gameOptions.useEarlyStopRule==3) {
         uct.cancelCountMax=10;
-      } else if (gameOptions.get("wCancel")==4) {
+      } else if (gameOptions.useEarlyStopRule==4) {
         uct.cancelCountMax=20;
-      } else if (gameOptions.get("wCancel")==5) {
+      } else if (gameOptions.useEarlyStopRule==5) {
         uct.cancelCountMax=50;
-      } else if (gameOptions.get("wCancel")==6) {
+      } else if (gameOptions.useEarlyStopRule==6) {
         uct.cancelCountMax=100;
-      } else if (gameOptions.get("wCancel")==2) {
+      } else if (gameOptions.useEarlyStopRule==2) {
         uct.cancelCountMax=100000;
       }
-      uct.uctOption=gameOptions.get("uctOption");
+      uct.uctOption=gameOptions.uctOption;
     }
-    uct.chanceNodeOn=gameOptions.get("chanceNodeOn");
-    uct.pruningThreshold=gameOptions.get("pruning");
+    uct.chanceNodeOn=gameOptions.chanceNodeOn;
+    uct.pruningThreshold=gameOptions.pruning;
     // プレーヤーをランダムプレーヤーに設定
     simulator.initParticipantsRandom();
     // メインボードのsvの初期化
@@ -850,7 +624,7 @@ void UCT1() {
 
     //盤面データ
     simulator.mainBoard.copyBoardToSub(uct.nextPlayer.myBoard);
-    order.type=gameOptions.get("Order");// 手番の重みづけ設定
+    order.type=gameOptions.playerOrder ;// 手番の重みづけ設定
     order.init();
     // brain 準備
     int answer = uct.mctsBrainPreparation(uct.nextPlayer);
@@ -1036,19 +810,19 @@ void mousePreesedSimulator() {
     if (! simulator.mainBoard.attackChanceP()) {
       simulator.mainBoard.svColor = (simulator.mainBoard.svColor)%4+1;
       //println("main board has been clicked"+simulator.mainBoard.svColor);
-      if (gameOptions.get("SimMethod")==1) {
+      if (gameOptions.simStrategy==1) {
         for (uctNode nd : simulator.rootNode.legalMoves) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
         }
         simulator.mainBoard.displaySimRandom();
-      } else if (gameOptions.get("SimMethod")==2) {
+      } else if (gameOptions.simStrategy==2) {
         for (uctNode nd : ucb1.fullNodes) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
         }
         simulator.mainBoard.displaySimUcb();
-      } else if (gameOptions.get("SimMethod")==3) {
+      } else if (gameOptions.simStrategy==3) {
         for (uctNode nd : uct.rootNode.legalMoves) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
@@ -1060,7 +834,7 @@ void mousePreesedSimulator() {
       showScreenCapture();
     }
   }
-  if (gameOptions.get("SimMethod")==1) {
+  if (gameOptions.simStrategy==1) {
     if (buttonPrevSV.mouseOn()) {
       int loopSize=simulator.rootNode.legalMoves.size();
       attackChanceCursor = (attackChanceCursor+loopSize-1)%loopSize;

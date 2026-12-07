@@ -1,1554 +1,369 @@
 // contents line 750
 
-void showContents() {
-  if (buttons==null) {
-    buttons = new ArrayList<button>();
-  } else {
-    buttons.clear();
-  }
-  background(255);
-  fill(0);
-  textSize(utils.fontSize);
-  textAlign(LEFT, CENTER);
-  text("Attack 25 simulator", 20, 20);
-  float top=60, left=utils.hOffset;
+contents contents;
+class contents{
+  float top=60, left=30;
   String buttonText="";
-  // gameMode
-  buttonText = "Game";
-  buttonMenuGame = new button();
-  buttonMenuGame.setLT(left, top, buttonText);
-  buttonMenuGame.setItem("gameMode", 0);
-  buttons.add(buttonMenuGame);
-  if (gameOptions.get("gameMode") == 0) fill(255, 0, 0);
-  else fill(0);
-  text(buttonText, left, top);
-  left += (textWidth(buttonText)+20);
-  buttonText = "Simulation";
-  buttonMenuSimulation = new button();
-  buttonMenuSimulation.setLT(left, top, buttonText);
-  buttonMenuSimulation.setItem("gameMode", 1);
-  buttons.add(buttonMenuSimulation);
-  if (gameOptions.get("gameMode") == 1) fill(255, 0, 0);
-  else fill(0);
-  text(buttonText, left, top);
-  //
-  fill(0);
-  text(utils.filename, utils.mainL+utils.fontSize*22, utils.mainU-utils.fontSize);
-  //
-  top += utils.vStep;
-  left=utils.hOffset;
-  if (gameOptions.get("gameMode") == 0) {// Game options
-    // Player1
-    String captionText = "Player1(Red):   ";
+  contents(){
+  }
+  void showMessage(String text, int left, int top){
     fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    buttonText = "[Human]";
-    button buttonHuman1=new button();
-    buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player1", 0);
-    buttons.add(buttonHuman1);
-    if (gameOptions.get("Player1") == 0) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[H]";
-      buttonHuman1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Random]";
-    button buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player1", 1);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Player1") == 1) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[R]";
-      buttonRandom1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    //buttonText = "[Heuristic]";
-    //button buttonHeuristic2=new button();
-    //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player1", 2);
-    ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player1")%10 == 2) fill(255, 0, 0);
-    //else fill(0);
-    //fill(200, 200, 200);
-    //text(buttonText, left, top);
-    //left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCB]";
-    button buttonUCT1=new button();
-    buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player1", 3);
-    buttons.add(buttonUCT1);
-    if (gameOptions.get("Player1")%10 == 3) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[B]";
-      buttonUCT1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+10);
-    //
-    buttonText = "[UCT]";
-    button buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player1", 4);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player1")%10==4) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[T]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[pUCT]";
-    buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player1", 5);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player1")%10==5) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[pT]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[p1Paranoid]";
-    button buttonUCTP1PARA=new button();
-    buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player1", 6);
-    buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player1")%10==6) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[p1Para]";
-      buttonUCTP1PARA.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-
-    // Player2
-    top += utils.vStep;
-    left=utils.hOffset;
-    captionText = "Player2(Green):";
+    textSize(utils.fontSize);
+    textAlign(LEFT, CENTER);
+    text(text, left, top);
+  }
+  void showMessage(String text, float left, float top){
     fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    buttonText = "[Human]";
-    buttonHuman1=new button();
-    buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player2", 0);
-    buttons.add(buttonHuman1);
-    if (gameOptions.get("Player2") == 0) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[H]";
-      buttonHuman1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Random]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player2", 1);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Player2") == 1) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[R]";
-      buttonRandom1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    //buttonText = "[Heuristic]";
-    //buttonHeuristic2=new button();
-    //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player2", 2);
-    ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player2") == 2) fill(255, 0, 0);
-    //else fill(0);
-    //fill(200, 200, 200);
-    //text(buttonText, left, top);
-    //left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCB]";
-    buttonUCT1=new button();
-    buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player2", 3);
-    buttons.add(buttonUCT1);
-    if (gameOptions.get("Player2") == 3) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[B]";
-      buttonUCT1.setLT(left, top, buttonText);
-    }
-    //fill(200, 200, 200);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCT]";
-    buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player2", 4);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player2")%10==4) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[T]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[pUCT]";
-    buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player2", 5);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player2")%10==5) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[pT]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[p1Paranoid]";
-    buttonUCTP1PARA=new button();
-    buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player2", 6);
-    buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player2")%10==6) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[p1Para]";
-      buttonUCTP1PARA.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-
-    // Player3
-    top += utils.vStep;
-    left=utils.hOffset;
-    captionText = "Player3(White):";
+    textSize(utils.fontSize);
+    textAlign(LEFT, CENTER);
+    text(text, left, top);
+  }
+  void showMessagePass(String text, int left, int top){
     fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    buttonText = "[Human]";
-    buttonHuman1=new button();
-    buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player3", 0);
-    buttons.add(buttonHuman1);
-    if (gameOptions.get("Player3") == 0) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[H]";
-      buttonHuman1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Random]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player3", 1);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Player3") == 1) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[R]";
-      buttonRandom1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    //buttonText = "[Heuristic]";
-    //buttonHeuristic2=new button();
-    //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player3", 2);
-    ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player3") == 2) fill(255, 0, 0);
-    //else fill(0);
-    //fill(200, 200, 200);
-    //text(buttonText, left, top);
-    //left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCB]";
-    buttonUCT1=new button();
-    buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player3", 3);
-    buttons.add(buttonUCT1);
-    if (gameOptions.get("Player3") == 3)fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[B]";
-      buttonUCT1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCT]";
-    buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player3", 4);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player3")%10==4) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[T]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[pUCT]";
-    buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player3", 5);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player3")%10==5) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[pT]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[p1Paranoid]";
-    buttonUCTP1PARA=new button();
-    buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player3", 6);
-    buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player3")%10==6) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[p1Para]";
-      buttonUCTP1PARA.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-
-    // Player4
-    top += utils.vStep;
-    left=utils.hOffset;
-    captionText = "Player4(Blue):  ";
+    textSize(utils.fontSize);
+    textAlign(LEFT, CENTER);
+    text(text, left, top);
+    this.left += (textWidth(text)+utils.hSpace);
+  }
+  void showMessagePass(String text, float left, float top){
     fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    buttonText = "[Human]";
-    buttonHuman1=new button();
-    buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Player4", 0);
-    buttons.add(buttonHuman1);
-    if (gameOptions.get("Player4") == 0) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[H]";
-      buttonHuman1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Random]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Player4", 1);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Player4") == 1) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[R]";
-      buttonRandom1.setLT(left, top, buttonText);
-    }    
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    //buttonText = "[Heuristic]";
-    //buttonHeuristic2=new button();
-    //buttonHeuristic2.setLT(left, top, buttonText);
-    //buttonHeuristic2.setItem("Player4", 2);
-    ////buttons.add(buttonHeuristic2);
-    //if (gameOptions.get("Player4") == 2) fill(255, 0, 0);
-    //else fill(0);
-    //fill(200, 200, 200);
-    //text(buttonText, left, top);
-    //left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCB]";
-    buttonUCT1=new button();
-    buttonUCT1.setLT(left, top, buttonText);
-    buttonUCT1.setItem("Player4", 3);
-    buttons.add(buttonUCT1);
-    if (gameOptions.get("Player4") == 3) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[B]";
-      buttonUCT1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCT]";
-    buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player4", 4);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player4")%10==4) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[T]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[pUCT]";
-    buttonUCTMCTS1=new button();
-    buttonUCTMCTS1.setLT(left, top, buttonText);
-    buttonUCTMCTS1.setItem("Player4", 5);
-    buttons.add(buttonUCTMCTS1);
-    if (gameOptions.get("Player4")%10==5) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[pT]";
-      buttonUCTMCTS1.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[p1Paranoid]";
-    buttonUCTP1PARA=new button();
-    buttonUCTP1PARA.setLT(left, top, buttonText);
-    buttonUCTP1PARA.setItem("Player4", 6);
-    buttons.add(buttonUCTP1PARA);
-    if (gameOptions.get("Player4")%10==6) fill(255, 0, 0);
-    else {
-      fill(0);
-      buttonText="[p1Para]";
-      buttonUCTP1PARA.setLT(left, top, buttonText);
-    }
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-
-    // Order
-    top += utils.vStep;
-    left=utils.hOffset;
-    captionText = "Order:";
+    textSize(utils.fontSize);
+    textAlign(LEFT, CENTER);
+    text(text, left, top);
+    this.left += (textWidth(text)+utils.hSpace);
+  }
+  void newLine(int lines){
+    this.top += (utils.vStep*lines);
+    this.left=utils.hOffset;
+  }
+  void showButtonCounter(String _textOn, button _button, int _dictKey, int _dictInt){
+    if (_button==null) _button = new button();
+    _button.setLT(this.left, this.top, _textOn);
+    _button.setItem(_dictKey, _dictInt);
+    buttons.add(_button);
     fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    //
-    buttonText = "[Auto(Random)]";
-    buttonHuman1=new button();
-    buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Order", order.fullRandom);
-    buttons.add(buttonHuman1);
-    if (gameOptions.get("Order") == order.fullRandom) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Manual]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Order", order.manual);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Order") == order.manual) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Weighted Random]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Order", order.weightedRandom);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Order") == order.weightedRandom) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[in turn]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Order", order.inTurn);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Order") == order.inTurn) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-
-    // weighted random
-    if (gameOptions.get("Order") == order.weightedRandom){
-      top += utils.vStep;
-      left=utils.hOffset;
-      captionText = "Weight:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      captionText = " R:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Rrate")+"]";
-      buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Rrate", game.Rrate);
-      buttons.add(buttonRandom1);
+    text(_textOn, this.left, this.top);
+    this.left += (textWidth(_textOn)+utils.hSpace);
+  }
+  void showButtonMultipleChoiceX(String _textOn,  button _button, int _dictKey, int _dictInt, int _buttonValue){
+    if (_button==null) _button = new button();
+    _button.setLT(this.left, this.top, _textOn);
+    _button.setItem(_dictKey, _dictInt);
+    buttons.add(_button);
+    println();
+    if (_buttonValue == _dictInt) {
       fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
-      //
-      captionText = " G:";
+      text(_textOn, this.left, this.top);
+      this.left += (textWidth(_textOn)+utils.hSpace);
+    } else {
       fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Grate")+"]";
-      buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Grate", game.Grate);
-      buttons.add(buttonRandom1);
-      fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
-      //
-      captionText = " W:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Wrate")+"]";
-      buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Wrate", game.Wrate);
-      buttons.add(buttonRandom1);
-      fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
-      //
-      captionText = " B:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Brate")+"]";
-      buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Brate", game.Brate);
-      buttons.add(buttonRandom1);
-      fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
+      text(_textOn, this.left, this.top);
+      this.left += (textWidth(_textOn)+utils.hSpace);
     }
-
-    // Times
-    top += utils.vStep;
-    left=utils.hOffset;
-    captionText = "Times:";
-    fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    buttonText = "[Once]";
-    buttonHuman1=new button();
-    buttonHuman1.setLT(left, top, buttonText);
-    buttonHuman1.setItem("Times", 1);
-    buttons.add(buttonHuman1);
-    if (gameOptions.get("Times") == 1) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "["+game.times10+" times]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Times", game.times10);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Times") == game.times10) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "["+game.times100+" times]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Times", game.times100);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Times") == game.times100) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "["+game.times1000+" times]";
-    buttonRandom1=new button();
-    buttonRandom1.setLT(left, top, buttonText);
-    buttonRandom1.setItem("Times", game.times1000);
-    buttons.add(buttonRandom1);
-    if (gameOptions.get("Times") == game.times1000) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    top += utils.vStep;
-    left=utils.hOffset;
-    //
-    buttonText = "[New list]";
-    buttonNew = new button();
-    buttonNew.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Open file]";
-    buttonOpenFile = new button();
-    buttonOpenFile.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Save file]";
-    buttonSaveFile = new button();
-    buttonSaveFile.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Delete from list]";
-    buttonDeleteFromList = new button();
-    buttonDeleteFromList.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Kifu Folder]";
-    buttonKifuFolder = new button();
-    buttonKifuFolder.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    top += utils.vStep;
-    left=utils.hOffset;
-    int total = simulatorStartBoard.size();
-    if (total>0) {
-      float smallBoardDispSize = utils.fontSize;
-      float boardDispSize = smallBoardDispSize*1.5;
-      int now = (simulator.StartBoardId) % total;
-      int prev = (simulator.StartBoardId + total -1 ) % total;
-      int next = (simulator.StartBoardId + 1 ) % total;
-      buttonPrevBoard = new button();
-      buttonPrevBoard.setLT(int(left), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
-      buttonPrevBoard.wid=smallBoardDispSize*5;
-      buttonPrevBoard.hei=smallBoardDispSize*5;
-      simulatorStartBoard.get(prev).display(0, int(left), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
-      textAlign(LEFT, CENTER);
-      fill(0);
-      text(prev, left, top+boardDispSize*7);
-      buttonDownBoard = new button();
-      buttonDownBoard.setLT(int(left+smallBoardDispSize*7), int(top), " ");
-      buttonDownBoard.wid=boardDispSize*5;
-      buttonDownBoard.hei=boardDispSize*5;
-      simulatorStartBoard.get(now).display(0, int(left+smallBoardDispSize*7), int(top), int(boardDispSize), int(boardDispSize));
-      fill(0);
-      text(now, left+smallBoardDispSize*7, top+boardDispSize*7);
-      buttonNextBoard = new button();
-      buttonNextBoard.setLT(int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
-      buttonNextBoard.wid=smallBoardDispSize*5;
-      buttonNextBoard.hei=smallBoardDispSize*5;
-      simulatorStartBoard.get(next).display(0, int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
-      fill(0);
-      text(next, left+boardDispSize*5+smallBoardDispSize*9, top+boardDispSize*7);
-      top += utils.vStep*7;
-    }
-    // Start
-    top += utils.vStep;
-    left=utils.hOffset;
-    buttonText = "S T A R T";
-    buttonStart=new button();
-    buttonStart.setLT(left, top, buttonText);
-    fill(255, 0, 0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    // 202607の実験のためのボタン
-    //top += utils.vStep;
-    //left=utils.hOffset;
-    //buttonText = "[2026 experiment]";
-    //buttonExperiment=new button();
-    //buttonExperiment.setLT(left, top, buttonText);
-    //fill(255, 0, 0);
-    //text(buttonText, left, top);
-    //left += (textWidth(buttonText)+utils.hSpace);
-
-} else if (gameOptions.get("gameMode") == 1) {///////////////////////////////////////// Simulation options
-    fill(0);
-    text(utils.filename, utils.mainL+utils.fontSize*22, utils.mainU-utils.fontSize);
-    // シミュレーション方法選択
-    //top += utils.vStep;
-    left=utils.hOffset;
-    String captionText = "Sim :";
-    fill(0);
-    text(captionText, left, top);
-    //gameOptions.set("SimTimes", 2);
-    left += (textWidth(captionText)+utils.hSpace);
-    //
-    buttonText = "[MC]";
-    button buttonSimMethod1=new button();
-    buttonSimMethod1.setLT(left, top, buttonText);
-    buttonSimMethod1.setItem("SimMethod", 1);
-    buttons.add(buttonSimMethod1);
-    if (gameOptions.get("SimMethod") == 1) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCB1]";
-    button buttonSimMethod2=new button();
-    buttonSimMethod2.setLT(left, top, buttonText);
-    buttonSimMethod2.setItem("SimMethod", 2);
-    buttons.add(buttonSimMethod2);
-    if (gameOptions.get("SimMethod") == 2) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[UCT]";
-    button buttonSimMethod3=new button();
-    buttonSimMethod3.setLT(left, top, buttonText);
-    buttonSimMethod3.setItem("SimMethod", 3);
-    buttons.add(buttonSimMethod3);
-    if (gameOptions.get("SimMethod") == 3) fill(255, 0, 0);
-    else fill(0);
-    //fill(200, 200, 200);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    // シミュレーション回数
-    // Times
-    if (gameOptions.get("SimMethod") == 1) {//[fullRandom]
-      top += utils.vStep;
-      left=utils.hOffset;
-      captionText = "Time:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[1K]";
-      button buttontimes1=new button();
-      buttontimes1.setLT(left, top, buttonText);
-      buttontimes1.setItem("SimTimes", 1);
-      buttons.add(buttontimes1);
-      if (gameOptions.get("SimTimes") == 1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[10K]";
-      button buttontimes2=new button();
-      buttontimes2.setLT(left, top, buttonText);
-      buttontimes2.setItem("SimTimes", 2);
-      buttons.add(buttontimes2);
-      if (gameOptions.get("SimTimes") == 2) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[limit]";
-      button buttontimes3=new button();
-      buttontimes3.setLT(left, top, buttonText);
-      buttontimes3.setItem("SimTimes", 3);
-      buttons.add(buttontimes3);
-      if (gameOptions.get("SimTimes") == 3) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-    } else if (gameOptions.get("SimMethod") == 2 ){//[UCB]
-      top += utils.vStep;
-      left=utils.hOffset;
-      captionText = "Time:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[10 sec]";
-      button buttontimes1=new button();
-      buttontimes1.setLT(left, top, buttonText);
-      buttontimes1.setItem("SimTimes", 11);
-      buttons.add(buttontimes1);
-      if (gameOptions.get("SimTimes") == 11) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[60 secs]";
-      button buttontimes2=new button();
-      buttontimes2.setLT(left, top, buttonText);
-      buttontimes2.setItem("SimTimes", 12);
-      buttons.add(buttontimes2);
-      if (gameOptions.get("SimTimes") == 12) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[limit]";
-      button buttontimes3=new button();
-      buttontimes3.setLT(left, top, buttonText);
-      buttontimes3.setItem("SimTimes", 13);
-      buttons.add(buttontimes3);
-      if (gameOptions.get("SimTimes") == 13) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-    } else {//gameOptions.get("SimMethod") == 3 
-      //println("L561@contents",gameOptions.get("SimTimes"));
-      top += utils.vStep;
-      left=utils.hOffset;
-      captionText = "Option:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[D4/wC]";
-      button buttontimes1=new button();
-      buttontimes1.setLT(left, top, buttonText);
-      buttontimes1.setItem("SimTimes", 21);
-      buttons.add(buttontimes1);
-      if (gameOptions.get("SimTimes") == 21) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[D4/woC]";
-      button buttontimes2=new button();
-      buttontimes2.setLT(left, top, buttonText);
-      buttontimes2.setItem("SimTimes", 22);
-      buttons.add(buttontimes2);
-      if (gameOptions.get("SimTimes") == 22) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[D5/wC]";
-      button buttontimes3=new button();
-      buttontimes3.setLT(left, top, buttonText);
-      buttontimes3.setItem("SimTimes", 23);
-      buttons.add(buttontimes3);
-      if (gameOptions.get("SimTimes") == 23) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[D5/woC]";
-      button buttontimes4=new button();
-      buttontimes4.setLT(left, top, buttonText);
-      buttontimes4.setItem("SimTimes", 24);
-      buttons.add(buttontimes4);
-      if (gameOptions.get("SimTimes") == 24) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[manual]";
-      button buttontimes5=new button();
-      buttontimes5.setLT(left, top, buttonText);
-      buttontimes5.setItem("SimTimes", 25);
-      buttons.add(buttontimes5);
-      if (gameOptions.get("SimTimes") == 25) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      ////
-      top += utils.vStep;
-      left=utils.hOffset;
-      captionText = "      ";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[D4/E100/P1]";
-      button buttontimes6=new button();
-      buttontimes6.setLT(left, top, buttonText);
-      buttontimes6.setItem("SimTimes", 26);
-      buttons.add(buttontimes6);
-      if (gameOptions.get("SimTimes") == 26) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[D4/E100/P2]";
-      button buttontimes7=new button();
-      buttontimes7.setLT(left, top, buttonText);
-      buttontimes7.setItem("SimTimes", 27);
-      buttons.add(buttontimes7);
-      if (gameOptions.get("SimTimes") == 27) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[D5/E100/P1]";
-      button buttontimes8=new button();
-      buttontimes8.setLT(left, top, buttonText);
-      buttontimes8.setItem("SimTimes", 28);
-      buttons.add(buttontimes8);
-      if (gameOptions.get("SimTimes") == 28) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[D5/E100/P2]";
-      button buttontimes9=new button();
-      buttontimes9.setLT(left, top, buttonText);
-      buttontimes9.setItem("SimTimes", 29);
-      buttons.add(buttontimes9);
-      if (gameOptions.get("SimTimes") == 29) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-    }
-    if (gameOptions.get("SimMethod") == 3 ){
-      top += utils.vStep;
-      left=utils.hOffset;
-      //
+  }
+  void showButtonMultipleChoiceP(String _textOn,  button _button, int _dictKey, int _dictInt, int _buttonValue){
+    if (_button==null) _button = new button();
+    _button.setLT(this.left, this.top, _textOn);
+    _button.setItem(_dictKey, _dictInt);
+    buttons.add(_button);
+    println();
+    if (_buttonValue%10 == _dictInt) {
       fill(255, 0, 0);
-      if (gameOptions.get("SimTimes") == 21) text("max depth=4, visit/node=10, with cancelling",left,top);
-      else if (gameOptions.get("SimTimes") == 22) text("max depth=4, visit/node=10, w/o cancelling",left,top);
-      else if (gameOptions.get("SimTimes") == 23) text("max depth=5, visit/node=10, with cancelling",left,top);
-      else if (gameOptions.get("SimTimes") == 24) text("max depth=5, visit/node=10, w/o cancelling",left,top);
-      else if (gameOptions.get("SimTimes") == 26) text("max depth=4, visit/node=100, pruning 1",left,top);
-      else if (gameOptions.get("SimTimes") == 27) text("max depth=4, visit/node=100, pruning 2",left,top);
-      else if (gameOptions.get("SimTimes") == 28) text("max depth=5, visit/node=100, pruning 1",left,top);
-      else if (gameOptions.get("SimTimes") == 29) text("max depth=5, visit/node=100, pruning 2",left,top);
-      else if (gameOptions.get("SimTimes") == 25) {
-        //
-        captionText = "visit/node:";
+      text(_textOn, this.left, this.top);
+      this.left += (textWidth(_textOn)+utils.hSpace);
+    } else {
+      fill(0);
+      text(_textOn, this.left, this.top);
+      this.left += (textWidth(_textOn)+utils.hSpace);
+    }
+  }
+  void show(){
+    if (buttons==null) buttons = new ArrayList<button>();
+    else buttons.clear();
+    background(255);
+    showMessage("Attack 25 simulator", 20, 20);
+    // filename
+    showMessage(utils.filename, utils.mainL+utils.fontSize*22, utils.mainU-utils.fontSize);    
+    this.top=60;
+    this.left=utils.fontSize;
+    // gameMode
+    showButtonMultipleChoiceX(" Game ",  new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>//
+    showButtonMultipleChoiceX("Simulation",  new button(), buttonId.gameMode, 1, gameOptions.gameMode);
+    newLine(1);
+    // Game options player 1
+    if (gameOptions.gameMode == 0) {// Game options
+      // gamePlayer1
+      showMessagePass("gamePlayer1(Red):   ", this.left, this.top);
+      showButtonMultipleChoiceP("[Human]", new button(), buttonId.gamePlayer1, 0, gameOptions.gamePlayer1);
+      showButtonMultipleChoiceP("[Random]", new button(), buttonId.gamePlayer1, 1, gameOptions.gamePlayer1);
+      //showButtonMultipleChoiceP("[Heuristic]", new button(), buttonId.gamePlayer1, 2, gameOptions.gamePlayer1);
+      showButtonMultipleChoiceP("[UCB]", new button(), buttonId.gamePlayer1, 3, gameOptions.gamePlayer1);
+      showButtonMultipleChoiceP("[UCT]", new button(), buttonId.gamePlayer1, 4, gameOptions.gamePlayer1);
+      showButtonMultipleChoiceP("[pUCT]", new button(), buttonId.gamePlayer1, 5, gameOptions.gamePlayer1);
+      showButtonMultipleChoiceP("[para]", new button(), buttonId.gamePlayer1, 6, gameOptions.gamePlayer1);
+      newLine(1);
+      // gamePlayer2
+      showMessagePass("gamePlayer2(Green):", this.left, this.top);
+      showButtonMultipleChoiceP("[Human]", new button(), buttonId.gamePlayer2, 0, gameOptions.gamePlayer2);
+      showButtonMultipleChoiceP("[Random]", new button(), buttonId.gamePlayer2, 1, gameOptions.gamePlayer2);
+      //showButtonMultipleChoiceP("[Heuristic]", new button(), buttonId.gamePlayer2, 2, gameOptions.gamePlayer2);
+      showButtonMultipleChoiceP("[UCB]", new button(), buttonId.gamePlayer2, 3, gameOptions.gamePlayer2);
+      showButtonMultipleChoiceP("[UCT]", new button(), buttonId.gamePlayer2, 4, gameOptions.gamePlayer2);
+      showButtonMultipleChoiceP("[pUCT]", new button(), buttonId.gamePlayer2, 5, gameOptions.gamePlayer2);
+      showButtonMultipleChoiceP("[para]", new button(), buttonId.gamePlayer2, 6, gameOptions.gamePlayer2);
+      newLine(1);
+      // gamePlayer3
+      showMessagePass("gamePlayer3(White):", this.left, this.top);
+      showButtonMultipleChoiceP("[Human]", new button(), buttonId.gamePlayer3, 0, gameOptions.gamePlayer3);
+      showButtonMultipleChoiceP("[Random]", new button(), buttonId.gamePlayer3, 1, gameOptions.gamePlayer3);
+      //showButtonMultipleChoiceP("[Heuristic]", new button(), buttonId.gamePlayer3, 2, gameOptions.gamePlayer3);
+      showButtonMultipleChoiceP("[UCB]", new button(), buttonId.gamePlayer3, 3, gameOptions.gamePlayer3);
+      showButtonMultipleChoiceP("[UCT]", new button(), buttonId.gamePlayer3, 4, gameOptions.gamePlayer3);
+      showButtonMultipleChoiceP("[pUCT]", new button(), buttonId.gamePlayer3, 5, gameOptions.gamePlayer3);
+      showButtonMultipleChoiceP("[para]", new button(), buttonId.gamePlayer3, 6, gameOptions.gamePlayer3);
+      newLine(1);
+      // gamePlayer4
+      showMessagePass("gamePlayer4(Blue) :", this.left, this.top);
+      showButtonMultipleChoiceP("[Human]", new button(), buttonId.gamePlayer4, 0, gameOptions.gamePlayer4);
+      showButtonMultipleChoiceP("[Random]", new button(), buttonId.gamePlayer4, 1, gameOptions.gamePlayer4);
+      //showButtonMultipleChoiceP("[Heuristic]", new button(), buttonId.gamePlayer4, 2, gameOptions.gamePlayer4);
+      showButtonMultipleChoiceP("[UCB]", new button(), buttonId.gamePlayer4, 3, gameOptions.gamePlayer4);
+      showButtonMultipleChoiceP("[UCT]", new button(), buttonId.gamePlayer4, 4, gameOptions.gamePlayer4);
+      showButtonMultipleChoiceP("[pUCT]", new button(), buttonId.gamePlayer4, 5, gameOptions.gamePlayer4);
+      showButtonMultipleChoiceP("[para]", new button(), buttonId.gamePlayer4, 6, gameOptions.gamePlayer4);
+      newLine(1);
+      // playerOrder
+      showMessagePass("Order:", this.left, this.top);
+      showButtonMultipleChoiceX("[Auto(Random)]",  new button(), buttonId.playerOrder, order.fullRandom, gameOptions.playerOrder);
+      showButtonMultipleChoiceX("[Manual]", new button(), buttonId.playerOrder, order.manual, gameOptions.playerOrder);
+      showButtonMultipleChoiceX("[Weighted Random]", new button(), buttonId.playerOrder, order.weightedRandom, gameOptions.playerOrder);
+      showButtonMultipleChoiceX("[in turn]", new button(), buttonId.playerOrder, order.inTurn, gameOptions.playerOrder);
+      newLine(1);
+      if (gameOptions.playerOrder  == order.weightedRandom){
+        showMessagePass("Weight:", this.left, this.top);
+        showMessagePass(" R:", this.left, this.top);
+        showButtonCounter("["+gameOptions.conditionalOrderRrate +"]", new button(), buttonId.conditionalOrderRrate, game.conditionalOrderRrate);
+        showMessagePass(" G:", this.left, this.top);
+        showButtonCounter("["+gameOptions.conditionalOrderGrate +"]", new button(), buttonId.conditionalOrderGrate, game.conditionalOrderGrate);
+        showMessagePass(" W:", this.left, this.top);
+        showButtonCounter("["+gameOptions.conditionalOrderWrate +"]", new button(), buttonId.conditionalOrderWrate, game.conditionalOrderWrate);
+        showMessagePass(" B:", this.left, this.top);
+        showButtonCounter("["+gameOptions.conditionalOrderBrate +"]", new button(), buttonId.conditionalOrderBrate, game.conditionalOrderBrate);
+        newLine(1);
+      }
+      // numGames
+      showMessagePass("numGames:", this.left, this.top);
+      showButtonMultipleChoiceX("[Once]", new button(), buttonId.numGames, 1, gameOptions.numGames);
+      showButtonMultipleChoiceX("["+game.times10+" times]", new button(), buttonId.numGames, game.times10, gameOptions.numGames);
+      showButtonMultipleChoiceX("["+game.times100+" times]", new button(), buttonId.numGames, game.times100, gameOptions.numGames);
+      showButtonMultipleChoiceX("["+game.times1000+" times]", new button(), buttonId.numGames, game.times1000, gameOptions.numGames);
+      newLine(1);
+      showButtonCounter("[New list]",new button(), buttonId.NewList,0);
+      showButtonCounter("[Open file]",new button(), buttonId.OpenFile,0);
+      showButtonCounter("[Save file]",new button(), buttonId.SaveFile,0);
+      showButtonCounter("[Delete from list]",new button(), buttonId.DeleteFromList,0);
+      showButtonCounter("[Kifu Folder]",new button(), buttonId.KifuFolder,0);
+      newLine(1);
+      int total = simulatorStartBoard.size();
+      if (total>0) {
+        float smallBoardDispSize = utils.fontSize;
+        float boardDispSize = smallBoardDispSize*1.5;
+        int now = (simulator.StartBoardId) % total;
+        int prev = (simulator.StartBoardId + total -1 ) % total;
+        int next = (simulator.StartBoardId + 1 ) % total;
+        buttonPrevBoard = new button();
+        buttonPrevBoard.setLT(int(left), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
+        buttonPrevBoard.wid=smallBoardDispSize*5;
+        buttonPrevBoard.hei=smallBoardDispSize*5;
+        simulatorStartBoard.get(prev).display(0, int(left), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
+        textAlign(LEFT, CENTER);
         fill(0);
-        text(captionText, left, top);
-        left += (textWidth(captionText)+utils.hSpace);
-        //
-        buttonText = "[10]";
-        button buttonExpandThreshold1=new button();
-        buttonExpandThreshold1.setLT(left, top, buttonText);
-        buttonExpandThreshold1.setItem("expandThreshold", 10);
-        buttons.add(buttonExpandThreshold1);
-        if (gameOptions.get("expandThreshold")==10) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[100]";
-        button buttonExpandThreshold2=new button();
-        buttonExpandThreshold2.setLT(left, top, buttonText);
-        buttonExpandThreshold2.setItem("expandThreshold", 100);
-        buttons.add(buttonExpandThreshold2);
-        if (gameOptions.get("expandThreshold")==100) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[1000]";
-        button buttonExpandThreshold3=new button();
-        buttonExpandThreshold3.setLT(left, top, buttonText);
-        buttonExpandThreshold3.setItem("expandThreshold", 1000);
-        buttons.add(buttonExpandThreshold3);
-        if (gameOptions.get("expandThreshold")==1000) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[5000]";
-        button buttonExpandThreshold4=new button();
-        buttonExpandThreshold4.setLT(left, top, buttonText);
-        buttonExpandThreshold4.setItem("expandThreshold", 5000);
-        buttons.add(buttonExpandThreshold4);
-        if (gameOptions.get("expandThreshold")==5000) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        top += utils.vStep;
-        left=utils.hOffset;
-        //
-
-        captionText = "max depth:";
+        text(prev, left, top+boardDispSize*7);
+        buttonDownBoard = new button();
+        buttonDownBoard.setLT(int(left+smallBoardDispSize*7), int(top), " ");
+        buttonDownBoard.wid=boardDispSize*5;
+        buttonDownBoard.hei=boardDispSize*5;
+        simulatorStartBoard.get(now).display(0, int(left+smallBoardDispSize*7), int(top), int(boardDispSize), int(boardDispSize));
         fill(0);
-        text(captionText, left, top);
-        left += (textWidth(captionText)+utils.hSpace);
-        //
-        buttonText = "[2]";
-        button buttonDepthMax1=new button();
-        buttonDepthMax1.setLT(left, top, buttonText);
-        buttonDepthMax1.setItem("depthMax", 2);
-        buttons.add(buttonDepthMax1);
-        if (gameOptions.get("depthMax")==2) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[3]";
-        button buttonDepthMax2=new button();
-        buttonDepthMax2.setLT(left, top, buttonText);
-        buttonDepthMax2.setItem("depthMax", 3);
-        buttons.add(buttonDepthMax2);
-        if (gameOptions.get("depthMax")==3) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[4]";
-        button buttonDepthMax3=new button();
-        buttonDepthMax3.setLT(left, top, buttonText);
-        buttonDepthMax3.setItem("depthMax", 4);
-        buttons.add(buttonDepthMax3);
-        if (gameOptions.get("depthMax")==4) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[5]";
-        button buttonDepthMax4=new button();
-        buttonDepthMax4.setLT(left, top, buttonText);
-        buttonDepthMax4.setItem("depthMax", 5);
-        buttons.add(buttonDepthMax4);
-        if (gameOptions.get("depthMax")==5) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[6]";
-        button buttonDepthMax5=new button();
-        buttonDepthMax5.setLT(left, top, buttonText);
-        buttonDepthMax5.setItem("depthMax", 6);
-        buttons.add(buttonDepthMax5);
-        if (gameOptions.get("depthMax")==6) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        top += utils.vStep;
-        left=utils.hOffset;
-        //
-        captionText = "loop Cancelling:";
+        text(now, left+smallBoardDispSize*7, top+boardDispSize*7);
+        buttonNextBoard = new button();
+        buttonNextBoard.setLT(int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
+        buttonNextBoard.wid=smallBoardDispSize*5;
+        buttonNextBoard.hei=smallBoardDispSize*5;
+        simulatorStartBoard.get(next).display(0, int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
         fill(0);
-        text(captionText, left, top);
-        left += (textWidth(captionText)+utils.hSpace);
-        //
-        buttonText = "[5k]";
-        button buttonCancelling1=new button();
-        buttonCancelling1.setLT(left, top, buttonText);
-        buttonCancelling1.setItem("wCancel", 1);
-        buttons.add(buttonCancelling1);
-        if (gameOptions.get("wCancel")==1) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[10k]";
-        button buttonCancelling3=new button();
-        buttonCancelling3.setLT(left, top, buttonText);
-        buttonCancelling3.setItem("wCancel", 3);
-        buttons.add(buttonCancelling3);
-        if (gameOptions.get("wCancel")==3) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[20k]";
-        button buttonCancelling4=new button();
-        buttonCancelling4.setLT(left, top, buttonText);
-        buttonCancelling4.setItem("wCancel", 4);
-        buttons.add(buttonCancelling4);
-        if (gameOptions.get("wCancel")==4) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[50k]";
-        button buttonCancelling5=new button();
-        buttonCancelling5.setLT(left, top, buttonText);
-        buttonCancelling5.setItem("wCancel", 5);
-        buttons.add(buttonCancelling5);
-        if (gameOptions.get("wCancel")==5) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[100k]";
-        button buttonCancelling6=new button();
-        buttonCancelling6.setLT(left, top, buttonText);
-        buttonCancelling6.setItem("wCancel", 6);
-        buttons.add(buttonCancelling6);
-        if (gameOptions.get("wCancel")==6) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
-        //
-        buttonText = "[without Cancel]";
-        button buttonCancelling2=new button();
-        buttonCancelling2.setLT(left, top, buttonText);
-        buttonCancelling2.setItem("wCancel", 2);
-        buttons.add(buttonCancelling2);
-        if (gameOptions.get("wCancel")==2) fill(255, 0, 0);
-        else fill(0);
-        text(buttonText, left, top);
-        left += (textWidth(buttonText)+utils.hSpace);
+        text(next, left+boardDispSize*5+smallBoardDispSize*9, top+boardDispSize*7);
+        newLine(8);
+      }
+      showButtonMultipleChoiceX("[ S T A R T ]",new button(), buttonId.START, 1, gameOptions.START);
+      // 202607の実験のためのボタン
+      //showButtonCounter("[2026 experiment]",new button(), buttonId.Experiment,0);
+    }
+    else if (gameOptions.gameMode == 1) {// simulator
+      // strategy
+      showMessagePass("strategy:", this.left, this.top);
+      showButtonMultipleChoiceX("[MC]", new button(), buttonId.simStrategy, 1, gameOptions.simStrategy);
+      showButtonMultipleChoiceX("[UCB1]", new button(), buttonId.simStrategy, 2, gameOptions.simStrategy);
+      showButtonMultipleChoiceX("[UCT]", new button(), buttonId.simStrategy, 3, gameOptions.simStrategy);
+      newLine(1);
+      if (gameOptions.simStrategy == 1) {//[fullRandom]
+        showMessagePass("playoutCount:", this.left, this.top);
+        showButtonMultipleChoiceX("[1K]", new button(), buttonId.playoutCount, 1, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[10K]", new button(), buttonId.playoutCount, 2, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[100K]", new button(), buttonId.playoutCount, 3, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[limit]", new button(), buttonId.playoutCount, 4, gameOptions.playoutCount);
+        newLine(1);
+      } else if (gameOptions.simStrategy == 2 ){//[UCB]
+        showMessagePass("playoutTimeLimit:", this.left, this.top);
+        showButtonMultipleChoiceX("[10sec]", new button(), buttonId.playoutCount, 11, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[30sec]", new button(), buttonId.playoutCount, 12, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[60sec]", new button(), buttonId.playoutCount, 13, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[limit]", new button(), buttonId.playoutCount, 14, gameOptions.playoutCount);
+        newLine(1);
+      } else {//gameOptions.simStrategy == 3 
+        showMessagePass("option:", this.left, this.top);
+        showButtonMultipleChoiceX("[D4/cutOff]", new button(), buttonId.playoutCount, 21, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[D4/noCutOff]", new button(), buttonId.playoutCount, 22, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[D5/cutOff]", new button(), buttonId.playoutCount, 23, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[D5/noCutOff]", new button(), buttonId.playoutCount, 24, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[manual]", new button(), buttonId.playoutCount, 25, gameOptions.playoutCount);
+        newLine(1);
+        showMessagePass(":", this.left, this.top);
+        showButtonMultipleChoiceX("[D4/E100/P1]", new button(), buttonId.playoutCount, 26, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[D4/E100/P2]", new button(), buttonId.playoutCount, 27, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[D5/E100/P1]", new button(), buttonId.playoutCount, 28, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[D5/E100/P2]", new button(), buttonId.playoutCount, 29, gameOptions.playoutCount);
+        newLine(1);
+        if (gameOptions.playoutCount == 21) showMessagePass("max depth=4, expThr=10, with cutoff",left,top);
+        else if (gameOptions.playoutCount == 22) showMessagePass("max depth=4, expThr=10, w/o cutoff",left,top);
+        else if (gameOptions.playoutCount == 23) showMessagePass("max depth=5, expThr=10, with cutoff",left,top);
+        else if (gameOptions.playoutCount == 24) showMessagePass("max depth=5, expThr=10, w/o cutoff",left,top);
+        else if (gameOptions.playoutCount == 26) showMessagePass("max depth=4, expThr=100, pruning 1",left,top);
+        else if (gameOptions.playoutCount == 27) showMessagePass("max depth=4, expThr=100, pruning 2",left,top);
+        else if (gameOptions.playoutCount == 28) showMessagePass("max depth=5, expThr=100, pruning 1",left,top);
+        else if (gameOptions.playoutCount == 29) showMessagePass("max depth=5, expThr=100, pruning 2",left,top);
+        else if (gameOptions.playoutCount == 25) {
+          showMessagePass("expandThreshold:", this.left, this.top);
+          showButtonMultipleChoiceX("[10]", new button(), buttonId.expandThreshold, 10, gameOptions.expandThreshold);
+          showButtonMultipleChoiceX("[50]", new button(), buttonId.expandThreshold, 50, gameOptions.expandThreshold);
+          showButtonMultipleChoiceX("[100]", new button(), buttonId.expandThreshold, 100, gameOptions.expandThreshold);
+          showButtonMultipleChoiceX("[500]", new button(), buttonId.expandThreshold, 500, gameOptions.expandThreshold);
+          showButtonMultipleChoiceX("[1000]", new button(), buttonId.expandThreshold, 1000, gameOptions.expandThreshold);
+          newLine(1);
+          showMessagePass("depth:", this.left, this.top);
+          showButtonMultipleChoiceX("[2]", new button(), buttonId.depthMax, 2, gameOptions.depthMax);
+          showButtonMultipleChoiceX("[3]", new button(), buttonId.depthMax, 3, gameOptions.depthMax);
+          showButtonMultipleChoiceX("[4]", new button(), buttonId.depthMax, 4, gameOptions.depthMax);
+          showButtonMultipleChoiceX("[5]", new button(), buttonId.depthMax, 5, gameOptions.depthMax);
+          showButtonMultipleChoiceX("[6]", new button(), buttonId.depthMax, 6, gameOptions.depthMax);
+          newLine(1);
+          showMessagePass("use early stop rule:", this.left, this.top);
+          showButtonMultipleChoiceX("[5k]", new button(), buttonId.useEarlyStopRule, 1, gameOptions.useEarlyStopRule);
+          showButtonMultipleChoiceX("[10k]", new button(), buttonId.useEarlyStopRule, 2, gameOptions.useEarlyStopRule);
+          showButtonMultipleChoiceX("[25k]", new button(), buttonId.useEarlyStopRule, 3, gameOptions.useEarlyStopRule);
+          showButtonMultipleChoiceX("[50k]", new button(), buttonId.useEarlyStopRule, 4, gameOptions.useEarlyStopRule);
+          showButtonMultipleChoiceX("[100k]", new button(), buttonId.useEarlyStopRule, 5, gameOptions.useEarlyStopRule);
+          showButtonMultipleChoiceX("[without cutoff]", new button(), buttonId.useEarlyStopRule, 6, gameOptions.useEarlyStopRule);
+          newLine(1);
+          showMessagePass("playout:", this.left, this.top);
+          showButtonMultipleChoiceX("[Random]", new button(), buttonId.playoutPolicy, 1, gameOptions.playoutPolicy);
+          showButtonMultipleChoiceX("[Corner]", new button(), buttonId.playoutPolicy, 2, gameOptions.playoutPolicy);
+          showButtonMultipleChoiceX("[Cross-Corner]", new button(), buttonId.playoutPolicy, 3, gameOptions.playoutPolicy);
+          newLine(1);
+          showMessagePass("playerOrder:", this.left, this.top);
+          showButtonMultipleChoiceX("[full Random]", new button(), buttonId.playerOrder, 0, gameOptions.playerOrder);
+          //showButtonMultipleChoice("[cond. Random]", new button(), buttonId.playerOrder, 1, gameOptions.playerOrder);
+          showButtonMultipleChoiceX("[weighted Random]", //
+            new button(), buttonId.playerOrder, order.weightedRandom, gameOptions.playerOrder);
+          showButtonMultipleChoiceX("[in turn]", new button(), buttonId.playerOrder, 4, gameOptions.playerOrder);
+          newLine(1);
+          if (gameOptions.playerOrder  == order.weightedRandom){
+            showMessagePass("Weight:", this.left, this.top);
+            showMessagePass(" [R] ", this.left, this.top);
+            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderRrate +"]", //
+              new button(), buttonId.conditionalOrderRrate, 1, gameOptions.conditionalOrderRrate);
+            showMessagePass(" [G] ", this.left, this.top);
+            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderGrate +"]", //
+              new button(), buttonId.conditionalOrderGrate, 1, gameOptions.conditionalOrderGrate);
+            showMessagePass(" [W] ", this.left, this.top);
+            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderWrate +"]", //
+              new button(), buttonId.conditionalOrderWrate, 1, gameOptions.conditionalOrderWrate);
+            showMessagePass(" [B] ", this.left, this.top);
+            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderBrate +"]", //
+              new button(), buttonId.conditionalOrderBrate, 1, gameOptions.conditionalOrderBrate);
+            newLine(1);
+          }
+          showMessagePass("absence now:", this.left, this.top);
+          showButtonMultipleChoiceX("[R]", new button(), buttonId.Absence0R, 1, gameOptions.Absence0R);
+          showButtonMultipleChoiceX("[G]", new button(), buttonId.Absence0G, 1, gameOptions.Absence0G);
+          showButtonMultipleChoiceX("[W]", new button(), buttonId.Absence0W, 1, gameOptions.Absence0W);
+          showButtonMultipleChoiceX("[B]", new button(), buttonId.Absence0B, 1, gameOptions.Absence0B);
+          showMessagePass(" absence next:", this.left, this.top);
+          showButtonMultipleChoiceX("[R]", new button(), buttonId.Absence1R, 1, gameOptions.Absence1R);
+          showButtonMultipleChoiceX("[G]", new button(), buttonId.Absence1G, 1, gameOptions.Absence1G);
+          showButtonMultipleChoiceX("[W]", new button(), buttonId.Absence1W, 1, gameOptions.Absence1W);
+          showButtonMultipleChoiceX("[B]", new button(), buttonId.Absence1B, 1, gameOptions.Absence1B);
+          newLine(1);
+          showMessagePass("Chance Nodes:", this.left, this.top);
+          showButtonMultipleChoiceX("[off]", new button(), buttonId.chanceNodeOn, 0, gameOptions.chanceNodeOn);
+          showButtonMultipleChoiceX("[on]", new button(), buttonId.chanceNodeOn, 1, gameOptions.chanceNodeOn);
+          showMessagePass("/  Pruning:", this.left, this.top);
+          showButtonMultipleChoiceX("[P1]", new button(), buttonId.pruning, 1, gameOptions.pruning);
+          showButtonMultipleChoiceX("[P2]", new button(), buttonId.pruning, 2, gameOptions.pruning);
+          showButtonMultipleChoiceX("[no pruning]", new button(), buttonId.pruning, 999, gameOptions.pruning);
+          newLine(1);
+          showMessagePass("uct option:", this.left, this.top);
+          showButtonMultipleChoiceX("[maxn]", new button(), buttonId.uctOption, 1, gameOptions.uctOption);
+          showButtonMultipleChoiceX("[paranoid]", new button(), buttonId.uctOption, 2, gameOptions.uctOption);
+        }
+        newLine(1);
+      }
+      showButtonCounter("[New list]",new button(), buttonId.NewList,0);
+      showButtonCounter("[Open file]",new button(), buttonId.OpenFile,0);
+      showButtonCounter("[Save file]",new button(), buttonId.SaveFile,0);
+      showButtonCounter("[Delete from list]",new button(), buttonId.DeleteFromList,0);
+      newLine(1);
+      int total = simulatorStartBoard.size();
+      if (total>0) {
+        float smallBoardDispSize = utils.fontSize;
+        float boardDispSize = smallBoardDispSize*1.5;
+        int now = (simulator.StartBoardId) % total;
+        int prev = (simulator.StartBoardId + total -1 ) % total;
+        int next = (simulator.StartBoardId + 1 ) % total;
+        // prev board as button
+        buttonPrevBoard = new button();
+        buttonPrevBoard.setLT(int(left), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
+        buttonPrevBoard.wid=smallBoardDispSize*5;
+        buttonPrevBoard.hei=smallBoardDispSize*5;
+        simulatorStartBoard.get(prev).display(0, int(left), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
+        textAlign(LEFT, CENTER);
+        fill(0);
+        text(prev, left, top+boardDispSize*7);
+        // now board
+        buttonDownBoard = new button();
+        buttonDownBoard.setLT(int(left+smallBoardDispSize*7), int(top+boardDispSize*5.9), " ");//
+        buttonDownBoard.wid=boardDispSize*5;//
+        buttonDownBoard.hei=boardDispSize*1.2;//
+        simulatorStartBoard.get(now).display(0, int(left+smallBoardDispSize*7), int(top), int(boardDispSize), int(boardDispSize));
+        // now text
+        fill(0);
+        text(now, left+smallBoardDispSize*7, top+boardDispSize*7);
+        // now board as button
+        buttonNextBoard = new button();
+        buttonNextBoard.setLT(int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
+        buttonNextBoard.wid=smallBoardDispSize*5;
+        buttonNextBoard.hei=smallBoardDispSize*5;
+        // next board
+        simulatorStartBoard.get(next).display(0, int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
+        fill(0);
+        text(next, left+boardDispSize*5+smallBoardDispSize*9, top+boardDispSize*7);
+        newLine(8);
+      }
+      showButtonMultipleChoiceX("[ S T A R T ]",new button(), buttonId.START, 1, gameOptions.START);
+      // 202607の実験のためのボタン
+      if (gameOptions.simStrategy == 3 ){
+        showButtonCounter("[100 times sim]",new button(), buttonId.Experiment,0);
       }
     }
-    //
-    // Playout
-    top += utils.vStep;
-    left=utils.hOffset;
-    captionText = "Playout:";
-    fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    //
-    buttonText ="[Random]";
-    button button1=new button();
-    button1.setLT(left, top, buttonText);
-    button1.setItem("Playout", 0);
-    buttons.add(button1);
-    if (gameOptions.get("Playout") == 0) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Corner]";
-    button1=new button();
-    button1.setLT(left, top, buttonText);
-    button1.setItem("Playout", 1);
-    buttons.add(button1);
-    if (gameOptions.get("Playout") == 1) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Cross-Corner]";
-    button1=new button();
-    button1.setLT(left, top, buttonText);
-    button1.setItem("Playout", 2);
-    buttons.add(button1);
-    if (gameOptions.get("Playout") == 2) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-
-    // Order
-    top += utils.vStep;
-    left=utils.hOffset;
-    captionText = "Order:";
-    fill(0);
-    text(captionText, left, top);
-    left += (textWidth(captionText)+utils.hSpace);
-    //
-    buttonText = "[Full Random]";
-    button1=new button();
-    button1.setLT(left, top, buttonText);
-    button1.setItem("Order", 0);
-    buttons.add(button1);
-    if (gameOptions.get("Order") == 0) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Weighted Random]";
-    button1=new button();
-    button1.setLT(left, top, buttonText);
-    button1.setItem("Order", 3);
-    buttons.add(button1);
-    if (gameOptions.get("Order") == 3) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[in turn]";
-    button1=new button();
-    button1.setLT(left, top, buttonText);
-    button1.setItem("Order", 4);
-    buttons.add(button1);
-    if (gameOptions.get("Order") == 4) fill(255, 0, 0);
-    else fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    if (gameOptions.get("Order") == order.weightedRandom){
-      //
-      top += utils.vStep;
-      left=utils.hOffset;
-      captionText = "Weight:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      captionText = " R:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Rrate")+"]";
-      button buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Rrate", simulator.Rrate);
-      buttons.add(buttonRandom1);
-      fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
-      //
-      captionText = " G:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Grate")+"]";
-      buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Grate", simulator.Grate);
-      buttons.add(buttonRandom1);
-      fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
-      //
-      captionText = " W:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Wrate")+"]";
-      buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Wrate", simulator.Wrate);
-      buttons.add(buttonRandom1);
-      fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
-      //
-      captionText = " B:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      buttonText = "["+gameOptions.get("Brate")+"]";
-      buttonRandom1=new button();
-      buttonRandom1.setLT(left, top, buttonText);
-      buttonRandom1.setItem("Brate", simulator.Brate);
-      buttons.add(buttonRandom1);
-      fill(255, 0, 0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //      
-      
-    }
-    if (gameOptions.get("SimMethod")==3){
-      //
-      top += utils.vStep;
-      left=utils.hOffset;
-      //
-      captionText = "Absence now:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[R]";
-      button buttonAbsence0R=new button();
-      buttonAbsence0R.setLT(left, top, buttonText);
-      buttonAbsence0R.setItem("Absence0R", 1-gameOptions.get("Absence0R"));
-      buttons.add(buttonAbsence0R);
-      if (gameOptions.get("Absence0R")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[G]";
-      button buttonAbsence0G=new button();
-      buttonAbsence0G.setLT(left, top, buttonText);
-      buttonAbsence0G.setItem("Absence0G", 1-gameOptions.get("Absence0G"));
-      buttons.add(buttonAbsence0G);
-      if (gameOptions.get("Absence0G")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[W]";
-      button buttonAbsence0W=new button();
-      buttonAbsence0W.setLT(left, top, buttonText);
-      buttonAbsence0W.setItem("Absence0W", 1-gameOptions.get("Absence0W"));
-      buttons.add(buttonAbsence0W);
-      if (gameOptions.get("Absence0W")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[B]";
-      button buttonAbsence0B=new button();
-      buttonAbsence0B.setLT(left, top, buttonText);
-      buttonAbsence0B.setItem("Absence0B", 1-gameOptions.get("Absence0B"));
-      buttons.add(buttonAbsence0B);
-      if (gameOptions.get("Absence0B")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      captionText = "/  Absence next:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[R]";
-      button buttonAbsence1R=new button();
-      buttonAbsence1R.setLT(left, top, buttonText);
-      buttonAbsence1R.setItem("Absence1R", 1-gameOptions.get("Absence1R"));
-      buttons.add(buttonAbsence1R);
-      if (gameOptions.get("Absence1R")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[G]";
-      button buttonAbsence1G=new button();
-      buttonAbsence1G.setLT(left, top, buttonText);
-      buttonAbsence1G.setItem("Absence1G", 1-gameOptions.get("Absence1G"));
-      buttons.add(buttonAbsence1G);
-      if (gameOptions.get("Absence1G")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[W]";
-      button buttonAbsence1W=new button();
-      buttonAbsence1W.setLT(left, top, buttonText);
-      buttonAbsence1W.setItem("Absence1W", 1-gameOptions.get("Absence1W"));
-      buttons.add(buttonAbsence1W);
-      if (gameOptions.get("Absence1W")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[B]";
-      button buttonAbsence1B=new button();
-      buttonAbsence1B.setLT(left, top, buttonText);
-      buttonAbsence1B.setItem("Absence1B", 1-gameOptions.get("Absence1B"));
-      buttons.add(buttonAbsence1B);
-      if (gameOptions.get("Absence1B")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-    }
-    //
-    if (gameOptions.get("SimMethod") == 3 ){
-      top += utils.vStep;
-      left=utils.hOffset;
-      //
-      captionText = "Chance Nodes:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[Off]";
-      button buttonChanceNode=new button();
-      buttonChanceNode.setLT(left, top, buttonText);
-      buttonChanceNode.setItem("chanceNodeOn", 0);
-      buttons.add(buttonChanceNode);
-      if (gameOptions.get("chanceNodeOn")==0) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[On]";
-      buttonChanceNode=new button();
-      buttonChanceNode.setLT(left, top, buttonText);
-      buttonChanceNode.setItem("chanceNodeOn", 1);
-      buttons.add(buttonChanceNode);
-      if (gameOptions.get("chanceNodeOn")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      captionText = "/  Pruning:";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[P1]";
-      button buttonPruning1=new button();
-      buttonPruning1.setLT(left, top, buttonText);
-      buttonPruning1.setItem("pruning", 1);
-      buttons.add(buttonPruning1);
-      if (gameOptions.get("pruning")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[P2]";
-      button buttonPruning2=new button();
-      buttonPruning2.setLT(left, top, buttonText);
-      buttonPruning2.setItem("pruning", 2);
-      buttons.add(buttonPruning2);
-      if (gameOptions.get("pruning")==2) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[no pruning]";
-      button buttonPruning999=new button();
-      buttonPruning999.setLT(left, top, buttonText);
-      buttonPruning999.setItem("pruning", 999);
-      buttons.add(buttonPruning999);
-      if (gameOptions.get("pruning")==999) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      top += utils.vStep;
-      left=utils.hOffset;
-      //
-      captionText = "UCT :";
-      fill(0);
-      text(captionText, left, top);
-      left += (textWidth(captionText)+utils.hSpace);
-      //
-      buttonText = "[maxn]";
-      button buttonUctOption1=new button();
-      buttonUctOption1.setLT(left, top, buttonText);
-      buttonUctOption1.setItem("uctOption", 1);
-      buttons.add(buttonUctOption1);
-      if (gameOptions.get("uctOption")==1) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[paranoid]";
-      button buttonUctOption2=new button();
-      buttonUctOption2.setLT(left, top, buttonText);
-      buttonUctOption2.setItem("uctOption", 2);
-      buttons.add(buttonUctOption2);
-      if (gameOptions.get("uctOption")==2) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-      buttonText = "[hybrid]";
-      button buttonUctOption3=new button();
-      buttonUctOption3.setLT(left, top, buttonText);
-      buttonUctOption3.setItem("uctOption", 3);
-      buttons.add(buttonUctOption3);
-      if (gameOptions.get("uctOption")==3) fill(255, 0, 0);
-      else fill(0);
-      text(buttonText, left, top);
-      left += (textWidth(buttonText)+utils.hSpace);
-      //
-    }
-    //
-    top += utils.vStep;
-    left=utils.hOffset;
-    //
-    buttonText = "[New list]";
-    buttonNew = new button();
-    buttonNew.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Open file]";
-    buttonOpenFile = new button();
-    buttonOpenFile.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    //buttonText = "("+filenamePath+")";
-    //buttonOpenPsrFile = new button();
-    //buttonOpenPsrFile.setLT(left, top, buttonText);
-    //fill(0);
-    //text(buttonText, left, top);
-    //left += (textWidth(buttonText)+utils.hSpace);
-    //
-    //top += utils.vStep;
-    //left = utils.hOffset;
-    buttonText = "[Save TXT file]";
-    buttonSaveFile = new button();
-    buttonSaveFile.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    buttonText = "[Delete from list]";
-    buttonDeleteFromList = new button();
-    buttonDeleteFromList.setLT(left, top, buttonText);
-    fill(0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);
-    //
-    top += utils.vStep;
-    left=utils.hOffset;
-    int total = simulatorStartBoard.size();
-    if (total>0) {
-      float smallBoardDispSize = utils.fontSize;
-      float boardDispSize = smallBoardDispSize*1.5;
-      int now = (simulator.StartBoardId) % total;
-      int prev = (simulator.StartBoardId + total -1 ) % total;
-      int next = (simulator.StartBoardId + 1 ) % total;
-      // prev board as button
-      buttonPrevBoard = new button();
-      buttonPrevBoard.setLT(int(left), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
-      buttonPrevBoard.wid=smallBoardDispSize*5;
-      buttonPrevBoard.hei=smallBoardDispSize*5;
-      simulatorStartBoard.get(prev).display(0, int(left), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
-      textAlign(LEFT, CENTER);
-      fill(0);
-      text(prev, left, top+boardDispSize*7);
-      // now board
-      buttonDownBoard = new button();
-      buttonDownBoard.setLT(int(left+smallBoardDispSize*7), int(top+boardDispSize*5.9), " ");//
-      buttonDownBoard.wid=boardDispSize*5;//
-      buttonDownBoard.hei=boardDispSize*1.2;//
-      simulatorStartBoard.get(now).display(0, int(left+smallBoardDispSize*7), int(top), int(boardDispSize), int(boardDispSize));
-      // now text
-      fill(0);
-      text(now, left+smallBoardDispSize*7, top+boardDispSize*7);
-      // now board as button
-      buttonNextBoard = new button();
-      buttonNextBoard.setLT(int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
-      buttonNextBoard.wid=smallBoardDispSize*5;
-      buttonNextBoard.hei=smallBoardDispSize*5;
-      // next board
-      simulatorStartBoard.get(next).display(0, int(left+boardDispSize*5+smallBoardDispSize*9), int(top+boardDispSize*1.5), int(smallBoardDispSize), int(smallBoardDispSize));
-      fill(0);
-      text(next, left+boardDispSize*5+smallBoardDispSize*9, top+boardDispSize*7);
-      top += utils.vStep*7;
-      
-    }
-    // Start　シミュレーションモードのスタート
-    top += utils.vStep;
-    left=utils.hOffset;
-    buttonText = "S T A R T";
-    buttonStart=new button();
-    buttonStart.setLT(left, top, buttonText);
-    fill(255, 0, 0);
-    text(buttonText, left, top);
-    // 202908の実験のためのボタン
-    top += utils.vStep;
-    left=utils.hOffset;
-    buttonText = "[100 times sim]";
-    buttonExperiment=new button();
-    buttonExperiment.setLT(left, top, buttonText);
-    fill(255, 0, 0);
-    text(buttonText, left, top);
-    left += (textWidth(buttonText)+utils.hSpace);  
   }
-}
+};

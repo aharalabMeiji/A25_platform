@@ -1,5 +1,9 @@
-class uctNode {
+class gameNode {
   float na=0;// このノードの試行回数
+  
+}
+
+class uctNode extends gameNode{
   //以下、意図的にRGWBについては配列を用いていない。エラーを回避するため。
   float naR=0, naG=0, naW=0, naB=0;// このノードの試行回数
   boolean[] onRGWB;
