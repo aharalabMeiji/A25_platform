@@ -1,0 +1,42 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\ahara\\Desktop\\A25UCTp\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4B442D74-7305-416B-9C99-126F97298133}|A25UCTp.pyproj|C:\\Users\\ahara\\Desktop\\A25UCTp\\A25UCTp.py||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{4B442D74-7305-416B-9C99-126F97298133}|A25UCTp.pyproj|solutionrelative:A25UCTp.py||{8B382828-6202-11D1-8870-0000F87579D2}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "A25UCTp.py",
+              "DocumentMoniker": "C:\\Users\\ahara\\Desktop\\A25UCTp\\A25UCTp.py",
+              "RelativeDocumentMoniker": "A25UCTp.py",
+              "ToolTip": "C:\\Users\\ahara\\Desktop\\A25UCTp\\A25UCTp.py*",
+              "RelativeToolTip": "A25UCTp.py*",
+              "ViewState": "AgIAABMCAAAAAAAAAAAAABgCAAAvAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-11-30T05:00:50.37Z",
+              "EditorCaption": "",
+              "OwnerCaption": "A25UCTp.py"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
