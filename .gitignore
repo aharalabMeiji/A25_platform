@@ -8,4 +8,5 @@ application.windows32
 application.windows64
 application.macosx
 out
-A25UCTp\.vs\
+A25UCTp/.vs/
+.vs/
