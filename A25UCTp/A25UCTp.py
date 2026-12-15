@@ -641,7 +641,7 @@ class UCTp:
                     for p in range(1,5):
                         newLeaf.wa[p] += self.ucbPlayout.winpoint[p]
                         newLeaf.pa[p] += 1.0 * self.ucbPlayout.panel[p]
-                    self.backPropagation(leaf)
+                    self.backPropagation(newLeaf)
         
     def uctpLoop(self):
         while(self.fullPlayoutCount<10000):
