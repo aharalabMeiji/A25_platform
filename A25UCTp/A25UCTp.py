@@ -289,33 +289,38 @@ class gameNode:
         self.legalMoves:list = []## only for the root
         self.activeNodes:list = []
         ##  members for uct-node
-        self.naR=0
-        self.naG=0
-        self.naW=0
-        self.naB=0
-        self.waR=[0] * 5
-        self.waG=[0] * 5
-        self.waW=[0] * 5
-        self.waB=[0] * 5
-        self.paR=[0] * 5
-        self.paG=[0] * 5
-        self.paW=[0] * 5
-        self.paB=[0] * 5
-        self.ncR=0
-        self.ncG=0
-        self.ncW=0
-        self.ncB=0
+        self.nx=[0,0,0,0,0]
+        self.wx=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+        self.px=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
         self.children=[[], [], [], [], []]##
         pass
+    def setWx(self, p, q, value):
+        self.wx[p*5+q]=value
+    def addWx(self, p, q, value):
+        self.wx[p*5+q] += value
+    def getWx(self, p, q):
+        return self.wx[p*5+q]
+    def setPx(self, p, q, value):
+        self.px[p*5+q]=value
+    def addPx(self, p, q, value):
+        self.px[p*5+q] += value
+    def getPx(self, p, q):
+        return self.px[p*5+q]
+    def getRate(self, n, d):
+        if d==0:
+            return 0
+        else :
+            return n/d
     def maxnValue(self):
-        return self.wa[self.player]/self.na
+        return self.getRate(self.wa[self.player], self.na)
     def modifiedMaxnValue(self):
-        u1 = self.wa[self.player]/self.na
+        u1 = self.getRate(self.wa[self.player], self.na)
         if u1>0.99 or u1<0.01:
             u1 += self.pa[self.player]*0.004
         return u1
     def UCB1Value(self, player:int, NN:int):
-        assert self.na!=0
+        if self.na==0:
+            return 1.0
         u1 = self.modifiedMaxnValue()
         u2 = 1.41421356 * numpy.sqrt(numpy.log(NN)/self.na)
         return u1 + u2
@@ -498,59 +503,31 @@ class UCTp:
         nd = leaf
         while (nd.depth>1 and nd!=leaf.ancestor):
             ndParent = nd.parent
-            if nd.player==1:
-                ndParent.naR = 0
-                for p in range(1,5):
-                    ndParent.waR[p] = 0
-                    ndParent.paR[p] = 0
-                for node in ndParent.children[1]:
-                    ndParent.naR += node.na
-                    for p in range(1,5):
-                        ndParent.waR[p] += node.wa[p]
-                        ndParent.paR[p] += node.pa[p]
-            elif nd.player==2:
-                ndParent.naG = 0
-                for p in range(1,5):
-                    ndParent.waG[p] = 0
-                    ndParent.paG[p] = 0
-                for node in ndParent.children[2]:
-                    ndParent.naG += node.na
-                    for p in range(1,5):
-                        ndParent.waG[p] += node.wa[p]
-                        ndParent.paG[p] += node.pa[p]
-            elif nd.player==3:
-                ndParent.naW = 0
-                for p in range(1,5):
-                    ndParent.waW[p] = 0
-                    ndParent.paW[p] = 0
-                for node in ndParent.children[3]:
-                    ndParent.naW += node.na
-                    for p in range(1,5):
-                        ndParent.waW[p] += node.wa[p]
-                        ndParent.paW[p] += node.pa[p]
-            elif nd.player==4:
-                ndParent.naB = 0
-                for p in range(1,5):
-                    ndParent.waB[p] = 0
-                    ndParent.paB[p] = 0
-                for node in ndParent.children[4]:
-                    ndParent.naB += node.na
-                    for p in range(1,5):
-                        ndParent.waB[p] += node.wa[p]
-                        ndParent.paB[p] += node.pa[p]
-            ndParent.na = ndParent.naR + ndParent.naG + ndParent.naW + ndParent.naB
+            ndParent.nx[nd.player] = 0
             for p in range(1,5):
-                ndParent.wa[p] = (self.getRate(ndParent.waR[p],ndParent.naR) ##
-                                  + self.getRate(ndParent.waG[p], ndParent.naG)##
-                                  + self.getRate(ndParent.waW[p], ndParent.naW)##
-                                  + self.getRate(ndParent.waB[p], ndParent.naB)) / 4.0 * ndParent.na
-                nd.parent.pa[p] = (self.getRate(ndParent.paR[p],ndParent.naR) ##
-                                  + self.getRate(ndParent.paG[p], ndParent.naG)##
-                                  + self.getRate(ndParent.paW[p], ndParent.naW)##
-                                  + self.getRate(ndParent.paB[p], ndParent.naB)) / 4.0 * ndParent.na
+                ndParent.setWx(nd.player,p,0)
+                ndParent.setPx(nd.player,p,0)
+            for node in ndParent.children[nd.player]:##
+                ndParent.nx[nd.player] += node.na
+                for p in range(1,5):
+                    ndParent.addWx(nd.player, p, node.wa[p])
+                    ndParent.addPx(nd.player, p, node.pa[p])
+            self.backPropagationFromChanceNode(ndParent)
             nd = nd.parent
             pass
         pass
+    def backPropagationFromChanceNode(self, node):
+        node.na = 0
+        for q in range(1,5):
+            node.na += node.nx[q]
+        for p in range(1,5):
+            node.wa[p] = 0
+            node.pa[p] =0
+            for q in range(1,5):
+                node.wa[p] += self.getRate(node.getWx(q,p),node.nx[q])##
+                node.pa[p] += self.getRate(node.getPx(q,p),node.nx[q])##
+            node.wa[p] = node.wa[p] / 4.0 * node.na
+            node.pa[p] = node.pa[p] / 4.0 * node.na
     def initializeRootnode(self, initBoard:list, player:int):
         for k in range(_boardSize):
             self.uctp_rootNode.localBoard[k]  = initBoard[k]
@@ -631,18 +608,19 @@ class UCTp:
                 maxUCB1Node = node
         return maxUCB1Node
     def initialPlayoutForNewLeaf(self, leaf):
-        for p in range(1,5):
-            for newLeaf in leaf.children[p]:
+        for q in range(1,5):##
+            for newLeaf in leaf.children[q]:
                 for repeat in range(self.initialPlayoutCount):
-                    self.ucbPlayout.setBoard(newLeaf.localBoard, 0, 0)
-                    self.ucbPlayout.playoutToEnd()
+                    self.ucbPlayout.setBoard(newLeaf.localBoard, 0, q)# 初手番はq
+                    self.ucbPlayout.playoutToEnd()#初手をqにすべし
                     self.fullPlayoutCount += 1
-                    newLeaf.na += 1
+                    newLeaf.nx[q] += 1#qごとに、naR,naG,..に代入せよ。
                     for p in range(1,5):
-                        newLeaf.wa[p] += self.ucbPlayout.winpoint[p]
-                        newLeaf.pa[p] += 1.0 * self.ucbPlayout.panel[p]
-                    self.backPropagation(newLeaf)
-        
+                        newLeaf.addWx(q,p,self.ucbPlayout.winpoint[p])
+                        newLeaf.addPx(q,p,1.0 * self.ucbPlayout.panel[p])
+                        ##newLeaf.wa[p]へコピー
+                    self.backPropagationFromChanceNode(newLeaf)
+                    self.backPropagation(newLeaf)##        
     def uctpLoop(self):
         while(self.fullPlayoutCount<10000):
             for depth1node in self.uctp_rootNode.legalMoves:
@@ -650,10 +628,12 @@ class UCTp:
                 for leaf in depth1node.activeNodes:
                     leaf.uctValue = leaf.UCB1Value(leaf.player, self.fullPlayoutCount)
                 leaf = self.getMaxUcb1Leaf(depth1node)
+                ## ここを 0,q)にする。
                 self.ucbPlayout.setBoard(leaf.localBoard, 0, 0)# free order & random next player
                 self.ucbPlayout.playoutToEnd()
                 self.fullPlayoutCount += 1
                 leaf.na += 1
+                ## ここ直すよ
                 for p in range(1,5):
                     leaf.wa[p] += self.ucbPlayout.winpoint[p]
                     leaf.pa[p] += 1.0 * self.ucbPlayout.panel[p]
