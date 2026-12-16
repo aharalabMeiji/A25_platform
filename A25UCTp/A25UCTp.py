@@ -505,8 +505,8 @@ class UCTp:
             ndParent = nd.parent
             ndParent.nx[nd.player] = 0
             for p in range(1,5):
-                ndParent.setWx(nd.player,p,0)
-                ndParent.setPx(nd.player,p,0)
+                ndParent.setWx(nd.player,p,0.0)
+                ndParent.setPx(nd.player,p,0.0)
             for node in ndParent.children[nd.player]:##
                 ndParent.nx[nd.player] += node.na
                 for p in range(1,5):
@@ -611,14 +611,15 @@ class UCTp:
         for q in range(1,5):##
             for newLeaf in leaf.children[q]:
                 for repeat in range(self.initialPlayoutCount):
-                    self.ucbPlayout.setBoard(newLeaf.localBoard, 0, q)# 初手番はq
-                    self.ucbPlayout.playoutToEnd()#初手をqにすべし
+                    r = random.randint(1,4)
+                    self.ucbPlayout.setBoard(newLeaf.localBoard, 0, r)# 初手番はr
+                    self.ucbPlayout.playoutToEnd()#
                     self.fullPlayoutCount += 1
-                    newLeaf.nx[q] += 1#qごとに、naR,naG,..に代入せよ。
+                    newLeaf.nx[r] += 1#rごとに、naR,naG,..に代入せよ。
                     for p in range(1,5):
-                        newLeaf.addWx(q,p,self.ucbPlayout.winpoint[p])
-                        newLeaf.addPx(q,p,1.0 * self.ucbPlayout.panel[p])
-                        ##newLeaf.wa[p]へコピー
+                        newLeaf.addWx(r,p,1.0*self.ucbPlayout.winpoint[p])
+                        newLeaf.addPx(r,p,1.0*self.ucbPlayout.panel[p])
+                        
                     self.backPropagationFromChanceNode(newLeaf)
                     self.backPropagation(newLeaf)##        
     def uctpLoop(self):
@@ -628,15 +629,15 @@ class UCTp:
                 for leaf in depth1node.activeNodes:
                     leaf.uctValue = leaf.UCB1Value(leaf.player, self.fullPlayoutCount)
                 leaf = self.getMaxUcb1Leaf(depth1node)
-                ## ここを 0,q)にする。
-                self.ucbPlayout.setBoard(leaf.localBoard, 0, 0)# free order & random next player
+                r = random.randint(1,4)##
+                self.ucbPlayout.setBoard(leaf.localBoard, 0, r)# next player=q
                 self.ucbPlayout.playoutToEnd()
                 self.fullPlayoutCount += 1
-                leaf.na += 1
-                ## ここ直すよ
+                leaf.nx[r] += 1
                 for p in range(1,5):
-                    leaf.wa[p] += self.ucbPlayout.winpoint[p]
-                    leaf.pa[p] += 1.0 * self.ucbPlayout.panel[p]
+                    leaf.addWx(r,p,1.0*self.ucbPlayout.winpoint[p])
+                    leaf.addPx(r,p,1.0*self.ucbPlayout.panel[p])
+                self.backPropagationFromChanceNode(leaf)
                 self.backPropagation(leaf)
                 if leaf.na>=self.playoutCountToExtendThisNode:
                     # delete bros 
