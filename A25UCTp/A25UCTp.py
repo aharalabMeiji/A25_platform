@@ -292,6 +292,9 @@ class gameNode:
         self.nx=[0,0,0,0,0]
         self.wx=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
         self.px=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+        self.no=[0,0,0,0,0]
+        self.wo=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+        self.po=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
         self.children=[[], [], [], [], []]##
         pass
     def setWx(self, p, q, value):
@@ -300,12 +303,16 @@ class gameNode:
         self.wx[p*5+q] += value
     def getWx(self, p, q):
         return self.wx[p*5+q]
+    def copyWo2wx(self, p, q):
+        self.wo[p*5+q]=self.wx[p*5+q]
     def setPx(self, p, q, value):
         self.px[p*5+q]=value
     def addPx(self, p, q, value):
         self.px[p*5+q] += value
     def getPx(self, p, q):
         return self.px[p*5+q]
+    def copyPo2px(self, p, q):
+        self.po[p*5+q]=self.px[p*5+q]
     def getRate(self, n, d):
         if d==0:
             return 0
@@ -503,10 +510,10 @@ class UCTp:
         nd = leaf
         while (nd.depth>1 and nd!=leaf.ancestor):
             ndParent = nd.parent
-            ndParent.nx[nd.player] = 0
+            ndParent.nx[nd.player] = ndParent.no[nd.player]
             for p in range(1,5):
-                ndParent.setWx(nd.player,p,0.0)
-                ndParent.setPx(nd.player,p,0.0)
+                ndParent.copyWo2wx(nd.player,p)
+                ndParent.copyPo2px(nd.player,p)
             for node in ndParent.children[nd.player]:##
                 ndParent.nx[nd.player] += node.na
                 for p in range(1,5):
@@ -521,8 +528,8 @@ class UCTp:
         for q in range(1,5):
             node.na += node.nx[q]
         for p in range(1,5):
-            node.wa[p] = 0
-            node.pa[p] =0
+            node.wa[p]=0
+            node.pa[p]=0
             for q in range(1,5):
                 node.wa[p] += self.getRate(node.getWx(q,p),node.nx[q])##
                 node.pa[p] += self.getRate(node.getPx(q,p),node.nx[q])##
@@ -558,6 +565,11 @@ class UCTp:
         return depth1Node
 
     def addChildrenUnderChanceNodes(self, node):## 
+        for q in range(5):
+            node.no[q] = node.nx[q]
+        for pq in range(25):
+            node.po[pq] = node.px[pq]
+            node.wo[pq] = node.wx[pq]
         for player in range(1,5):
             node.children[player]=[]
             self.uctp_gameMainBoard.setBoard(node.localBoard)
@@ -599,6 +611,7 @@ class UCTp:
                     print(newNode.identity)
                     ##self.uctp_gameSubBoard.displayBoard()
                 pass
+
     def getMaxUcb1Leaf(self, depth1node):
         maxUCB1Value:float = 0.0
         maxUCB1Node:gameNode = None
@@ -641,6 +654,11 @@ class UCTp:
                 self.backPropagation(leaf)
                 if leaf.na>=self.playoutCountToExtendThisNode:
                     # delete bros 
+                    chanceParentOfLeaves = leaf.parent.children[leaf.player]
+                    for bro in chanceParentOfLeaves:
+                        if bro in leaf.ancestor.activeNodes:
+                            argOfBro = leaf.ancestor.activeNodes.index(bro)
+                            del leaf.ancestor.activeNodes[argOfBro]
                     self.addChildrenUnderChanceNodes(leaf)## only add children
                     # 20 playouts
                     self.initialPlayoutForNewLeaf(leaf)
@@ -684,3 +702,8 @@ _rootNode = gameNode(0,-1)
 newUctp = UCTp([0,0,4,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0], 1)
 newUctp.uctpLoop()
 #newUctp = UCTp([0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,0,2,2,2,0], 1)
+for nd in newUctp.uctp_rootNode.legalMoves:
+    print (nd.identity, end=" ")
+    for p in range(1,5):
+        print (nd.wa[p], end=" ")
+    print(nd.na)
