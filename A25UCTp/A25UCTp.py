@@ -702,8 +702,15 @@ _rootNode = gameNode(0,-1)
 newUctp = UCTp([0,0,4,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0], 1)
 newUctp.uctpLoop()
 #newUctp = UCTp([0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,0,2,2,2,0], 1)
-for nd in newUctp.uctp_rootNode.legalMoves:
-    print (nd.identity, end=" ")
-    for p in range(1,5):
-        print (nd.wa[p], end=" ")
-    print(nd.na)
+
+_node = newUctp.uctp_rootNode
+_branches = _node.legalMoves
+while(True):
+    for i in range(len(_branches)):
+        print(str(i)+":"+_branches[i].identity, end=" ")
+        for p in range(1,5):
+            print(str(_branches[i].wa[p]/_branches[i].na), end=" ")
+        print("/"+str(_branches[i].na)+","+str(_branches[i].uctValue))
+    s=input ("choice: ")
+    if s=="0":
+        pass
