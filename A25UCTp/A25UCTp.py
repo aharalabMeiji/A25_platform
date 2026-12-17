@@ -575,7 +575,7 @@ class UCTp:
         for pq in range(25):
             node.po[pq] = node.px[pq]
             node.wo[pq] = node.wx[pq]
-        print("node-extention for "+node.identity)
+        ##print("node-extention for "+node.identity)
         for player in range(1,5):
             node.children[player]=[]
             self.uctp_gameMainBoard.setBoard(node.localBoard)
@@ -679,31 +679,49 @@ class UCTp:
             if noActiveNodes:
                 break;
 
+def displayTree(tree):
+    print(tree.identity+","+str(tree.depth), end=", ")
+    for p in range(1,5):
+        print(f"{(tree.wa[p]/tree.na):.5f}"+","+f"{(tree.pa[p]/tree.na):.4f}", end=", ")
+    print(f"{(tree.na):.0f}")
+    for p in range(1,5):
+        for node in tree.children[p]:
+            displayTree(node)
+    pass
+
+def displayRoot(root):
+    for tree in newUctp.uctp_rootNode.legalMoves:
+        displayTree(tree)
+
+
 _gameMainBoard = board() 
 _gameSubBoard = board()
 _simulationMainBoard = board()
 _simulationSubBoard = board()
 _rootNode = gameNode(0,-1)
-#default 1
-#_gameMainBoard.setBoard([0,0,4,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0])
-#default 2
-#_gameMainBoard.setBoard([0,0,4,0,0,0,0,4,1,0,0,4,4,4,4,0,0,4,0,0,0,0,4,0,0])
-#bigcross 1
-#_gameMainBoard.setBoard([0,0,1,0,0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,1,0,0])
-#default 6
-#_gameMainBoard.setBoard([0,0,4,0,0,0,0,4,0,1,0,1,1,1,1,0,0,4,0,1,0,0,0,0,3])
-#default 14
-#_gameMainBoard.setBoard([0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,2,2,2,2,0])
+#default 1 [0,0,4,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0],1
+#default 2 [0,0,4,0,0,0,0,4,1,0,0,4,4,4,4,0,0,4,0,0,0,0,4,0,0],1
+#default 3 [0,0,4,0,0,2,0,4,0,0,3,4,4,0,0,4,0,4,0,0,0,0,4,0,0],1
+#default 4 [0,0,1,0,0,0,0,4,0,0,2,3,3,4,0,0,0,3,0,4,0,0,3,0,0],1
+#default 5 [4,4,4,0,0,0,0,4,0,0,2,2,2,4,2,0,0,2,0,2,0,0,2,0,2],1
+#default 6 [0,0,4,0,0,0,0,4,0,1,0,1,1,1,1,0,0,4,0,1,0,0,0,0,3],1
+#default 7 [1,1,1,0,0,2,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,1,0,0],1
+#default 8 [1,1,1,1,0,0,0,3,0,0,3,3,3,3,3,0,0,3,0,0,0,0,3,0,0],1
+#default 9 [2,2,2,0,4,2,0,2,0,2,0,2,3,2,3,0,0,2,0,0,0,1,0,0,0],1
+#default 10 [1,1,1,1,1,2,3,1,0,4,2,2,1,1,1,2,0,1,0,0,0,1,1,1,1],1
+#default 11 [0,3,3,3,3,0,0,3,0,0,3,3,3,3,3,3,3,3,2,3,3,3,3,3,3],1
+#default 12 [1,2,1,1,1,0,1,4,4,1,3,3,1,1,1,0,0,1,1,1,0,0,1,1,1],1
+#default 13 [3,3,3,3,1,1,4,4,4,4,1,1,1,1,1,1,2,1,0,0,2,0,1,0,0],1
+#default 14 [0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,2,2,2,2,0],1
+#default 15 [5,2,2,2,2,1,3,1,0,0,1,1,4,4,4,1,1,1,0,0,4,4,4,4,4],1
+#default 16 [2,2,2,3,2,4,0,3,2,2,4,3,3,2,2,4,0,1,0,2,5,1,1,1,0],1
+#default 17 [4,0,0,4,4,4,0,4,0,1,4,4,3,1,1,1,1,1,1,1,2,2,2,2,3],1
+#default 18 [4,0,0,1,2,0,4,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],1
+#default 19 [5,3,3,3,3,3,1,3,2,3,3,1,1,3,3,3,1,1,1,0,4,4,4,0,0],1
+#default 20 [3,3,3,0,3,3,3,3,1,3,3,3,3,1,3,3,3,3,1,3,3,3,3,0,0],1
 
-#_gameMainBoard.displayBoard()
 #newUcb1 = ucb1([0,0,4,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0], 1)
 #newUcb1.ucbLoop()
-newUctp = UCTp([0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,2,2,2,2,0], 1)
+newUctp = UCTp([0,0,1,0,0,0,0,4,0,0,2,3,3,4,0,0,0,3,0,4,0,0,3,0,0],1)
 newUctp.uctpLoop()
-#newUctp = UCTp([0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,0,2,2,2,0], 1)
-
-for i in range(len(newUctp.uctp_rootNode.legalMoves)):
-    print(str(i)+":"+newUctp.uctp_rootNode.legalMoves[i].identity, end=" ")
-    for p in range(1,5):
-        print(str(newUctp.uctp_rootNode.legalMoves[i].wa[p]/newUctp.uctp_rootNode.legalMoves[i].na), end=" ")
-    print("/"+str(newUctp.uctp_rootNode.legalMoves[i].na)+","+str(newUctp.uctp_rootNode.legalMoves[i].uctValue))
+displayRoot(newUctp)
