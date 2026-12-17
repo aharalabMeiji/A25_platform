@@ -1,5 +1,6 @@
 import string
 import random
+from tkinter import NO
 import numpy
 
 _boardSizeX:int = 5
@@ -304,6 +305,8 @@ class gameNode:
     def getWx(self, p, q):
         return self.wx[p*5+q]
     def copyWo2wx(self, p, q):
+        self.wx[p*5+q]=self.wo[p*5+q]
+    def copyWx2wo(self, p, q):
         self.wo[p*5+q]=self.wx[p*5+q]
     def setPx(self, p, q, value):
         self.px[p*5+q]=value
@@ -312,6 +315,8 @@ class gameNode:
     def getPx(self, p, q):
         return self.px[p*5+q]
     def copyPo2px(self, p, q):
+        self.px[p*5+q]=self.po[p*5+q]
+    def copyPx2po(self, p, q):
         self.po[p*5+q]=self.px[p*5+q]
     def getRate(self, n, d):
         if d==0:
@@ -570,11 +575,12 @@ class UCTp:
         for pq in range(25):
             node.po[pq] = node.px[pq]
             node.wo[pq] = node.wx[pq]
+        print("node-extention for "+node.identity)
         for player in range(1,5):
             node.children[player]=[]
             self.uctp_gameMainBoard.setBoard(node.localBoard)
             self.uctp_gameMainBoard.buildPanelValid(player)
-            self.uctp_gameMainBoard.displayBoardValid()
+            ##self.uctp_gameMainBoard.displayBoardValid()
             if self.uctp_gameMainBoard.isAttackChance():
                 for k in [k for k in range(_boardSize) if self.uctp_gameMainBoard.panelValid[k]>0]:
                     for kac in [kac for kac in range(_boardSize) if self.uctp_gameMainBoard.panelCol[kac]>0 or k==kac]:
@@ -608,7 +614,7 @@ class UCTp:
                     self.uctp_gameMainBoard.copyBoardTo(self.uctp_gameSubBoard.panelCol)
                     self.uctp_gameSubBoard.move(player, k)
                     self.uctp_gameSubBoard.copyBoardTo(newNode.localBoard)
-                    print(newNode.identity)
+                    ##print(newNode.identity)
                     ##self.uctp_gameSubBoard.displayBoard()
                 pass
 
@@ -636,49 +642,42 @@ class UCTp:
                     self.backPropagationFromChanceNode(newLeaf)
                     self.backPropagation(newLeaf)##        
     def uctpLoop(self):
-        while(self.fullPlayoutCount<10000):
+        while(self.fullPlayoutCount<1000000):
+            noActiveNodes=True
             for depth1node in self.uctp_rootNode.legalMoves:
                 ## restore uctValue of leaves
-                for leaf in depth1node.activeNodes:
-                    leaf.uctValue = leaf.UCB1Value(leaf.player, self.fullPlayoutCount)
-                leaf = self.getMaxUcb1Leaf(depth1node)
-                r = random.randint(1,4)##
-                self.ucbPlayout.setBoard(leaf.localBoard, 0, r)# next player=q
-                self.ucbPlayout.playoutToEnd()
-                self.fullPlayoutCount += 1
-                leaf.nx[r] += 1
-                for p in range(1,5):
-                    leaf.addWx(r,p,1.0*self.ucbPlayout.winpoint[p])
-                    leaf.addPx(r,p,1.0*self.ucbPlayout.panel[p])
-                self.backPropagationFromChanceNode(leaf)
-                self.backPropagation(leaf)
-                if leaf.na>=self.playoutCountToExtendThisNode:
-                    # delete bros 
-                    chanceParentOfLeaves = leaf.parent.children[leaf.player]
-                    for bro in chanceParentOfLeaves:
-                        if bro in leaf.ancestor.activeNodes:
-                            argOfBro = leaf.ancestor.activeNodes.index(bro)
-                            del leaf.ancestor.activeNodes[argOfBro]
-                    self.addChildrenUnderChanceNodes(leaf)## only add children
-                    # 20 playouts
-                    self.initialPlayoutForNewLeaf(leaf)
-                #print(depth1node.identity, end=" ")
-                #for p in range(1,5):
-                #    print(self.getRate(depth1node.wa[p],depth1node.na), end=" ")
-                #print(depth1node.na)
-
-
-        #for depth1node in self.uctp_rootNode.legalMoves:
-        #    for leaf in depth1node.activeNodes:
-        #        print(leaf.identity)
-        #        for p in range(1,5):
-        #            print(leaf.wa[p]/leaf.na, end=" ")
-        #        print("/"+str(leaf.na)+","+str(leaf.uctValue))
-        #        ##
-        #    pass
-        #pass
-            
-        
+                if len(depth1node.activeNodes)>0:
+                    noActiveNodes=False
+                    for leaf in depth1node.activeNodes:
+                        leaf.uctValue = leaf.UCB1Value(leaf.player, self.fullPlayoutCount)
+                    leaf = self.getMaxUcb1Leaf(depth1node)
+                    r = random.randint(1,4)##
+                    self.ucbPlayout.setBoard(leaf.localBoard, 0, r)# next player=q
+                    self.ucbPlayout.playoutToEnd()
+                    self.fullPlayoutCount += 1
+                    leaf.nx[r] += 1
+                    for p in range(1,5):
+                        leaf.addWx(r,p,1.0*self.ucbPlayout.winpoint[p])
+                        leaf.addPx(r,p,1.0*self.ucbPlayout.panel[p])
+                    self.backPropagationFromChanceNode(leaf)
+                    self.backPropagation(leaf)
+                    if leaf.na>=self.playoutCountToExtendThisNode:
+                        # delete bros 
+                        chanceParentOfLeaves = leaf.parent.children[leaf.player]
+                        for bro in chanceParentOfLeaves:
+                            if bro in leaf.ancestor.activeNodes:
+                                argOfBro = leaf.ancestor.activeNodes.index(bro)
+                                del leaf.ancestor.activeNodes[argOfBro]
+                        if self.maxDepth>leaf.depth:
+                            self.addChildrenUnderChanceNodes(leaf)## only add children
+                            # 20 playouts
+                            self.initialPlayoutForNewLeaf(leaf)
+                    #print(depth1node.identity, end=" ")
+                    #for p in range(1,5):
+                    #    print(self.getRate(depth1node.wa[p],depth1node.na), end=" ")
+                    #print(depth1node.na)
+            if noActiveNodes:
+                break;
 
 _gameMainBoard = board() 
 _gameSubBoard = board()
@@ -699,18 +698,12 @@ _rootNode = gameNode(0,-1)
 #_gameMainBoard.displayBoard()
 #newUcb1 = ucb1([0,0,4,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0], 1)
 #newUcb1.ucbLoop()
-newUctp = UCTp([0,0,4,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0], 1)
+newUctp = UCTp([0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,2,2,2,2,0], 1)
 newUctp.uctpLoop()
 #newUctp = UCTp([0,0,1,1,1,2,0,1,1,1,2,2,3,1,1,2,3,2,0,1,0,2,2,2,0], 1)
 
-_node = newUctp.uctp_rootNode
-_branches = _node.legalMoves
-while(True):
-    for i in range(len(_branches)):
-        print(str(i)+":"+_branches[i].identity, end=" ")
-        for p in range(1,5):
-            print(str(_branches[i].wa[p]/_branches[i].na), end=" ")
-        print("/"+str(_branches[i].na)+","+str(_branches[i].uctValue))
-    s=input ("choice: ")
-    if s=="0":
-        pass
+for i in range(len(newUctp.uctp_rootNode.legalMoves)):
+    print(str(i)+":"+newUctp.uctp_rootNode.legalMoves[i].identity, end=" ")
+    for p in range(1,5):
+        print(str(newUctp.uctp_rootNode.legalMoves[i].wa[p]/newUctp.uctp_rootNode.legalMoves[i].na), end=" ")
+    print("/"+str(newUctp.uctp_rootNode.legalMoves[i].na)+","+str(newUctp.uctp_rootNode.legalMoves[i].uctValue))
