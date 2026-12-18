@@ -440,7 +440,7 @@ void showGames() {
       //  showUndoButton();
       //}//ゲームが終わったら、undoできない。
     }
-    utils.gameMainBoard.simulatorNumber ++;
+    utils.gameMainBoard.playoutCount ++;
     // スコア計算
     int[] count=new int[5];
     int[] Pt1 = new int[5];
@@ -466,7 +466,7 @@ void showGames() {
     // 棋譜を保存
     if (kifu.kifuValid) {// 空白状態からのゲーム
       String kifuFilePath;
-      kifuFilePath=kifu.kifuFullPath + nf(utils.gameMainBoard.simulatorNumber, 4)+".kifu";
+      kifuFilePath=kifu.kifuFullPath + nf(utils.gameMainBoard.playoutCount, 4)+".kifu";
       //
       String[] lines = new String[1];
       lines[0] = kifu.string;
@@ -486,7 +486,7 @@ void showGames() {
     }
     game.nextPlayer = simulatorStartBoard.get(simulator.StartBoardId).nextPlayer;
     // 繰り返し判定
-    if (utils.gameMainBoard.simulatorNumber == gameOptions.numGames  ) {
+    if (utils.gameMainBoard.playoutCount == gameOptions.numGames  ) {
       // 結果の表示
       background(255);
       utils.gameMainBoard.displayGame();

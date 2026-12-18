@@ -102,7 +102,7 @@ class uctClass {
     mainBoard = new board();
     subBoard = new board();
     //println("uctMctsBrain:ループ回数のカウント");
-    pl.myBoard.simulatorNumber=0;
+    pl.myBoard.playoutCount=0;
     //println("uctMctsBrain:UCT準備");
     newNode = null;
     rootNode = new uctNode();
@@ -232,7 +232,7 @@ class uctClass {
         mainBoard.copyBdToBoard(nd.bd);
         winPoint = playoutToEnd(mainBoard, participants, nextplayer);//ここは次手番をnextplayerとする。
         qtyPlayouts ++;
-        pl.myBoard.simulatorNumber ++;
+        pl.myBoard.playoutCount ++;
         if (chanceNodeOn==1) {// //chanceNodeOn=1; waRには「積み上げ」、waには「平均化」
           //print(count+" OK5");
           nd.addNa(nextplayer, 1);
@@ -578,7 +578,7 @@ int uctMctsMainLoop(player pl) {
       //print("["+(uct.cancelCount/1000.0)+"]");
       if ((uct.cancelCount)>=uct.cancelCountMax*1000) {
         println("勝率の推定により着手が確定した");
-        println("試行回数(", pl.myBoard.simulatorNumber, ")");
+        println("試行回数(", pl.myBoard.playoutCount, ")");
         println("time=", millis()-startTime, "(ms)");
         uct.underCalculation=10;//十分大きな値
         println("プレイアウト回数："+uct.qtyPlayouts);
@@ -611,10 +611,10 @@ int uctMctsMainLoop(player pl) {
     for (uctNode ancestor : uct.rootNode.legalMoves) {//root直下に、先祖たちがぶら下がっている。
       for (uctNode nd : ancestor.activeNodes) {// 先祖たちにはアクティブノード（葉）がぶら下がっている。
         for (int p=1; p<=4; p++) {
-          // シミュレーション総回数はpl.myBoard.simulatorNumber
+          // シミュレーション総回数はpl.myBoard.playoutCount
           // 平均パネル枚数に0.04かけて、加算している。1点満点
-          nd.uct[p] = nd.UCTwp(p, pl.myBoard.simulatorNumber, uct.uctOption);
-          //nd.uct[p] = nd.UCTa(p, pl.myBoard.simulatorNumber);
+          nd.uct[p] = nd.UCTwp(p, pl.myBoard.playoutCount, uct.uctOption);
+          //nd.uct[p] = nd.UCTa(p, pl.myBoard.playoutCount);
         }
       }
     }
@@ -650,7 +650,7 @@ int uctMctsMainLoop(player pl) {
         }
         if (!anotherAncestor) {
           println("すべてのancestorでアクティブノードが尽きた");
-          println("試行回数(", pl.myBoard.simulatorNumber, ")");
+          println("試行回数(", pl.myBoard.playoutCount, ")");
           println("time=", millis()-startTime, "(ms)");
           uct.underCalculation=10;//十分大きな値を代入
           //内部データのチェック用;
@@ -681,7 +681,7 @@ int uctMctsMainLoop(player pl) {
       //println("uctMctsMainLoop  02-2-3playout and back propagate at",uctMaxNode.id);//uctMctsMainLoop block 02-2-3
       // uctMaxNodeから最後までランダムに打って（初手番を指定可能）
       // そののちに親までさかのぼって褒章データを更新する。
-      pl.myBoard.simulatorNumber ++;
+      pl.myBoard.playoutCount ++;
       uct.playoutAndBackPropagate(uctMaxNode, 0);
       //println("uctMctsMainLoop  02-4");//uctMctsMainLoop  02-2-4
       if (uctMaxNode.na >= uct.expandThreshold) {// 削除するための条件
@@ -841,7 +841,7 @@ int uctMctsMainLoop(player pl) {
                     for (int count=0; count<uct.minimumPlayout*4; count++) {
                       if (uctMaxNode.onRGWB[(count%4)+1]) {//なにか勘違い
                         repeat++;// ループ回数から減らす。
-                        pl.myBoard.simulatorNumber ++;
+                        pl.myBoard.playoutCount ++;
                         uct.playoutAndBackPropagate(uct.newNode, count+1);
                       }
                     }
@@ -899,7 +899,7 @@ int uctMctsMainLoop(player pl) {
                 //  // uct値を有効にするため。
                 //  for (int count=0; count<4; count++) {
                 //    if (uctMaxNode.onRGWB[count+1]) {
-                //      pl.myBoard.simulatorNumber ++;
+                //      pl.myBoard.playoutCount ++;
                 //      uct.playoutAndBackPropagate(uct.newNode, count+1);
                 //    }
                 //  }
@@ -962,7 +962,7 @@ int uctMctsMainLoop(player pl) {
                       // uct値を有効にするため。
                       for (int count=0; count<4; count++) {
                         if (uctMaxNode.onRGWB[count+1]) {
-                          pl.myBoard.simulatorNumber ++;
+                          pl.myBoard.playoutCount ++;
                           uct.playoutAndBackPropagate(uct.newNode, count+1);
                         }
                       }
@@ -982,7 +982,7 @@ int uctMctsMainLoop(player pl) {
       //println("time to 02-2-5 =",(millis()-tmptmptick));
 
       //uctMctsMainLoop block 02-2-5
-      //if (pl.myBoard.simulatorNumber >= uct.terminateThreshold) {// 却下
+      //if (pl.myBoard.playoutCount >= uct.terminateThreshold) {// 却下
       //}
     }//for (uctNode ancestor : uct.rootNode.children)ここまで
   }

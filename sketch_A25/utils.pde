@@ -173,10 +173,12 @@ class games {
   int times10=10;
   int times100=100;
   int times1000=1000;
-  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;
+  playerOrder gameOrder;
+  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// playerOrderへと合流
 }
 
 // simulators
+simulators mySimulator = null;
 simulators simulator=new simulators();
 class simulators {
   int StartBoardId=0;
@@ -185,7 +187,17 @@ class simulators {
   board subBoard;
   uctNode rootNode=null;
   int nextPlayer=1;//1~4
-  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;
+  playerOrder simulatorOrder;
+  void GameStart(){
+  }
+  void setStartBoardAttackChance(){
+  }
+  void setStartBoardRegular(){
+  }
+  void runMCAttackChance(){
+  }
+  void runMCRegular(){
+  }
   void clearMainBoardSvs(){
     for (int j=0; j<=25; j++) {
       mainBoard.sv[j]=0;
@@ -199,7 +211,7 @@ class simulators {
     }
   }
   void initParticipantsRandom(){
-    simulator.Participants = new player[5];
+    Participants = new player[5];
     for (int p=1; p<5; p++) {
       if (gameOptions.playoutPolicy==2) 
         Participants[p] = new player(p, "random", brainType.Heuristic1);//
@@ -216,8 +228,8 @@ int[] attackChanceVP;// そもそも、アタックチャンスのためのVPは
 int attackChanceCursor=0;//これは表示のために必要。
 int startTime;//時間計測のため
 button buttonPrevSV=new button(), buttonNextSV=new button();// これはボタン変数たちに合流すべき。
-boolean winrateConvergents, panelsConvergent;
-float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;
+//boolean winrateConvergents, panelsConvergent;
+//float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;
 float best1Wr=0, best2Wr=0, best1Pr=0, best2Pr=0;
 
 // 棋譜

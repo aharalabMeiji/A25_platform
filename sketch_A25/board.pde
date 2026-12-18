@@ -6,7 +6,7 @@ class board {
   int[] op;// othello move panel
   float[] sv;// simulation value
   float[] sv2;
-  int simulatorNumber;
+  int playoutCount;
   boolean attackChanceP;
   int svColor=0;
   board() {
@@ -20,7 +20,7 @@ class board {
       vp[i] = 0;
       op[i] = 0;
     }
-    simulatorNumber=0;
+    playoutCount=0;
     attackChanceP=false;
   }
   void displayGame() {
@@ -51,7 +51,7 @@ class board {
     //ヘッダB、シミュレーション回数
     fill(0);
     textSize(utils.fontSize);
-    text("("+simulatorNumber+")", utils.mainL+utils.fontSize*7, utils.mainU-utils.fontSize);
+    text("("+playoutCount+")", utils.mainL+utils.fontSize*7, utils.mainU-utils.fontSize);
     //ヘッダC、プレイヤー色
     text("player:", utils.mainL+utils.fontSize*12, utils.mainU-utils.fontSize);
     stroke(0);
@@ -102,7 +102,7 @@ class board {
     }
     //ヘッダB、シミュレーション回数
     fill(0);
-    text("("+simulatorNumber+")", utils.mainL+utils.fontSize*7, utils.mainU-utils.fontSize);
+    text("("+playoutCount+")", utils.mainL+utils.fontSize*7, utils.mainU-utils.fontSize);
     //ヘッダC、プレイヤー色
     text("player:", utils.mainL+utils.fontSize*12, utils.mainU-utils.fontSize);
     stroke(0);
@@ -156,7 +156,7 @@ class board {
     }
     //Uct :ヘッダB、シミュレーション回数
     fill(0);
-    text("("+simulatorNumber+")", utils.mainL+utils.fontSize*7, utils.mainU-utils.fontSize);
+    text("("+playoutCount+")", utils.mainL+utils.fontSize*7, utils.mainU-utils.fontSize);
     //Uct :ヘッダC、プレイヤー色
     text("player:", utils.mainL+utils.fontSize*12, utils.mainU-utils.fontSize);
     stroke(0);

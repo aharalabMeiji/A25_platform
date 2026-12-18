@@ -278,7 +278,7 @@ void UCB1(ucbClass ucb) {
           }
         }
       }
-      simulator.mainBoard.simulatorNumber=0;
+      simulator.mainBoard.playoutCount=0;
       ucb.rootNode.legalMoves=new ArrayList<uctNode>();
       for (int k=0; k<625; k++) {//アタックチャンス時の合法手のノードを追加する
         if (attackChanceVP[k]>0) {
@@ -299,7 +299,7 @@ void UCB1(ucbClass ucb) {
           //とりあえず、最初の１シミュレーションはここで行うのがよさそう。
           order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
           winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-          simulator.mainBoard.simulatorNumber ++;
+          simulator.mainBoard.playoutCount ++;
           newNode.na=1;//　初回につき代入、以後+=
           for (int p=1; p<5; p++) {
             newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
@@ -310,7 +310,7 @@ void UCB1(ucbClass ucb) {
     } else {// 通常時の１世代めの追加 // UCB1
       simulator.mainBoard.attackChanceP=false;
       simulator.mainBoard.buildVP(simulator.nextPlayer);
-      simulator.mainBoard.simulatorNumber=0;
+      simulator.mainBoard.playoutCount=0;
       ucb.rootNode.legalMoves=new ArrayList<uctNode>();
       for (int j=0; j<25; j++) {
         if (simulator.mainBoard.vp[j]>0) {
@@ -328,7 +328,7 @@ void UCB1(ucbClass ucb) {
           //とりあえず、最初の１シミュレーションはここで行うのがよさそう。
           order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
           winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-          simulator.mainBoard.simulatorNumber ++;
+          simulator.mainBoard.playoutCount ++;
           newNode.na=1;//　初回につき代入、以後+=
           for (int p=1; p<5; p++) {
             newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
@@ -352,7 +352,7 @@ void UCB1(ucbClass ucb) {
       //最初の１シミュレーション
       order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
       winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-      simulator.mainBoard.simulatorNumber ++;
+      simulator.mainBoard.playoutCount ++;
       newNode.na=1;//　初回につき代入、以後+=
       for (int p=1; p<5; p++) {
         newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
@@ -365,7 +365,7 @@ void UCB1(ucbClass ucb) {
       float maxUct=-100;
       uctNode maxNd=null;
       for (uctNode nd : ucb.fullNodes) {
-        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.simulatorNumber) ;
+        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
         if (newUct>maxUct) {
           maxUct=newUct;
           maxNd=nd;
@@ -381,7 +381,7 @@ void UCB1(ucbClass ucb) {
         }
         order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
         winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-        simulator.mainBoard.simulatorNumber ++;
+        simulator.mainBoard.playoutCount ++;
         maxNd.na ++ ;//
         for (int p=1; p<5; p++) {
           maxNd.wa[p] += wp.points[p];//
@@ -406,7 +406,7 @@ void UCB1(ucbClass ucb) {
           }
         }
       }
-      if (simulator.mainBoard.simulatorNumber%500==0) {
+      if (simulator.mainBoard.playoutCount%500==0) {
         // 間歇的に表示を更新する。
         simulator.mainBoard.displaySimUcb();// Ucb1 ディスプレイ
         prize prize=new prize();
@@ -432,7 +432,7 @@ void UCB1(ucbClass ucb) {
       float maxUct=-100;
       uctNode maxNd=null;
       for (uctNode nd : ucb.fullNodes) {
-        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.simulatorNumber) ;
+        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
         if (newUct>maxUct) {
           maxUct=newUct;
           maxNd=nd;
@@ -448,7 +448,7 @@ void UCB1(ucbClass ucb) {
         order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
         //そこから最後までシミュレーションを行う。@UCB1
         winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);
-        simulator.mainBoard.simulatorNumber ++;
+        simulator.mainBoard.playoutCount ++;
         maxNd.na ++ ;//　
         for (int p=1; p<5; p++) {
           maxNd.wa[p] += wp.points[p];//
@@ -457,7 +457,7 @@ void UCB1(ucbClass ucb) {
         // 表示データの更新
         simulator.mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
         simulator.mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
-        //maxNd.UCTwp(maxNd.player, simulator.mainBoard.simulatorNumber,1) ;
+        //maxNd.UCTwp(maxNd.player, simulator.mainBoard.playoutCount,1) ;
         if (gameOptions.playoutCount==11) {// 10sec
           if (millis()-startTime>=10000) {
             simulationManager=sP.GameEnd;
@@ -467,7 +467,7 @@ void UCB1(ucbClass ucb) {
             simulationManager=sP.GameEnd;
           }
         } else {/// gameOptions.playoutCount==13
-          if (simulator.mainBoard.simulatorNumber%1000==0) {//収束しているかを判定する
+          if (simulator.mainBoard.playoutCount%1000==0) {//収束しているかを判定する
             winrateConvergents=false;
             panelsConvergent=false;
             prevWinrate1=best1Wr;
@@ -505,7 +505,7 @@ void UCB1(ucbClass ucb) {
           }
         }
       }
-      if (simulator.mainBoard.simulatorNumber%500==0) {
+      if (simulator.mainBoard.playoutCount%500==0) {
         simulator.mainBoard.displaySimUcb();// Uct1 ディスプレイ
         showMainBoardButton();
         showReturnButton();
@@ -668,7 +668,7 @@ void UCT1() {
     } else {
       // アタックチャンスのときには、sv,sv2を使わずに表示する。
     }
-    simulator.mainBoard.simulatorNumber=uct.nextPlayer.myBoard.simulatorNumber;
+    simulator.mainBoard.playoutCount=uct.nextPlayer.myBoard.playoutCount;
     showMcts(uct.nextPlayer);//
     if (answer!=-1) {
       simulationManager=sP.GameEnd;

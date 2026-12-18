@@ -78,7 +78,7 @@ class multiUcbClass {
       thisPlayer.myBoard.sv2[k]=0;
     }//たぶん不要
     thisPlayer.yellow=-1;//たぶん不要
-    thisPlayer.myBoard.simulatorNumber=0;
+    thisPlayer.myBoard.playoutCount=0;
     thisWinPoint=null;
     thisPrize=new prize();
     mainBoard = new board();
