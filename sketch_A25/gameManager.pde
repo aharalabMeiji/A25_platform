@@ -1,4 +1,4 @@
-// game manager line 1450
+// game manager line 
 mP managerPhase;
 dP displayManager;
 sP simulationManager;

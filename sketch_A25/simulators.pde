@@ -239,8 +239,8 @@ void UCB1(ucbClass ucb) {
     // シミュレーション開始
     startTime=millis();
     attackChanceVP = new int[625];//アタックチャンス時の合法手のフラグ
-    winrateConvergents=false;
-    panelsConvergent=false;
+    simulator.winrateConvergents=false;
+    simulator.panelsConvergent=false;
     // プレーヤーをランダムプレーヤーに設定
     simulator.initParticipantsRandom();
     ucb.fullNodes = new ArrayList<uctNode>();
@@ -248,8 +248,8 @@ void UCB1(ucbClass ucb) {
     // メインボードのsvの初期化
     simulator.clearMainBoardSvs();
     //メインボードの初期可
-    simulator.initMainBoardSs(simulatorStartBoard.get(simulator.StartBoardId).theArray);
-    simulator.nextPlayer = simulatorStartBoard.get(simulator.StartBoardId).nextPlayer;
+    simulator.initMainBoardSs(simulatorStartBoard.get(gameOptions.StartBoardId).theArray);
+    simulator.nextPlayer = simulatorStartBoard.get(gameOptions.StartBoardId).nextPlayer;
     if (simulator.nextPlayer==0)
       simulator.nextPlayer=1;
     //数字の色
@@ -401,7 +401,7 @@ void UCB1(ucbClass ucb) {
             simulationManager=sP.GameEnd;
           }
         } else if (gameOptions.playoutCount==14) {// limit
-          if (winrateConvergents && panelsConvergent) {
+          if (simulator.winrateConvergents && simulator.panelsConvergent) {
             simulationManager=sP.GameEnd;
           }
         }
@@ -415,18 +415,18 @@ void UCB1(ucbClass ucb) {
 
         showReturnButton();
         showScreenCapture();
-        if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
-          winrateConvergents=true;
+        if (abs(simulator.prevWinrate1-prize.getWinrate(1))<0.0005 && abs(simulator.prevWinrate2-prize.getWinrate(2))<0.0005 )
+          simulator.winrateConvergents=true;
         else
-          winrateConvergents=false;
-        prevWinrate1=prize.getWinrate(1);
-        prevWinrate2=prize.getWinrate(2);
-        if (abs(prevPanels1-prize.getPanels(1))<0.005 && abs(prevPanels2-prize.getPanels(2))<0.005 )
-          panelsConvergent=true;
+          simulator.winrateConvergents=false;
+        simulator.prevWinrate1=prize.getWinrate(1);
+        simulator.prevWinrate2=prize.getWinrate(2);
+        if (abs(simulator.prevPanels1-prize.getPanels(1))<0.005 && abs(simulator.prevPanels2-prize.getPanels(2))<0.005 )
+          simulator.panelsConvergent=true;
         else
-          panelsConvergent=false;
-        prevPanels1 = prize.getPanels(1);
-        prevPanels2=prize.getPanels(2);
+          simulator.panelsConvergent=false;
+        simulator.prevPanels1 = prize.getPanels(1);
+        simulator.prevPanels2=prize.getPanels(2);
       }
     } else {//通常の場合// UCB1ループ部分
       float maxUct=-100;
@@ -468,12 +468,12 @@ void UCB1(ucbClass ucb) {
           }
         } else {/// gameOptions.playoutCount==13
           if (simulator.mainBoard.playoutCount%1000==0) {//収束しているかを判定する
-            winrateConvergents=false;
-            panelsConvergent=false;
-            prevWinrate1=best1Wr;
-            prevWinrate2=best2Wr;
-            prevPanels1 = best1Pr;
-            prevPanels2=best2Pr;
+            simulator.winrateConvergents=false;
+            simulator.panelsConvergent=false;
+            simulator.prevWinrate1=best1Wr;
+            simulator.prevWinrate2=best2Wr;
+            simulator.prevPanels1 = best1Pr;
+            simulator.prevPanels2=best2Pr;
             best1Wr=0;
             best2Wr=0;
             best1Pr=0;
@@ -493,13 +493,13 @@ void UCB1(ucbClass ucb) {
               }
             }
             //println(prevWinrate1,best1Wr,prevWinrate2,best2Wr);
-            if (abs(prevWinrate1-best1Wr)<0.0005 && abs(prevWinrate2-best2Wr)<0.0005 )
-              winrateConvergents=true;
-            else winrateConvergents=false;
-            if (abs(prevPanels1-best1Pr)<0.005 && abs(prevPanels2-best2Pr)<0.005 )
-              panelsConvergent=true;
-            else panelsConvergent=false;
-            if (winrateConvergents && panelsConvergent) {
+            if (abs(simulator.prevWinrate1-best1Wr)<0.0005 && abs(simulator.prevWinrate2-best2Wr)<0.0005 )
+              simulator.winrateConvergents=true;
+            else simulator.winrateConvergents=false;
+            if (abs(simulator.prevPanels1-best1Pr)<0.005 && abs(simulator.prevPanels2-best2Pr)<0.005 )
+              simulator.panelsConvergent=true;
+            else simulator.panelsConvergent=false;
+            if (simulator.winrateConvergents && simulator.panelsConvergent) {
               simulationManager=sP.GameEnd;
             }
           }
@@ -615,8 +615,8 @@ void UCT1() {
     // メインボードのsvの初期化
     simulator.clearMainBoardSvs();
     //メインボードの初期可
-    simulator.initMainBoardSs(simulatorStartBoard.get(simulator.StartBoardId).theArray);
-    simulator.nextPlayer = simulatorStartBoard.get(simulator.StartBoardId).nextPlayer;
+    simulator.initMainBoardSs(simulatorStartBoard.get(gameOptions.StartBoardId).theArray);
+    simulator.nextPlayer = simulatorStartBoard.get(gameOptions.StartBoardId).nextPlayer;
     if (simulator.nextPlayer==0) simulator.nextPlayer=1;
     uct.nextPlayer=simulator.Participants[simulator.nextPlayer];
     //数字の色
@@ -811,11 +811,11 @@ void mousePreesedSimulator() {
       simulator.mainBoard.svColor = (simulator.mainBoard.svColor)%4+1;
       //println("main board has been clicked"+simulator.mainBoard.svColor);
       if (gameOptions.simStrategy==1) {
-        for (uctNode nd : simulator.rootNode.legalMoves) {
-          simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
-          simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
+        for (uctNode nd : mySimulator.rootNode.legalMoves) {
+          simulator.mainBoard.sv[nd.move] = nd.wa[mySimulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
+          simulator.mainBoard.sv2[nd.move] = nd.pa[mySimulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
         }
-        simulator.mainBoard.displaySimRandom();
+        mySimulator.mainBoard.displaySimRandom();
       } else if (gameOptions.simStrategy==2) {
         for (uctNode nd : ucb1.fullNodes) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。

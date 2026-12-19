@@ -87,7 +87,7 @@ class contents{
     this.top=60;
     this.left=utils.fontSize;
     // gameMode
-    showButtonMultipleChoiceX(" Game ",  new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>// //<>// //<>//
+    showButtonMultipleChoiceX(" Game ",  new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>// //<>// //<>// //<>//
     showButtonMultipleChoiceX("Simulation",  new button(), buttonId.gameMode, 1, gameOptions.gameMode);
     newLine(1);
     // Game options player 1
@@ -168,9 +168,9 @@ class contents{
       if (total>0) {
         float smallBoardDispSize = utils.fontSize;
         float boardDispSize = smallBoardDispSize*1.5;
-        int now = (simulator.StartBoardId) % total;
-        int prev = (simulator.StartBoardId + total -1 ) % total;
-        int next = (simulator.StartBoardId + 1 ) % total;
+        int now = (gameOptions.StartBoardId) % total;
+        int prev = (gameOptions.StartBoardId + total -1 ) % total;
+        int next = (gameOptions.StartBoardId + 1 ) % total;
         buttonPrevBoard = new button();
         buttonPrevBoard.setLT(int(left), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");
         buttonPrevBoard.wid=smallBoardDispSize*5;
@@ -327,9 +327,9 @@ class contents{
       if (total>0) {
         float smallBoardDispSize = utils.fontSize;
         float boardDispSize = smallBoardDispSize*1.5;
-        int now = (simulator.StartBoardId) % total;
-        int prev = (simulator.StartBoardId + total -1 ) % total;
-        int next = (simulator.StartBoardId + 1 ) % total;
+        int now = (gameOptions.StartBoardId) % total;
+        int prev = (gameOptions.StartBoardId + total -1 ) % total;
+        int next = (gameOptions.StartBoardId + 1 ) % total;
         // prev board as button
         buttonPrevBoard = new button();
         buttonPrevBoard.setLT(int(left), int(top+boardDispSize*1.5+smallBoardDispSize*2.5), " ");

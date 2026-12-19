@@ -16,7 +16,7 @@ class uctNode{
   //float NN=1;// 累計試行回数
   float[] uct;
   int player=0;
-  int rootPlayer=0;
+  int rootPlayer=0;// = this.ancestor.player
   int move=-1;// attack chance時には、625までの数が入る。
   ArrayList<uctNode> legalMoves=null;// children から変更。深さ１の子供たち。
   ArrayList<uctNode> childR,childG,childW,childB;// チャンスノードの代わりに、子供を４つに分ける251018

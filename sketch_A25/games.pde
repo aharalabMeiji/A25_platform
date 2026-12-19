@@ -210,7 +210,7 @@ void showGames() {
     utils.gameMainBoard.attackChanceP=false;//アタックチャンス終了フラグはいったん寝せておく
     game.previousPlayer=0;
     //println("gameモードの盤面初期化");
-    if (simulator.StartBoardId==0) {// カラ盤面から始める
+    if (gameOptions.StartBoardId==0) {// カラ盤面から始める
       utils.gameMainBoard.clearCol();
       utils.gameMainBoard.clearMarked();
       game.nextPlayer=0;//最初のプレーヤーは決めない。
@@ -224,7 +224,7 @@ void showGames() {
       // 特に保存ファイル名が指定されていなければ、自分でフォルダを作って、そこに保存する。
       kifu.kifuFullPath = folder.getAbsolutePath() + "\\" + kifu.mmddhhmm+"_";
     } else {// 途中盤面から始める
-      int now = simulator.StartBoardId%simulatorStartBoard.size();
+      int now = gameOptions.StartBoardId%simulatorStartBoard.size();
       // println("mP.GameStart:盤面をDBからコピーする");
       int remaining=0;
       for (int k=0; k<25; k++) {
@@ -484,7 +484,7 @@ void showGames() {
         }
       }
     }
-    game.nextPlayer = simulatorStartBoard.get(simulator.StartBoardId).nextPlayer;
+    game.nextPlayer = simulatorStartBoard.get(gameOptions.StartBoardId).nextPlayer;
     // 繰り返し判定
     if (utils.gameMainBoard.playoutCount == gameOptions.numGames  ) {
       // 結果の表示
@@ -512,7 +512,7 @@ void showGames() {
       kifu.string="";
       managerPhase = mP.Halt;
     } else {
-      if (simulator.StartBoardId==0) {
+      if (gameOptions.StartBoardId==0) {
         utils.gameMainBoard.clearCol();
         utils.gameMainBoard.clearMarked();
         game.nextPlayer=0;
@@ -521,7 +521,7 @@ void showGames() {
       } else {
         // utils.gameMainBoard.clearCol();
         int remaining=0;
-        int now = simulator.StartBoardId%simulatorStartBoard.size();
+        int now = gameOptions.StartBoardId%simulatorStartBoard.size();
         utils.gameMainBoard.attackChanceP=false;
         utils.gameMainBoard.clearMarked();
         for (int k=0; k<25; k++) {
@@ -622,7 +622,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
   } else if (buttonSaveReplace.mouseOn()) {//編集モードで、盤面を置き換えるをクリックしたとき
     if (game.editMode) {
       println("save replace");
-      int now = simulator.StartBoardId%simulatorStartBoard.size();
+      int now = gameOptions.StartBoardId%simulatorStartBoard.size();
       int[] tmpBoard = new int[25];
       for (int k=0; k<25; k++) {
         tmpBoard[k]=utils.gameMainBoard.s[k].col;
@@ -635,7 +635,7 @@ void mousePressedGame() {// ゲーム中のキーボード待ちの処理
     }
   } else if (buttonSaveAppend.mouseOn()) {//編集モードで、盤面を追加するをクリックしたとき
     if (game.editMode) {
-      int now = simulator.StartBoardId%simulatorStartBoard.size();
+      int now = gameOptions.StartBoardId%simulatorStartBoard.size();
       println("save append");
       int[] tmpBoard = new int[25];
       for (int k=0; k<25; k++) {

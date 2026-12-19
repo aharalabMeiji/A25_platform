@@ -60,7 +60,7 @@ class board {
     //ヘッダD、ファイル名（とおし番号）
     fill(0);
     int total = simulatorStartBoard.size();
-    int now = (simulator.StartBoardId) % total;
+    int now = (gameOptions.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
     String simStrategy = "MC ";
@@ -111,7 +111,7 @@ class board {
     //ヘッダD、ファイル名（とおし番号）
     fill(0);
     int total = simulatorStartBoard.size();
-    int now = (simulator.StartBoardId) % total;
+    int now = (gameOptions.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
     String simStrategy = "UCB1 ";
@@ -165,7 +165,7 @@ class board {
     //Uct :ヘッダD、ファイル名（とおし番号）
     fill(0);
     int total = simulatorStartBoard.size();
-    int now = (simulator.StartBoardId) % total;
+    int now = (gameOptions.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //Uct :ヘッダE、ぐるぐる
     switch(uct.underCalculation) {

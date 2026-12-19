@@ -83,6 +83,7 @@ class gameOptions{
   int uctOption = 1;//1: maxn, 2:paranoid , 3:maxn + paranoid
   int pruning = 999;/// threshold for pruning
   int START=1;
+  int StartBoardId=0;
   void init() {
     gameMode = 0; // 0 game, 1 simulation
     gamePlayer1 = 0; // 0 random, 1 MC, 2 UCB1,...
@@ -174,20 +175,23 @@ class games {
   int times100=100;
   int times1000=1000;
   playerOrder gameOrder;
-  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// playerOrderへと合流
+  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// 
 }
 
 // simulators
 simulators mySimulator = null;
 simulators simulator=new simulators();
 class simulators {
-  int StartBoardId=0;
   player[] Participants;//これは残す
   board mainBoard;
   board subBoard;
   uctNode rootNode=null;
+  int rootPlayer=1;//1~4
   int nextPlayer=1;//1~4
   playerOrder simulatorOrder;
+  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// 
+  boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
+  float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
   void GameStart(){
   }
   void setStartBoardAttackChance(){

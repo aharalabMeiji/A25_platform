@@ -80,7 +80,7 @@ void mousePressed() {
               game.times10 += 10;
               if (game.times10 == 100) game.times10 = 10;
             }
-            gameOptions.numGames = game.times10; //<>// //<>//
+            gameOptions.numGames = game.times10; //<>// //<>// //<>//
           } else if (b.dictKey == buttonId.numGames && b.dictInt==game.times100/* && */){
             if (gameOptions.numGames ==game.times100){
               game.times100 += 100;
@@ -110,12 +110,12 @@ void mousePressed() {
           }else if (b.dictKey == buttonId.SaveFile) {
             selectOutput("保存先を選択してください", "saveFileSelected");
           }else if (b.dictKey == buttonId.DeleteFromList) {
-            if (simulator.StartBoardId!=0) {
+            if (gameOptions.StartBoardId!=0) {
               // イエスノーダイアログを表示
-              int response = JOptionPane.showConfirmDialog(null, "盤面 "+(simulator.StartBoardId)+" を消去しますか？", "消去の確認", JOptionPane.YES_NO_OPTION);
+              int response = JOptionPane.showConfirmDialog(null, "盤面 "+(gameOptions.StartBoardId)+" を消去しますか？", "消去の確認", JOptionPane.YES_NO_OPTION);
               // ユーザーの応答を確認
               if (response == JOptionPane.YES_OPTION) {
-                simulatorStartBoard.remove(simulator.StartBoardId);
+                simulatorStartBoard.remove(gameOptions.StartBoardId);
               }
             }
           } else if (b.dictKey == buttonId.KifuFolder) {
@@ -126,10 +126,10 @@ void mousePressed() {
       }
       if (buttonPrevBoard.mouseOn()) {//previous board
         int total = simulatorStartBoard.size();
-        simulator.StartBoardId = (simulator.StartBoardId + total - 1)% total;
+        gameOptions.StartBoardId = (gameOptions.StartBoardId + total - 1)% total;
       } else if (buttonNextBoard.mouseOn()) {//next board
         int total = simulatorStartBoard.size();
-        simulator.StartBoardId = (simulator.StartBoardId + 1)% total;
+        gameOptions.StartBoardId = (gameOptions.StartBoardId + 1)% total;
       }
       return ;
     }
@@ -234,12 +234,12 @@ void mousePressed() {
           //} else if (buttonOpenPsrFile.mouseOn()) {
           //  selectInput("読み込むPSRファイルを選択してください", "openPsrFileSelected");
           } else if (b.dictKey==buttonId.DeleteFromList){// delete from lst
-            if (simulator.StartBoardId!=0) {
+            if (gameOptions.StartBoardId!=0) {
               // イエスノーダイアログを表示
-              int response = JOptionPane.showConfirmDialog(null, "盤面 "+(simulator.StartBoardId)+" を消去しますか？", "消去の確認", JOptionPane.YES_NO_OPTION);
+              int response = JOptionPane.showConfirmDialog(null, "盤面 "+(gameOptions.StartBoardId)+" を消去しますか？", "消去の確認", JOptionPane.YES_NO_OPTION);
               // ユーザーの応答を確認
               if (response == JOptionPane.YES_OPTION) {
-                simulatorStartBoard.remove(simulator.StartBoardId);
+                simulatorStartBoard.remove(gameOptions.StartBoardId);
               }
             }
           } else if (b.dictKey==buttonId.KifuFolder){// set kifu folder // simulationにはボタンがない。
@@ -251,14 +251,14 @@ void mousePressed() {
       }
       if (buttonPrevBoard.mouseOn()) {//previous board
         int total = simulatorStartBoard.size();
-        simulator.StartBoardId = (simulator.StartBoardId + total - 1)% total;
+        gameOptions.StartBoardId = (gameOptions.StartBoardId + total - 1)% total;
       } else if (buttonDownBoard.mouseOn()){//simulationの中央ボード下の色変更        
         int total = simulatorStartBoard.size();
-        int startBoardId = (simulator.StartBoardId)% total;
+        int startBoardId = (gameOptions.StartBoardId)% total;
         simulatorStartBoard.get(startBoardId).add1NextPlayer();
       } else if (buttonNextBoard.mouseOn()) {// next board
         int total = simulatorStartBoard.size();
-        simulator.StartBoardId = (simulator.StartBoardId + 1)% total;
+        gameOptions.StartBoardId = (gameOptions.StartBoardId + 1)% total;
       } 
     }
     return;
