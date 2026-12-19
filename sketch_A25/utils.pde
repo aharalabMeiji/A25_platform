@@ -48,6 +48,39 @@ class globals {
     utils.gameMainBoard = new board();
     utils.gameSubBoard = new board();
   }
+  void guruguru(int i){
+    switch(i) {
+    case 0:
+      fill(#1E90FF);
+      ellipse(utils.mainL+utils.fontSize*27.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      fill(#80c0ff);
+      ellipse(utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      fill(#dcecfc);
+      ellipse(utils.mainL+utils.fontSize*28.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      break;
+    case 1:
+      fill(#1E90FF);
+      ellipse(utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      fill(#80c0ff);
+      ellipse(utils.mainL+utils.fontSize*28.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      fill(#dcecfc);
+      ellipse(utils.mainL+utils.fontSize*27.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      break;
+    case 2:
+      fill(#1E90FF);
+      ellipse(utils.mainL+utils.fontSize*28.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      fill(#80c0ff);
+      ellipse(utils.mainL+utils.fontSize*27.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      fill(#dcecfc);
+      ellipse(utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
+      break;
+    default:
+      fill(#4CAF50);
+      text("✓", utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize);//
+      break;
+    }
+  }
+
 };
 
 
@@ -192,6 +225,7 @@ class simulators {
   int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// 
   boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
+  int underCalculation=0;
   void GameStart(){
   }
   void setStartBoardAttackChance(){
@@ -201,6 +235,8 @@ class simulators {
   void runMCAttackChance(){
   }
   void runMCRegular(){
+  }
+  void gameEnd(){
   }
   void clearMainBoardSvs(){
     for (int j=0; j<=25; j++) {
@@ -225,6 +261,21 @@ class simulators {
         Participants[p] = new player(p, "random", brainType.Random);
     }
   }
+  void displayBestStats(prize prize, float yy) {
+    textAlign(LEFT, CENTER);
+    textSize(utils.fontSize);
+    //fill(255, 0, 0);
+    //text("BEST 3", utils.subL, utils.subU+utils.fontSize*1.5);
+    fill(0);
+    for (int pr=1; pr<=3; pr++) {
+      int move = prize.getMove(pr).move;
+      float winrate = prize.getWinrate(pr);
+      float panels = prize.getPanels(pr);
+      String msg = "("+(move%25+1)+"-"+(int(move/25)+1)+") "+nf(winrate, 1, 3)+" : "+ nf(panels, 2, 3);
+      text(msg, utils.subL, yy+utils.fontSize*1.5*(pr-1) );
+    }
+  }
+  
 }
 
 //int simulator.nextPlayer=1;//1~4

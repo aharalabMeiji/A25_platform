@@ -168,36 +168,7 @@ class board {
     int now = (gameOptions.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //Uct :ヘッダE、ぐるぐる
-    switch(uct.underCalculation) {
-    case 0:
-      fill(#1E90FF);
-      ellipse(utils.mainL+utils.fontSize*27.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      fill(#80c0ff);
-      ellipse(utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      fill(#dcecfc);
-      ellipse(utils.mainL+utils.fontSize*28.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      break;
-    case 1:
-      fill(#1E90FF);
-      ellipse(utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      fill(#80c0ff);
-      ellipse(utils.mainL+utils.fontSize*28.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      fill(#dcecfc);
-      ellipse(utils.mainL+utils.fontSize*27.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      break;
-    case 2:
-      fill(#1E90FF);
-      ellipse(utils.mainL+utils.fontSize*28.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      fill(#80c0ff);
-      ellipse(utils.mainL+utils.fontSize*27.5, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      fill(#dcecfc);
-      ellipse(utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize, utils.fontSize*0.4, utils.fontSize*0.4);
-      break;
-    default:
-      fill(#4CAF50);
-      text("✓", utils.mainL+utils.fontSize*28, utils.mainU-utils.fontSize);//
-      break;
-    }
+    utils.guruguru(uct.underCalculation);
     //Uct :盤左下
     fill(0);
     String simStrategy = "UCT ";

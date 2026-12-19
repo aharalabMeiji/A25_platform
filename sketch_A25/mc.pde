@@ -10,7 +10,12 @@ class MonteCarlo extends simulators{
   //int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// 
   //boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   //float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
-  int[] attackChanceVP;// 9 //これから廃止の方向にする。
+  //int[] attackChanceVP;// 9 //これから廃止の方向にする。
+  int errCount;
+  float[] errWin;
+  float[] errPanel;
+  int[] convCount;
+  prize prize;
   MonteCarlo(){
   }
   @Override
@@ -32,7 +37,7 @@ class MonteCarlo extends simulators{
     // 8 //
     startTime = millis();
     // 9 //
-    attackChanceVP = new int[625];//
+    //attackChanceVP = new int[625];//
     // 10 //
     prevWinrate1=prevWinrate2=prevPanels1=prevPanels2=0;//収束の検知のための受け皿
 
@@ -46,6 +51,9 @@ class MonteCarlo extends simulators{
     simulatorOrder= new playerOrder();
     simulatorOrder.type=gameOptions.playerOrder ;// 手番の重みづけ設定、外部パラメータと連動する
     simulatorOrder.init();// 手番の重みづけ設定
+    underCalculation=0;
+    prize =new prize();
+    winrateConvergents = panelsConvergent = false;
   }
   @Override
   void setStartBoardAttackChance(){
@@ -65,7 +73,7 @@ class MonteCarlo extends simulators{
           legal = true;
         } 
         if (legal){
-          attackChanceVP[k]=1;
+          //attackChanceVP[k]=1;
           uctNode newNode = new uctNode();
           newNode.setItem(rootPlayer, k);
           //newNodeに盤面情報を入れるならここ
@@ -98,6 +106,12 @@ class MonteCarlo extends simulators{
     rootNode.legalMoves.add(newNode);
     newNode.parent = rootNode;
     //moveを実現しておく？
+    if (gameOptions.playoutCount==3){
+      errCount = rootNode.legalMoves.size();
+      errWin = new float[errCount];
+      errPanel = new float[errCount];
+      convCount = new int[errCount];
+    }
   }
   @Override
   void runMCAttackChance(){
@@ -122,20 +136,24 @@ class MonteCarlo extends simulators{
     int playoutCount = gameOptions.playoutCount;
     if (playoutCount==1) {// 1000 times
       if (mainBoard.playoutCount>=1000) {
+        underCalculation=-1;
         simulationManager=sP.GameEnd;
       }
     } else if (playoutCount==2) {// 10000 times
       if (mainBoard.playoutCount>=10000) {
+        underCalculation=-1;
         simulationManager=sP.GameEnd;
       }
     } else {// playoutCount==3 // 収束するまで
       if (winrateConvergents && panelsConvergent) {
+        underCalculation=-1;
         simulationManager=sP.GameEnd;
       }
     }
     if (mainBoard.playoutCount%500==0) {
       // 収束判定。ここは５％の推定を使うように再構成
-      prize prize=new prize();
+      if (underCalculation<2) underCalculation++;
+      else underCalculation=0;
       prize.getPrize3FromNodeList(rootPlayer, rootNode.legalMoves);
       if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
         winrateConvergents=true;
@@ -153,10 +171,11 @@ class MonteCarlo extends simulators{
       // 盤表示
       mainBoard.displaySimRandom();
       // 盤右上に経過ゲージを表示
+      utils.guruguru(underCalculation);
       // 左下表示
       displayBestStats(prize, utils.subU+utils.fontSize*1.5);
       // 右下表示
-      displayAllStats(attackChanceCursor, rootPlayer);
+      //displayAllStats(attackChanceCursor, rootPlayer);
       // 下部ボタン表示
       showReturnButton();
       showScreenCapture();
@@ -208,38 +227,69 @@ class MonteCarlo extends simulators{
       if (mainBoard.playoutCount>=10000) {
         simulationManager=sP.GameEnd;
       }
-    } else {// playoutCount==3 //
+    } else if (playoutCount==3) {// 100000 times
+      if (mainBoard.playoutCount>=100000) {
+        simulationManager=sP.GameEnd;
+      }
+    } else {// playoutCount==4 //
       // 収束するまで
       if (winrateConvergents && panelsConvergent) {
         simulationManager=sP.GameEnd;
       }
     }
     if (mainBoard.playoutCount%500==0) {
-      // 収束判定
-      prize prize=new prize();
-      prize.getPrize3FromNodeList(rootPlayer, rootNode.legalMoves);
-      if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
-        winrateConvergents=true;
-      else
-        winrateConvergents=false;
-      // 収束判定
-      prevWinrate1=prize.getWinrate(1);
-      prevWinrate2=prize.getWinrate(2);
-      if (abs(prevPanels1-prize.getPanels(1))<0.005 && abs(prevPanels2-prize.getPanels(2))<0.005 )
-        panelsConvergent=true;
-      else
-        panelsConvergent=false;
-      prevPanels1 = prize.getPanels(1);
-      prevPanels2 = prize.getPanels(2);
+      // 収束判定。すべてのパネルについて収束しているかどうかを判定する
+      if (underCalculation<2) underCalculation++;
+      else underCalculation=0;
+      for (int k=0; k<errCount; k++){
+        uctNode node = rootNode.legalMoves.get(k);
+        float pa = node.pa[rootPlayer]/node.na;
+        float wa = node.wa[rootPlayer]/node.na;
+        convCount[k] ++;
+        if (abs(errWin[k]-wa)>0.0005){
+          errWin[k] = wa;
+          convCount[k] = 0;
+        }
+        if (abs(errPanel[k]-pa)>0.005){
+          errPanel[k] = pa;
+          convCount[k] = 0;
+        }
+        //print(" "+convCount[k]);
+      }
+      //println();
+      winrateConvergents=true;
+      panelsConvergent=true;
+      for (int k=0; k<errCount; k++){ 
+        if (convCount[k]<10){ // 10: heuristic
+          winrateConvergents = panelsConvergent = false;
+          break;
+        }
+      }
       // 盤表示
       mainBoard.displaySimRandom();
       // 盤右上に経過ゲージを表示
+      utils.guruguru(underCalculation);
       // 下部ボタン表示
       showMainBoardButton();
       showReturnButton();
       showScreenCapture();
     }
   }
+  @Override
+  void gameEnd(){
+    // 盤表示
+    mainBoard.displaySimRandom();
+    // 盤右上に経過ゲージを表示
+    utils.guruguru(-1);
+    // 左下表示
+    if (mainBoard.attackChanceP())
+      displayBestStats(prize, utils.subU+utils.fontSize*1.5);
+    // 下部ボタン表示
+    showMainBoardButton();// これの行き先がきまっていない
+    showReturnButton();
+    showScreenCapture();
+  }
+  
 };
 
 void fullRandomMC() {// 完全ランダム＝モンテカルロ1手読み
@@ -261,6 +311,7 @@ void fullRandomMC() {// 完全ランダム＝モンテカルロ1手読み
       mySimulator.runMCRegular();
     }
   } else if (simulationManager==sP.GameEnd) {
+    mySimulator.gameEnd();
     ;//println(millis()-startTime);
   }
 }

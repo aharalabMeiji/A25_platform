@@ -87,7 +87,7 @@ class contents{
     this.top=60;
     this.left=utils.fontSize;
     // gameMode
-    showButtonMultipleChoiceX(" Game ",  new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>// //<>// //<>// //<>//
+    showButtonMultipleChoiceX(" Game ",  new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>// //<>// //<>//
     showButtonMultipleChoiceX("Simulation",  new button(), buttonId.gameMode, 1, gameOptions.gameMode);
     newLine(1);
     // Game options player 1

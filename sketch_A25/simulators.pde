@@ -171,20 +171,6 @@ winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//
   return wp;//
 }
 
-void displayBestStats(prize prize, float yy) {
-  textAlign(LEFT, CENTER);
-  textSize(utils.fontSize);
-  //fill(255, 0, 0);
-  //text("BEST 3", utils.subL, utils.subU+utils.fontSize*1.5);
-  fill(0);
-  for (int pr=1; pr<=3; pr++) {
-    int move = prize.getMove(pr).move;
-    float winrate = prize.getWinrate(pr);
-    float panels = prize.getPanels(pr);
-    String msg = "("+(move%25+1)+"-"+(int(move/25)+1)+") "+nf(winrate, 1, 3)+" : "+ nf(panels, 2, 3);
-    text(msg, utils.subL, yy+utils.fontSize*1.5*(pr-1) );
-  }
-}
 
 void displayAllStats(int cursor, int player) {
   textAlign(LEFT, CENTER);
@@ -411,7 +397,7 @@ void UCB1(ucbClass ucb) {
         simulator.mainBoard.displaySimUcb();// Ucb1 ディスプレイ
         prize prize=new prize();
         prize.getPrize3FromNodeList(simulator.nextPlayer, ucb.rootNode.legalMoves);
-        displayBestStats(prize, utils.subU+utils.fontSize*1.5);
+        simulator.displayBestStats(prize, utils.subU+utils.fontSize*1.5);
 
         showReturnButton();
         showScreenCapture();
@@ -760,7 +746,7 @@ void showMcts(player nextPlayer) {
   } else {
     prize prize=new prize();
     prize.getPrize3FromNodeList(nextPlayer.position, uct.rootNode.legalMoves);
-    displayBestStats(prize, utils.subU+utils.fontSize*3);
+    simulator.displayBestStats(prize, utils.subU+utils.fontSize*3);
   }
   for (int p=1; p<=4; p++) {
     fill(0);
@@ -841,7 +827,7 @@ void mousePreesedSimulator() {
       simulator.mainBoard.displaySimRandom();
       prize prize=new prize();
       prize.getPrize3FromNodeList(simulator.nextPlayer, simulator.rootNode.legalMoves);
-      displayBestStats(prize, utils.subU+utils.fontSize*1.5);
+      simulator.displayBestStats(prize, utils.subU+utils.fontSize*1.5);
       displayAllStats(attackChanceCursor, simulator.nextPlayer);
       showReturnButton();
       showScreenCapture();
@@ -852,7 +838,7 @@ void mousePreesedSimulator() {
       simulator.mainBoard.displaySimRandom();
       prize prize=new prize();
       prize.getPrize3FromNodeList(simulator.nextPlayer, simulator.rootNode.legalMoves);
-      displayBestStats(prize, utils.subU+utils.fontSize*1.5);
+      simulator.displayBestStats(prize, utils.subU+utils.fontSize*1.5);
       displayAllStats(attackChanceCursor, simulator.nextPlayer);
       showReturnButton();
       showScreenCapture();
