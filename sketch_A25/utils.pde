@@ -130,7 +130,7 @@ class gameOptions{
     conditionalOrderBrate  = 1 ;
     playoutPolicy = 1;// 1:Random, 2:corner, 3:cross-corner
     numGames = 1; // in game mode,  1:once, 100:100 times, 10000:10000 times
-    simStrategy = 1;// 1:MC, 2:UCB1, ...
+    simStrategy = 1;// 1:MC, 2:UCB1, 3:UCT
     playoutCount = 2;
     expandThreshold = 10;// in each node, the threshold to expand game tree
     depthMax = 4;// -> copy to uct.depthMax
@@ -215,6 +215,7 @@ class games {
 simulators mySimulator = null;
 simulators simulator=new simulators();
 class simulators {
+  int simStrategy = 1;// 1:MC, 2:UCB1, 3:UCT 
   player[] Participants;//これは残す
   board mainBoard;
   board subBoard;
@@ -226,17 +227,20 @@ class simulators {
   boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
   int underCalculation=0;
-  void GameStart(){
+  prize prize=null;
+  void GameStart(){//preparation
   }
-  void setStartBoardAttackChance(){
+  void setStartBoardAttackChance(){// start
   }
-  void setStartBoardRegular(){
+  void setStartBoardRegular(){// start
   }
-  void runMCAttackChance(){
+  void runMCAttackChance(){// loop
   }
-  void runMCRegular(){
+  void runMCRegular(){// loop
   }
-  void gameEnd(){
+  void gameEnd(){// terminate
+  }
+  void mainBoardMouseOn(){// 
   }
   void clearMainBoardSvs(){
     for (int j=0; j<=25; j++) {

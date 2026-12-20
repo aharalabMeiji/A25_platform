@@ -3,13 +3,9 @@
 //ファイル名に全角文字があるとき、createFontを実行せよ、とでる。
 
 import javax.swing.JOptionPane; //
-import org.apache.commons.math3.random.MersenneTwister;
 
-//MersenneTwister mt;
 void setup() {
   size(960, 960);
-  //int randomSeed = 1;
-  //mt = new MersenneTwister(MTseed);
   frameRate(10000);//draw()の実行をできるだけ早く繰り返す
   utils=new globals();
   utils.setups();

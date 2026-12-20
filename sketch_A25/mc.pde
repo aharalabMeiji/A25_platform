@@ -6,7 +6,7 @@ class MonteCarlo extends simulators{
   // 6 //int nextPlayer=1;//1~4
   // int rootPlayer=1;//1~4
   // 8 //int startTime;
-  //playerOrder simulatorOrder;
+  // 9 // playerOrder simulatorOrder;
   //int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// 
   //boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   //float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
@@ -15,18 +15,17 @@ class MonteCarlo extends simulators{
   float[] errWin;
   float[] errPanel;
   int[] convCount;
-  prize prize;
   MonteCarlo(){
   }
   @Override
   void GameStart(){
+    simStrategy = 1;//1 : MC
     // 2 //
     initParticipantsRandom();// プレーヤーをランダムプレーヤーに設定
     // 3,4 //
     mainBoard = new board();
     subBoard = new board();
     clearMainBoardSvs();// メインボードのsvの初期化
-    print(gameOptions.StartBoardId);
     initMainBoardSs(simulatorStartBoard.get(gameOptions.StartBoardId).theArray);//メインボードの初期可
     // 5 //
     rootNode = new uctNode();
@@ -37,7 +36,6 @@ class MonteCarlo extends simulators{
     // 8 //
     startTime = millis();
     // 9 //
-    //attackChanceVP = new int[625];//
     // 10 //
     prevWinrate1=prevWinrate2=prevPanels1=prevPanels2=0;//収束の検知のための受け皿
 
@@ -47,7 +45,7 @@ class MonteCarlo extends simulators{
     mainBoard.svColor = rootPlayer;
     // プレイアウト数のカウント
     mainBoard.playoutCount=0;
-    // 7 //
+    // 9 //
     simulatorOrder= new playerOrder();
     simulatorOrder.type=gameOptions.playerOrder ;// 手番の重みづけ設定、外部パラメータと連動する
     simulatorOrder.init();// 手番の重みづけ設定
@@ -73,14 +71,22 @@ class MonteCarlo extends simulators{
           legal = true;
         } 
         if (legal){
-          //attackChanceVP[k]=1;
           uctNode newNode = new uctNode();
           newNode.setItem(rootPlayer, k);
-          //newNodeに盤面情報を入れるならここ
           rootNode.legalMoves.add(newNode);
           newNode.parent = rootNode;
-          //moveを実現しておく？
+          //newNodeに盤面情報を入れる
+          mainBoard.copyBoardToSub(subBoard);// 問題画面をsimulatorSubにコピー
+          subBoard.move(rootPlayer, j);// 1手着手する
+          subBoard.setCol(i, 5);// 黄色を置く
+          subBoard.copyBoardToBd(newNode. bd);// ノードへコピー
         } 
+        if (gameOptions.playoutCount==4){
+          errCount = rootNode.legalMoves.size();
+          errWin = new float[errCount];
+          errPanel = new float[errCount];
+          convCount = new int[errCount];
+        }
       }
     }
   }
@@ -94,19 +100,23 @@ class MonteCarlo extends simulators{
       if (mainBoard.vp[k]>0 ) {
         uctNode newNode = new uctNode();
         newNode.setItem(rootPlayer, k);
-        //newNodeに盤面情報を入れるならここ
         rootNode.legalMoves.add(newNode);
         newNode.parent = rootNode;
-        //moveを実現しておく？
+        //newNodeに盤面情報を入れる
+        mainBoard.copyBoardToSub(subBoard);// 問題画面をSubにコピー
+        subBoard.move(rootPlayer, k);// 1手着手する
+        subBoard.copyBoardToBd(newNode.bd);// ノードにコピー
       }
     }
     uctNode newNode = new uctNode();
     newNode.setItem(rootPlayer, 25);
-    //newNodeに盤面情報を入れるならここ
     rootNode.legalMoves.add(newNode);
     newNode.parent = rootNode;
+    //newNodeに盤面情報を入れる
+    mainBoard.copyBoardToSub(subBoard);// 問題画面をSubにコピー
+    subBoard.copyBoardToBd(newNode.bd);// ノードにコピー
     //moveを実現しておく？
-    if (gameOptions.playoutCount==3){
+    if (gameOptions.playoutCount==4){
       errCount = rootNode.legalMoves.size();
       errWin = new float[errCount];
       errPanel = new float[errCount];
@@ -117,13 +127,7 @@ class MonteCarlo extends simulators{
   void runMCAttackChance(){
     for (uctNode nd : rootNode.legalMoves) {
       simulatorOrder.randomOrderCount=nd.player+1;//in turnのための手順初期化
-      mainBoard.copyBoardToSub(subBoard);// 問題画面をsimulatorSubにコピー
-      int k = nd.move;
-      int j = k%25;
-      int i = int(k/25);
-      subBoard.move(rootPlayer, j);// 1手着手する
-      subBoard.setCol(i, 5);// 黄色を置く
-      subBoard.copyBoardToBd(nd.bd);// 毎回ここでコピーしなくともよい気がする。後で直す.
+      subBoard.copyBdToBoard(nd.bd);
       winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
       nd.na ++;
       for (int p=1; p<=4; p++) {
@@ -144,35 +148,26 @@ class MonteCarlo extends simulators{
         underCalculation=-1;
         simulationManager=sP.GameEnd;
       }
-    } else {// playoutCount==3 // 収束するまで
+    } else if (playoutCount==3) {// 100000 times
+      if (mainBoard.playoutCount>=100000) {
+        simulationManager=sP.GameEnd;
+      }
+    } else {// playoutCount==4 //
       if (winrateConvergents && panelsConvergent) {
         underCalculation=-1;
         simulationManager=sP.GameEnd;
       }
     }
     if (mainBoard.playoutCount%500==0) {
-      // 収束判定。ここは５％の推定を使うように再構成
       if (underCalculation<2) underCalculation++;
       else underCalculation=0;
-      prize.getPrize3FromNodeList(rootPlayer, rootNode.legalMoves);
-      if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
-        winrateConvergents=true;
-      else
-        winrateConvergents=false;
-      // 収束判定
-      prevWinrate1=prize.getWinrate(1);
-      prevWinrate2=prize.getWinrate(2);
-      if (abs(prevPanels1-prize.getPanels(1))<0.005 && abs(prevPanels2-prize.getPanels(2))<0.005 )
-        panelsConvergent=true;
-      else
-        panelsConvergent=false;
-      prevPanels1 = prize.getPanels(1);
-      prevPanels2 = prize.getPanels(2);
+      detectConvergence();
       // 盤表示
       mainBoard.displaySimRandom();
       // 盤右上に経過ゲージを表示
       utils.guruguru(underCalculation);
       // 左下表示
+      prize.getPrize3FromNodeList(rootPlayer,rootNode.legalMoves);
       displayBestStats(prize, utils.subU+utils.fontSize*1.5);
       // 右下表示
       //displayAllStats(attackChanceCursor, rootPlayer);
@@ -185,13 +180,8 @@ class MonteCarlo extends simulators{
   void runMCRegular(){
     for (uctNode nd : rootNode.legalMoves) {
       order.randomOrderCount=nd.player+1;// in turn のための初期化
-      // 問題画面をsimulatorSubにコピー
-      for (int k=0; k<25; k++) {
-        subBoard.s[k].col = simulatorStartBoard.get(gameOptions.StartBoardId).theArray[k];
-      }
       if (nd.move<25) {
-        subBoard.move(rootPlayer, nd.move);// 1手着手する
-        subBoard.copyBoardToBd(nd.bd);// 毎回ここでコピーしなくともよい気がする。後で直す.
+        subBoard.copyBdToBoard(nd.bd);
         winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
         nd.na ++;
         for (int p=1; p<=4; p++) {
@@ -204,9 +194,7 @@ class MonteCarlo extends simulators{
         mainBoard.sv2[nd.move] = nd.pa[rootPlayer]/nd.na;// 最終パネル数の累積
         mainBoard.s[nd.move].marked=rootPlayer;// svを表示する意味
       } else {// あえて着手しなかった場合
-        for (int k=0; k<25; k++) {
-          nd.bd[k] = subBoard.s[k].col;
-        }
+        subBoard.copyBdToBoard(nd.bd);
         winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
         nd.na ++;
         for (int p=1; p<=4; p++) {
@@ -241,30 +229,7 @@ class MonteCarlo extends simulators{
       // 収束判定。すべてのパネルについて収束しているかどうかを判定する
       if (underCalculation<2) underCalculation++;
       else underCalculation=0;
-      for (int k=0; k<errCount; k++){
-        uctNode node = rootNode.legalMoves.get(k);
-        float pa = node.pa[rootPlayer]/node.na;
-        float wa = node.wa[rootPlayer]/node.na;
-        convCount[k] ++;
-        if (abs(errWin[k]-wa)>0.0005){
-          errWin[k] = wa;
-          convCount[k] = 0;
-        }
-        if (abs(errPanel[k]-pa)>0.005){
-          errPanel[k] = pa;
-          convCount[k] = 0;
-        }
-        //print(" "+convCount[k]);
-      }
-      //println();
-      winrateConvergents=true;
-      panelsConvergent=true;
-      for (int k=0; k<errCount; k++){ 
-        if (convCount[k]<10){ // 10: heuristic
-          winrateConvergents = panelsConvergent = false;
-          break;
-        }
-      }
+      detectConvergence();
       // 盤表示
       mainBoard.displaySimRandom();
       // 盤右上に経過ゲージを表示
@@ -273,6 +238,44 @@ class MonteCarlo extends simulators{
       showMainBoardButton();
       showReturnButton();
       showScreenCapture();
+    }
+  }
+  @Override
+  void mainBoardMouseOn(){
+    if (! mainBoard.attackChanceP()) {// simulation:MC
+      mainBoard.svColor = (mainBoard.svColor)%4+1;
+      for (uctNode nd : rootNode.legalMoves) {
+        mainBoard.sv[nd.move] = nd.wa[mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
+        mainBoard.sv2[nd.move] = nd.pa[mainBoard.svColor]/nd.na;// 最終パネル数の累積
+      }
+      mainBoard.displaySimRandom();
+    }
+  }
+
+  void detectConvergence(){
+    for (int k=0; k<errCount; k++){
+      uctNode node = rootNode.legalMoves.get(k);
+      float pa = node.pa[rootPlayer]/node.na;
+      float wa = node.wa[rootPlayer]/node.na;
+      convCount[k] ++;
+      if (abs(errWin[k]-wa)>0.0005){
+        errWin[k] = wa;
+        convCount[k] = 0;
+      }
+      if (abs(errPanel[k]-pa)>0.001){
+        errPanel[k] = pa;
+        convCount[k] = 0;
+      }
+      //print(" "+convCount[k]);
+    }
+    //println();
+    winrateConvergents=true;
+    panelsConvergent=true;
+    for (int k=0; k<errCount; k++){ 
+      if (convCount[k]<10){ // 10: heuristic
+        winrateConvergents = panelsConvergent = false;
+        break;
+      }
     }
   }
   @Override
@@ -312,6 +315,6 @@ void fullRandomMC() {// 完全ランダム＝モンテカルロ1手読み
     }
   } else if (simulationManager==sP.GameEnd) {
     mySimulator.gameEnd();
-    ;//println(millis()-startTime);
+
   }
 }

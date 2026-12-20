@@ -792,23 +792,21 @@ void mousePreesedSimulator() {
     }
     showMcts(uct.nextPlayer);
   }
-  if (buttonMainBoard.mouseOn()) {
+  if (buttonMainBoard.mouseOn()) {// シミュレーションでボード本体をクリックしたとき
     if (! simulator.mainBoard.attackChanceP()) {
+      if (gameOptions.simStrategy==1) {// simulation:MC
+        mySimulator.mainBoardMouseOn();
+      } else if (gameOptions.simStrategy==2) {
       simulator.mainBoard.svColor = (simulator.mainBoard.svColor)%4+1;
       //println("main board has been clicked"+simulator.mainBoard.svColor);
-      if (gameOptions.simStrategy==1) {
-        for (uctNode nd : mySimulator.rootNode.legalMoves) {
-          simulator.mainBoard.sv[nd.move] = nd.wa[mySimulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
-          simulator.mainBoard.sv2[nd.move] = nd.pa[mySimulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
-        }
-        mySimulator.mainBoard.displaySimRandom();
-      } else if (gameOptions.simStrategy==2) {
         for (uctNode nd : ucb1.fullNodes) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
         }
         simulator.mainBoard.displaySimUcb();
       } else if (gameOptions.simStrategy==3) {
+      simulator.mainBoard.svColor = (simulator.mainBoard.svColor)%4+1;
+      //println("main board has been clicked"+simulator.mainBoard.svColor);
         for (uctNode nd : uct.rootNode.legalMoves) {
           simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
           simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積

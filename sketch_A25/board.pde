@@ -63,21 +63,21 @@ class board {
     int now = (gameOptions.StartBoardId) % total;
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
-    String simStrategy = "MC ";
-    if (gameOptions.playoutCount == 1) simStrategy += "/1k";
-    else if (gameOptions.playoutCount == 2) simStrategy += "/10k";
-    else simStrategy += "/limit";
-    if (gameOptions.playoutPolicy==2) simStrategy +="/PoCorner";
-    else if (gameOptions.playoutPolicy==3) simStrategy +="/PoCornerCross";
+    String simStrategyText = "MC ";
+    if (gameOptions.playoutCount == 1) simStrategyText += "/1k";
+    else if (gameOptions.playoutCount == 2) simStrategyText += "/10k";
+    else simStrategyText += "/limit";
+    if (gameOptions.playoutPolicy==2) simStrategyText +="/PoCorner";
+    else if (gameOptions.playoutPolicy==3) simStrategyText +="/PoCornerCross";
     if (gameOptions.playerOrder ==order.weightedRandom) {
-      simStrategy +="/Od[";
-      simStrategy += (""+gameOptions.conditionalOrderRrate +":");
-      simStrategy += (""+gameOptions.conditionalOrderGrate +":");
-      simStrategy += (""+gameOptions.conditionalOrderWrate +":");
-      simStrategy += (""+gameOptions.conditionalOrderBrate +"]");
-    } else if (gameOptions.playerOrder ==3) simStrategy +="/Od3";
-    simStrategy += "/";
-    text(simStrategy, utils.subL, utils.subU);
+      simStrategyText +="/Od[";
+      simStrategyText += (""+gameOptions.conditionalOrderRrate +":");
+      simStrategyText += (""+gameOptions.conditionalOrderGrate +":");
+      simStrategyText += (""+gameOptions.conditionalOrderWrate +":");
+      simStrategyText += (""+gameOptions.conditionalOrderBrate +"]");
+    } else if (gameOptions.playerOrder ==3) simStrategyText +="/Od3";
+    simStrategyText += "/";
+    text(simStrategyText, utils.subL, utils.subU);
   }
   void displaySimUcb() {
     textAlign(CENTER, CENTER);
