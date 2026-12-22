@@ -79,16 +79,11 @@ class winPoints {
   }
 }
 
-winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//
+winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//class winPointsの関数にしてもよい。
   //
-  int remaining=0;
-  for (int i=0; i<25; i++) {
-    if (sub.s[i].col==0 || sub.s[i].col==5) remaining ++;// 黄色(5)パネルは空欄あつかい
-  }
-  //println("playSimulatorToEnd:残り枚数は"+remaining);
-  //int count=0;
+  int remaining= sub.count05();
   if (remaining>0) {
-    //println("playSimulatorToEnd:ループ開始");
+    //println("playoutToEnd:ループ開始");
     do {
       int simulatorNextPlayer;
       if (nextplayer==0) {// 次の手番をランダムに定める
@@ -99,13 +94,10 @@ winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//
         order.randomOrderCount=nextplayer+1;
         nextplayer=0;
       }
-      //println(nextplayer,simulatorNextPlayer);////////////////////////////////////////////
       if (1<= simulatorNextPlayer && simulatorNextPlayer<=4 ) {
-        //println("playSimulatorToEnd:player変数が持っている盤面をsubにコピーする。");
         sub.copyBoardToSub(_participants[simulatorNextPlayer].myBoard);
         int attack = -1;
-        if (sub.attackChanceP()) {
-          //println("playSimulatorToEnd:if attack chance");
+        if (sub.attackChanceP()) {// attack chance
           attack = _participants[simulatorNextPlayer].callBrain();
           if (0<= attack && attack<25) {
             sub.buildVP(simulatorNextPlayer);
@@ -117,29 +109,20 @@ winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//
               sub.s[attack].col=5;
             }
           }
-        } else {
-          //println("playSimulatorToEnd:通常時");
+        } else {// regular
           attack = _participants[simulatorNextPlayer].callBrain();
-          //println("playSimulatorToEnd:AIの回答は"+attack);
           if (0<= attack && attack<25) {
             sub.buildVP(simulatorNextPlayer);
             if (sub.vp[attack]>0) {
-              //println("playSimulatorToEnd:AIの回答"+attack+"は合法手");
               sub.move(simulatorNextPlayer, attack);
             }
           }
         }
-        //println("playSimulatorToEnd:残り枚数を数える");
-        remaining = 0;
-        for (int i=0; i<25; i++) {
-          if (sub.s[i].col==0 || sub.s[i].col==5) remaining ++;// 黄色パネルは空欄あつかい
-        }
-        //println("playSimulatorToEnd:残り枚数は"+remaining);
-        //println(simulatorNextPlayer, attack, remaining);
+        remaining = sub.count05();
+      } else {
+        println("error: simulatorNextPlayer is out of bound:"+simulatorNextPlayer);
       }
-      //count ++;
     } while (remaining >0);
-    //println("playSimulatorToEnd:ループ終了");
   }
   int[] noP = new int[5];
   for (int i=0; i<25; i++) {

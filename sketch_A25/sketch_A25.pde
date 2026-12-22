@@ -76,7 +76,7 @@ void mousePressed() {
               game.times10 += 10;
               if (game.times10 == 100) game.times10 = 10;
             }
-            gameOptions.numGames = game.times10; //<>// //<>//
+            gameOptions.numGames = game.times10; //<>// //<>// //<>//
           } else if (b.dictKey == buttonId.numGames && b.dictInt==game.times100/* && */){
             if (gameOptions.numGames ==game.times100){
               game.times100 += 100;

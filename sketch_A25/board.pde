@@ -407,6 +407,13 @@ class board {
     }
     return false;
   }
+  int count05(){
+    int remaining = 0;
+    for (int i=0; i<25; i++) {
+      if (s[i].col==0 || s[i].col==5) remaining ++;// 黄色パネルは空欄あつかい
+    }
+    return remaining;
+  }
   void printLn() {
     for (int i=0; i<25; i++) {
       print(s[i].col);
