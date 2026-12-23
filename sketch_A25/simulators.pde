@@ -77,6 +77,13 @@ class winPoints {
     panels = new float[5];
     panels[0]=0;
   }
+  void addWPToNode(uctNode nd){
+    nd.na ++ ;//
+    for (int p=1; p<5; p++) {
+      nd.wa[p] += this.points[p];//
+      nd.pa[p] += this.panels[p];//
+    }
+  }
 }
 
 winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//class winPointsの関数にしてもよい。
