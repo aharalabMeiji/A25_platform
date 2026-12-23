@@ -14,6 +14,7 @@ class UCB1Simulator extends simulators{
   @Override
   void GameStart(){
     simStrategy = 2;//2 : ucb1
+    startTime=millis();
     winrateConvergents=panelsConvergent=false;
     initParticipantsRandom();
     mainBoard=new board();
