@@ -1,4 +1,4 @@
-class UCB1Simulator extends simulators { //<>//
+class UCB1Simulator extends simulators {
   //int simStrategy = 2;//2 : ucb1
   //player[] Participants;//これは残す
   //board mainBoard;
@@ -36,7 +36,7 @@ class UCB1Simulator extends simulators { //<>//
   }
   @Override
     void setStartBoardAttackChance() {
-    mainBoard.attackChanceP=true;
+    mainBoard.attackChanceP=true; //<>//
     mainBoard.buildVP(simulator.nextPlayer);// 着手可能パネル
     mainBoard.playoutCount=0;// やめたい
     rootNode.legalMoves=new ArrayList<uctNode>();
@@ -67,7 +67,7 @@ class UCB1Simulator extends simulators { //<>//
           //こんな感じにしたい。
           //winPoints wp = new winPoints();
           //wp.playoutToEnd(simulator.subBoard, simulator.Participants, 0);
-          mainBoard.playoutCount ++;// 意味が違うのでいずれやめたい。
+          mainBoard.playoutCount ++;// 盤面表示で使用
           newNode.ancestor.na ++;// こちらのほうが「総プレイアウト回数」
           wp.addWPToNode(newNode);
         }
@@ -95,7 +95,7 @@ class UCB1Simulator extends simulators { //<>//
         //とりあえず、最初のシミュレーションはここで行うのがよさそう。
         order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
         winPoints wp = playoutToEnd(subBoard, Participants, 0);//プレイアウト
-        mainBoard.playoutCount ++;// 意味が違うのでいずれやめたい。
+        mainBoard.playoutCount ++;// 盤面表示で使用
         newNode.ancestor.na ++;// こちらが本線
         wp.addWPToNode(newNode);
         mainBoard.s[k].marked=1;
@@ -115,7 +115,7 @@ class UCB1Simulator extends simulators { //<>//
     //最初の１シミュレーション
     order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
     winPoints wp = playoutToEnd(subBoard, Participants, 0);//プレイアウト
-    mainBoard.playoutCount ++;// 意味が違うのでいずれやめたい。
+    mainBoard.playoutCount ++;// 盤面表示で使用
     newNode.ancestor.na ++;
     wp.addWPToNode(newNode);
   }
@@ -134,8 +134,7 @@ class UCB1Simulator extends simulators { //<>//
   }
   @Override
     void runMCAttackChance() {
-    //　ucb1値の最大を見つける。
-    uctNode maxNd=findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));
+    uctNode maxNd=findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));//　ucb1値の最大を見つける。
     if (maxNd==null) {
       simulationManager=sP.GameEnd;
     } else {
@@ -143,8 +142,8 @@ class UCB1Simulator extends simulators { //<>//
       subBoard.copyBdToBoard(maxNd.bd);
       order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
       winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-      mainBoard.playoutCount ++;
-      maxNd.ancestor.na ++;
+      mainBoard.playoutCount ++;// 盤面表示で使用
+      maxNd.ancestor.na ++;// こちらを使いたい
       wp.addWPToNode(maxNd);
 
       if (gameOptions.playoutCount==11) {// 10sec
@@ -165,7 +164,7 @@ class UCB1Simulator extends simulators { //<>//
         }
       }
     }
-    if (simulator.mainBoard.playoutCount%500==0) {
+    if (rootNode.na%500==1) {
       // 間歇的に表示を更新する。
       mainBoard.displaySimUcb();// Ucb1 ディスプレイ
       prize prize=new prize();
@@ -175,22 +174,100 @@ class UCB1Simulator extends simulators { //<>//
       showReturnButton();
       showScreenCapture();
       //収束条件を何か考える。
-      if (abs(simulator.prevWinrate1-prize.getWinrate(1))<0.0005 && abs(simulator.prevWinrate2-prize.getWinrate(2))<0.0005 )
-        simulator.winrateConvergents=true;
-      else
-        simulator.winrateConvergents=false;
-      simulator.prevWinrate1=prize.getWinrate(1);
-      simulator.prevWinrate2=prize.getWinrate(2);
-      if (abs(simulator.prevPanels1-prize.getPanels(1))<0.005 && abs(simulator.prevPanels2-prize.getPanels(2))<0.005 )
-        simulator.panelsConvergent=true;
-      else
-        simulator.panelsConvergent=false;
-      simulator.prevPanels1 = prize.getPanels(1);
-      simulator.prevPanels2 = prize.getPanels(2);
+      if (gameOptions.playoutCount==14){
+        if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
+          simulator.winrateConvergents=true;
+        else
+          simulator.winrateConvergents=false;
+        prevWinrate1=prize.getWinrate(1);
+        prevWinrate2=prize.getWinrate(2);
+        if (abs(prevPanels1-prize.getPanels(1))<0.0005 && abs(prevPanels2-prize.getPanels(2))<0.0005 )
+          panelsConvergent=true;
+        else
+          panelsConvergent=false;
+        prevPanels1 = prize.getPanels(1);
+        prevPanels2 = prize.getPanels(2);
+        if (winrateConvergents && panelsConvergent) {
+          simulationManager=sP.GameEnd;
+        }
+      }
     }
   }
   @Override
     void runMCRegular() {
+    uctNode maxNd=findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));
+    if (maxNd==null) {
+      simulationManager=sP.GameEnd;
+    } else {
+      //この葉のデータを更新する。
+      subBoard.copyBdToBoard(maxNd.bd);
+      order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
+      winPoints wp = playoutToEnd(subBoard, Participants, 0);// プレイアウト
+      mainBoard.playoutCount ++;// 盤面表示で使用
+      maxNd.ancestor.na ++;// こちらを使いたい
+      wp.addWPToNode(maxNd);
+      mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
+      mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
+      if (gameOptions.playoutCount==11) {// 10sec
+        if (millis()-startTime>=10000) {
+          simulationManager=sP.GameEnd;
+        }
+      } else if (gameOptions.playoutCount==12) {// 30sec
+        if (millis()-startTime>=30000) {
+          simulationManager=sP.GameEnd;
+        }
+      } else if (gameOptions.playoutCount==13) {// 60sec
+        if (millis()-startTime>=60000) {
+          simulationManager=sP.GameEnd;
+        }
+      } else {/// gameOptions.playoutCount==14
+        if (winrateConvergents && panelsConvergent) {
+          simulationManager=sP.GameEnd;
+        }
+      }
+      if (rootNode.na%500==1) {//収束しているかを判定する & 表示
+        if (gameOptions.playoutCount==14){
+          winrateConvergents=false;
+          panelsConvergent=false;
+          prevWinrate1=best1Wr;
+          prevWinrate2=best2Wr;
+          prevPanels1 = best1Pr;
+          prevPanels2=best2Pr;
+          best1Wr=0;
+          best2Wr=0;
+          best1Pr=0;
+          best2Pr=0;
+          for (int kk=0; kk<=25; kk++) {
+            if (mainBoard.sv[kk]>0 || mainBoard.sv2[kk]>0) {
+              if (mainBoard.sv[kk]>best1Wr ||(mainBoard.sv[kk]==best1Wr && mainBoard.sv2[kk]>best1Pr)) {
+                best2Wr = best1Wr;
+                best2Pr=best2Wr;
+                best1Wr = mainBoard.sv[kk];
+                best1Pr = mainBoard.sv2[kk];
+              } else
+                if (mainBoard.sv[kk]>best2Wr ||(mainBoard.sv[kk]==best2Wr && mainBoard.sv2[kk]>best2Pr)) {
+                  best2Wr = mainBoard.sv[kk];
+                  best2Pr = mainBoard.sv2[kk];
+                }
+            }
+          }
+          //println(prevWinrate1,best1Wr,prevWinrate2,best2Wr);
+          if (abs(prevWinrate1-best1Wr)<0.0005 && abs(prevWinrate2-best2Wr)<0.0005 )
+            winrateConvergents=true;
+          else winrateConvergents=false;
+          if (abs(prevPanels1-best1Pr)<0.0005 && abs(prevPanels2-best2Pr)<0.0005 )
+            panelsConvergent=true;
+          else panelsConvergent=false;
+          if (winrateConvergents && panelsConvergent) {
+            simulationManager=sP.GameEnd;
+          }
+        }
+        mainBoard.displaySimUcb();// Uct1 ディスプレイ
+        showMainBoardButton();
+        showReturnButton();
+        showScreenCapture();
+      }
+    }
   }
   @Override
     void gameEnd() {

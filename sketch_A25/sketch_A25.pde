@@ -25,7 +25,7 @@ void setup() {
 void draw() {  
   if (displayManager == dP.onSimulator) {// シミュレーション
     frameRate(10000);
-    showSimulator();
+    showSimulator(); //<>//
   } else if (displayManager == dP.onGame) {// ゲーム進行
     frameRate(10000);
     showGames();
