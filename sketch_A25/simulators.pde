@@ -199,7 +199,8 @@ void showSimulator() {
   if (gameOptions.simStrategy==1) {
     fullRandomMC();
   } else if (gameOptions.simStrategy==2) {
-    UCB1(ucb1);
+    ucb1Simulator();
+    //UCB1(ucb1);
   } else if (gameOptions.simStrategy==3) {
     UCT1();
   } else {
