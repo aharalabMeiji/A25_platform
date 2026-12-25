@@ -35,6 +35,7 @@ class UCB1Simulator extends simulators {
     simulatorOrder.init();// 手番の重みづけ設定
     underCalculation=0;
     prize =new prize();
+    playoutCount = gameOptions.playoutCount;
   }
   @Override
     void setStartBoardAttackChance() {
@@ -143,7 +144,7 @@ class UCB1Simulator extends simulators {
   @Override
   void runMCAttackChance() {
     uctNode maxUcb1Node;
-    if ( gameOptions.playoutCount==15){
+    if ( playoutCount==15){
       maxUcb1Node = findMaxUcb1Node(bestMoves, int(rootNode.na));//　ucb1値の最大を見つける。
     } else {
       maxUcb1Node = findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));//　ucb1値の最大を見つける。
@@ -159,23 +160,23 @@ class UCB1Simulator extends simulators {
       maxUcb1Node.ancestor.na ++;// こちらを使いたい
       wp.addWPToNode(maxUcb1Node);
 
-      if (gameOptions.playoutCount==11) {// 10sec
+      if (playoutCount==11) {// 10sec
         if (millis()-startTime>=10000) {
           simulationManager=sP.GameEnd;
         }
-      } else if (gameOptions.playoutCount==12) {// 30sec
+      } else if (playoutCount==12) {// 30sec
         if (millis()-startTime>=30000) {
           simulationManager=sP.GameEnd;
         }
-      } else if (gameOptions.playoutCount==13) {// 60sec
+      } else if (playoutCount==13) {// 60sec
         if (millis()-startTime>=60000) {
           simulationManager=sP.GameEnd;
         }
-      } else if (gameOptions.playoutCount==14) {// limit
+      } else if (playoutCount==14) {// limit
         if (winrateConvergents && panelsConvergent) {
           simulationManager=sP.GameEnd;
         }
-      } else {// if ( gameOptions.playoutCount==15)
+      } else {// if ( playoutCount==15)
         if (bestMoves.size()<=1) {
           simulationManager=sP.GameEnd;
         }
@@ -189,7 +190,7 @@ class UCB1Simulator extends simulators {
       displayBestStats(prize, utils.subU+utils.fontSize*1.5);
 
       //収束条件を何か考える。
-      if (gameOptions.playoutCount==14){
+      if (playoutCount==14){
         if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
           simulator.winrateConvergents=true;
         else
@@ -205,16 +206,16 @@ class UCB1Simulator extends simulators {
         if (winrateConvergents && panelsConvergent) {
           simulationManager=sP.GameEnd;
         }
-      } else if (gameOptions.playoutCount==15){
+      } else if (playoutCount==15){
         print(":"+(millis()-tick));
         if (tick!=0 && millis()-tick>5000){
-          print("time up");
+          //rint("time up");
           simulationManager=sP.GameEnd;
         }
         int numBestMoves=bestMoves.size();
         if(numBestMoves<=1)  {
           simulationManager=sP.GameEnd;
-          println(bestMoves.get(0).id+" is the best.");
+          //println(bestMoves.get(0).id+" is the best.");
         } else {
           float bestWinrate=prize.getWinrate(1);
           uctNode bestWinNode=prize.getMove(1);
@@ -223,7 +224,7 @@ class UCB1Simulator extends simulators {
             uctNode thisNode=bestMoves.get(k);
             float thisWinrate = thisNode.wa[thisNode.player]/thisNode.na;
             if (thisWinrate < bestWinrate-err){
-              println("We delete "+thisNode.id+" from bestMoves.");
+              //println("We delete "+thisNode.id+" from bestMoves.");
               tick = millis();
               bestMoves.remove(k);
             }
@@ -236,7 +237,7 @@ class UCB1Simulator extends simulators {
   void runMCRegular() {
     uctNode maxUcb1Node;
 
-    if ( gameOptions.playoutCount==15){
+    if ( playoutCount==15){
       maxUcb1Node = findMaxUcb1Node(bestMoves, int(rootNode.na));//　ucb1値の最大を見つける。
     } else {
       maxUcb1Node = findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));//　ucb1値の最大を見つける。
@@ -253,29 +254,29 @@ class UCB1Simulator extends simulators {
       wp.addWPToNode(maxUcb1Node);
       mainBoard.sv[maxUcb1Node.move] = maxUcb1Node.wa[maxUcb1Node.player]/maxUcb1Node.na;
       mainBoard.sv2[maxUcb1Node.move] = maxUcb1Node.pa[maxUcb1Node.player]/maxUcb1Node.na;
-      if (gameOptions.playoutCount==11) {// 10sec
+      if (playoutCount==11) {// 10sec
         if (millis()-startTime>=10000) {
           simulationManager=sP.GameEnd;
         }
-      } else if (gameOptions.playoutCount==12) {// 30sec
+      } else if (playoutCount==12) {// 30sec
         if (millis()-startTime>=30000) {
           simulationManager=sP.GameEnd;
         }
-      } else if (gameOptions.playoutCount==13) {// 60sec
+      } else if (playoutCount==13) {// 60sec
         if (millis()-startTime>=60000) {
           simulationManager=sP.GameEnd;
         }
-      } else if ( gameOptions.playoutCount==14) {// To know the win ratio of the best move.
+      } else if ( playoutCount==14) {// To know the win ratio of the best move.
         if (winrateConvergents && panelsConvergent) {
           simulationManager=sP.GameEnd;
         }
-      } else {// gameOptions.playoutCount==15 // To know the best quickly
+      } else {// playoutCount==15 // To know the best quickly
         if (bestMoves.size()<=1) {
           simulationManager=sP.GameEnd;
         }
       }
       if (rootNode.na%500==1) {//収束しているかを判定する & 表示
-        if (gameOptions.playoutCount==14){
+        if (playoutCount==14){
           winrateConvergents=false;
           panelsConvergent=false;
           prevWinrate1=best1Wr;
@@ -310,10 +311,10 @@ class UCB1Simulator extends simulators {
           if (winrateConvergents && panelsConvergent) {
             simulationManager=sP.GameEnd;
           }
-        } else if (gameOptions.playoutCount==15){
+        } else if (playoutCount==15){
           print(":"+(millis()-tick));
           if (tick!=0 && millis()-tick>5000){// 5 seconds wait
-            print("time up");
+            //print("time up");
             simulationManager=sP.GameEnd;
           }
           prize prize=new prize();
@@ -321,7 +322,7 @@ class UCB1Simulator extends simulators {
           int numBestMoves=bestMoves.size();
           if(numBestMoves<=1)  {
             simulationManager=sP.GameEnd;
-            println(bestMoves.get(0).id+" is the best.");
+            //println(bestMoves.get(0).id+" is the best.");
           } else {
             float bestWinrate=prize.getWinrate(1);
             uctNode bestWinNode=prize.getMove(1);
@@ -330,7 +331,7 @@ class UCB1Simulator extends simulators {
               uctNode thisNode=bestMoves.get(k);
               float thisWinrate = thisNode.wa[thisNode.player]/thisNode.na;
               if (thisWinrate < bestWinrate-err){
-                println("We delete "+thisNode.id+" from bestMoves.");
+                //println("We delete "+thisNode.id+" from bestMoves.");
                 tick = millis();
                 bestMoves.remove(k);
               }
@@ -349,7 +350,52 @@ class UCB1Simulator extends simulators {
     void mainBoardMouseOn() {
   }
   @Override
-  void brain(int player){
+  int brain(player pl){
+    simStrategy = 2;//2 : ucb1
+    startTime=millis();
+    winrateConvergents=panelsConvergent=false;
+    initParticipantsRandom();
+    mainBoard=new board();
+    subBoard=new board();
+    clearMainBoardSvs();// メインボードのsvの初期化
+    initMainBoardFromBoard(pl.myBoard);//メインボードの初期可
+    nextPlayer = pl.playerColor;
+    if (nextPlayer==0) nextPlayer=1;
+    rootPlayer = nextPlayer;
+    mainBoard.svColor = nextPlayer;
+    playoutCount=15;// simulatorのメンバーでないのか？？？？
+    mainBoard.svColor = nextPlayer;
+    rootNode = new uctNode();
+    mainBoard.copyBoardToBd(rootNode.bd);
+    simulatorOrder= new playerOrder();
+    simulatorOrder.type=gameOptions.playerOrder ;// 手番の重みづけ設定、外部パラメータと連動する
+    simulatorOrder.init();// 手番の重みづけ設定
+    underCalculation=0;
+    prize =new prize();
+
+    if (mainBoard.attackChanceP()) {// アタックチャンス問題のとき
+      setStartBoardAttackChance();
+    } else {
+      setStartBoardRegular();
+    }
+    do{
+      if (mainBoard.attackChanceP()) {// アタックチャンス問題のとき
+        runMCAttackChance();
+      } else {
+        runMCRegular();
+      }
+      
+    } while (simulationManager == sP.runMC);
+    prize prize=new prize(); 
+    prize.getPrize3FromNodeList(rootPlayer, rootNode.legalMoves);
+    if (pl.myBoard.attackChanceP()) {
+      int k=prize.getMove(1).move;
+      pl.yellow=int(k/25);//黄色にするパネルをこの変数に入れておく
+      return (k%25);
+    } else {
+      return prize.getMove(1).move;
+    }
+
   }
 };
 

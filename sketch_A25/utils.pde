@@ -227,8 +227,10 @@ class simulators {
   boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
   int underCalculation=0;
+  int playoutCount=0;
   prize prize=null;
-  void brain(int player){
+  int brain(player pl){
+    return -1;
   }
   void GameStart(){//preparation
   }
@@ -255,6 +257,12 @@ class simulators {
   void initMainBoardSs(int[] bd){
     for (int i=0; i<25; i++) {
       mainBoard.s[i].col = bd[i];
+      mainBoard.s[i].marked = 0;
+    }
+  }
+  void initMainBoardFromBoard(board bd){
+    for (int i=0; i<25; i++) {
+      mainBoard.s[i].col = bd.s[i].col;
       mainBoard.s[i].marked = 0;
     }
   }

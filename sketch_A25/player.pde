@@ -15,12 +15,17 @@ class player {
   int yellow=-1;
   int noPass=0;
   int uctOption=1;// 1: maxN, 2:paranoid, 3: bestreply search, 4: maxN+paranoid
+  simulators playerSimulator;
   player(int _p, String _n, brainType _b) {
     playerColor = _p;
     name = _n;
     myBrain = _b;
     turn = false;
     myBoard= new board();
+    playerSimulator = null;
+    if (_b==brainType.UCB1){
+      playerSimulator = new UCB1Simulator();
+    }
   }
   void displayGame(){
     int dx = utils.subL+int(utils.mainW+utils.hSpace)*(playerColor-1);
@@ -74,7 +79,8 @@ class player {
       return Heuristic2Brain(this);
     } 
     else if (myBrain==brainType.UCB1){
-      return ucbFastBrain(this, ucb1);
+      return playerSimulator.brain(this);
+      //return ucbFastBrain(this, ucb1);
     } else if (myBrain==brainType.UCB2){
       return ucbFastBrain(this, ucb2);
     } else if (myBrain==brainType.UCTE10D4){
