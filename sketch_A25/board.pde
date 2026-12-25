@@ -124,7 +124,8 @@ class board {
     if (gameOptions.playoutCount == 11) simStrategy += "/10 sec";
     else if (gameOptions.playoutCount == 12) simStrategy += "/30 sec";
     else if (gameOptions.playoutCount == 13) simStrategy += "/60 sec";
-    else simStrategy += "/limit";
+    else if (gameOptions.playoutCount == 14) simStrategy += "/limit";
+    else simStrategy += "/fast";
     if (gameOptions.playoutPolicy==2) simStrategy +="/PoCorner";
     else if (gameOptions.playoutPolicy==3) simStrategy +="/PoCornerCross";
     if (gameOptions.playerOrder ==order.weightedRandom) {
