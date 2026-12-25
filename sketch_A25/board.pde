@@ -29,6 +29,12 @@ class board {
       s[i].displayGame();
     }
   }
+  void printBoard(){
+    for (int k=0; k<25; k++){
+      print(s[k].col,"");
+      if(k%5==4) println();
+    }
+  }
   void displaySimRandom() {
     textAlign(CENTER, CENTER);
     background(255);
@@ -131,6 +137,8 @@ class board {
     simStrategy += "/";
 
     text(simStrategy, utils.subL, utils.subU);
+    showReturnButton();
+    showScreenCapture();
   }
   void displaySimUct() {
     textAlign(CENTER, CENTER);

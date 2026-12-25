@@ -40,7 +40,7 @@ int ucbFastBrain(player pl, ucbClass ucb) {
   pl.myBoard.copyBoardToBd(ucb.rootNode.bd);
 
   //配列vpの値の初期化
-  pl.myBoard.buildVP(pl.position);
+  pl.myBoard.buildVP(pl.playerColor);
   //println("ルートノードに子供を吊り下げる");
   uctNode newNode=null;//
   if (pl.myBoard.attackChanceP()) {//ここだけ分岐
@@ -50,10 +50,10 @@ int ucbFastBrain(player pl, ucbClass ucb) {
         int k = i*25+j;
         if ((pl.myBoard.vp[j]>0 && (pl.myBoard.s[i].col>=1 && pl.myBoard.s[i].col<=4)) || (pl.myBoard.vp[j]>0 && i==j)) {
           newNode = new uctNode();
-          newNode.setItem(pl.position, k);
+          newNode.setItem(pl.playerColor, k);
           ucb.rootNode.legalMoves.add(newNode);//ぶら下げる
           pl.myBoard.copyBoardToSub(ucb.subBoard);
-          ucb.subBoard.move(pl.position, j);// 1手着手する
+          ucb.subBoard.move(pl.playerColor, j);// 1手着手する
           ucb.subBoard.s[i].col = 5;// 黄色を置く
           ucb.subBoard.copyBoardToBd(newNode.bd);
           newNode.attackChanceNode=true;
@@ -73,10 +73,10 @@ int ucbFastBrain(player pl, ucbClass ucb) {
     for (int k=0; k<25; k++) {
       if (pl.myBoard.vp[k]>0) {
         newNode = new uctNode();
-        newNode.setItem(pl.position, k);
+        newNode.setItem(pl.playerColor, k);
         ucb.rootNode.legalMoves.add(newNode);//ぶら下げる
         pl.myBoard.copyBoardToSub(ucb.subBoard);
-        ucb.subBoard.move(pl.position, k);// 1手着手する
+        ucb.subBoard.move(pl.playerColor, k);// 1手着手する
         ucb.subBoard.copyBoardToBd(newNode.bd);     
         //newNode.attackChanceNode=false;//デフォルト
         //1回実行する@ucbFastBrain
@@ -93,7 +93,7 @@ int ucbFastBrain(player pl, ucbClass ucb) {
     //println("手抜きという選択肢を考える");
     if (pl.noPass==0){
       newNode = new uctNode();
-      newNode.setItem(pl.position, 25);
+      newNode.setItem(pl.playerColor, 25);
       ucb.rootNode.legalMoves.add(newNode);//ぶら下げる
       pl.myBoard.copyBoardToSub(ucb.subBoard);//
       pl.myBoard.copyBoardToBd(newNode.bd);
@@ -137,11 +137,11 @@ int ucbFastBrain(player pl, ucbClass ucb) {
   //if (uct == ucb1) println("half");
   prize prz=new prize();
   if (ucb.rootNode.legalMoves.size()>=10){  
-    prz.getPrize5FromNodeList(pl.position, ucb.rootNode.legalMoves);
+    prz.getPrize5FromNodeList(pl.playerColor, ucb.rootNode.legalMoves);
   } else if (ucb.rootNode.legalMoves.size()>=4){ 
-    prz.getPrize3FromNodeList(pl.position, ucb.rootNode.legalMoves);
+    prz.getPrize3FromNodeList(pl.playerColor, ucb.rootNode.legalMoves);
   } else {    
-    prz.getPrize1FromNodeList(pl.position, ucb.rootNode.legalMoves);
+    prz.getPrize1FromNodeList(pl.playerColor, ucb.rootNode.legalMoves);
     if (pl.myBoard.attackChanceP()) {
       int k=prz.getMove(1).move;
       pl.yellow=int(k/25);//黄色にするパネルをこの変数に入れておけば、あとでそのように処理をする。
@@ -176,7 +176,7 @@ int ucbFastBrain(player pl, ucbClass ucb) {
     }
     count++;
   } while(count<20000);
-  prz.getPrize1FromNodeList(pl.position, ucb.rootNode.legalMoves);
+  prz.getPrize1FromNodeList(pl.playerColor, ucb.rootNode.legalMoves);
   //println("goal="+prz.getMove(1).move);
   if (pl.myBoard.attackChanceP()) {
     int k=prz.getMove(1).move;

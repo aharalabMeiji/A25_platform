@@ -87,7 +87,7 @@ class contents{
     this.top=60;
     this.left=utils.fontSize;
     // gameMode
-    showButtonMultipleChoiceX(" Game ",  new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>// //<>// //<>// //<>//
+    showButtonMultipleChoiceX(" Game ",  new button(), buttonId.gameMode, 0, gameOptions.gameMode); //<>// //<>// //<>// //<>// //<>// //<>//
     showButtonMultipleChoiceX("Simulation",  new button(), buttonId.gameMode, 1, gameOptions.gameMode);
     newLine(1);
     // Game options player 1
@@ -219,6 +219,7 @@ class contents{
         showButtonMultipleChoiceX("[30sec]", new button(), buttonId.playoutCount, 12, gameOptions.playoutCount);
         showButtonMultipleChoiceX("[60sec]", new button(), buttonId.playoutCount, 13, gameOptions.playoutCount);
         showButtonMultipleChoiceX("[limit]", new button(), buttonId.playoutCount, 14, gameOptions.playoutCount);
+        showButtonMultipleChoiceX("[fast]", new button(), buttonId.playoutCount, 15, gameOptions.playoutCount);
         newLine(1);
       } else {//gameOptions.simStrategy == 3 
         showMessagePass("option:", this.left, this.top);

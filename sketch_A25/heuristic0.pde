@@ -79,7 +79,7 @@ int isCornerBattle(board b){
 //}
 
 int heu0Brain(player pl) {
-  pl.myBoard.buildVP(pl.position);
+  pl.myBoard.buildVP(pl.playerColor);
   //pl.myBoard.vp に、候補を整数値（大きい値ほど選ばれる確率が大きい）で入れておく。
   //候補を一つに絞ってもよいが、いつでも同じ動作になってしまうので、複数個の候補を重みをつけておくとよい。
   if (pl.myBoard.attackChanceP()) {
@@ -103,7 +103,7 @@ int heu0AttackChance(player pl) {
 }
 
 int Heuristic1Brain(player pl) {
-  pl.myBoard.buildVP(pl.position);
+  pl.myBoard.buildVP(pl.playerColor);
   boolean canMoveCorner=false;
   for (int k=0; k<25; k++){
     if (isCorner(k) && pl.myBoard.vp[k]==1){
@@ -128,7 +128,7 @@ int Heuristic1Brain(player pl) {
       ac[k]=0;
     }
     for(int k=0; k<25; k++){
-      if (isCorner(k) && pl.myBoard.s[k].col>0 && pl.myBoard.s[k].col != pl.position){
+      if (isCorner(k) && pl.myBoard.s[k].col>0 && pl.myBoard.s[k].col != pl.playerColor){
         ac[k]=1;
         countCorner ++;
       }
@@ -146,7 +146,7 @@ int Heuristic1Brain(player pl) {
 }
 
 int Heuristic2Brain(player pl) {
-  pl.myBoard.buildVP(pl.position);
+  pl.myBoard.buildVP(pl.playerColor);
   boolean canMoveCorner=false;
   for (int k=0; k<25; k++){
     if (isCorner(k) && pl.myBoard.vp[k]==1){
@@ -187,7 +187,7 @@ int Heuristic2Brain(player pl) {
       ac[k]=0;
     }
     for(int k=0; k<25; k++){
-      if (isCorner(k) && pl.myBoard.s[k].col>0 && pl.myBoard.s[k].col != pl.position){
+      if (isCorner(k) && pl.myBoard.s[k].col>0 && pl.myBoard.s[k].col != pl.playerColor){
         ac[k]=1;
         countCorner ++;
       }

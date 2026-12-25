@@ -21,7 +21,7 @@ class multiUcbClass {
     //ここから
     startTime=millis();
     thisPlayer = pl;// 複製をつくるかどうかは要議論
-    playerPosition = pl.position;
+    playerPosition = pl.playerColor;
     //if ((answerMove = joseki(pl))==-1) return -1;// 定跡リストを使うならここをコメアウト
     if ((answerMove = preparation())==-1) return -1;
     if ((answerMove = firstPlayout(pl))==-1) return -1; 

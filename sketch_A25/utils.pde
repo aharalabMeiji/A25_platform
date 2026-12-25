@@ -228,7 +228,11 @@ class simulators {
   float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
   int underCalculation=0;
   prize prize=null;
+  void brain(int player){
+  }
   void GameStart(){//preparation
+  }
+  void initialPlayouts(ArrayList<uctNode> nodes, int countMax){
   }
   void setStartBoardAttackChance(){// start
   }

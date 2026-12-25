@@ -17,22 +17,22 @@ int playByJoseki(player pl, int[] myPanel, int[] hisPanel1, int[] hisPanel2, int
   for (int t=0; t<4; t++) {
     boolean ret=true;
     if (lenA>0) {
-      if (pl.myBoard.s[rotation(myPanel[0], t)].col != pl.position) {
+      if (pl.myBoard.s[rotation(myPanel[0], t)].col != pl.playerColor) {
         ret = false;
       }
     }
     if (ret && lenB>0) {
-      if (pl.myBoard.s[rotation(hisPanel1[0], t)].col == 0 || pl.myBoard.s[rotation(hisPanel1[0], t)].col == pl.position) {
+      if (pl.myBoard.s[rotation(hisPanel1[0], t)].col == 0 || pl.myBoard.s[rotation(hisPanel1[0], t)].col == pl.playerColor) {
         ret = false;
       }
     }
     if (ret && lenC>0) {
-      if (pl.myBoard.s[rotation(hisPanel2[0], t)].col == 0 || pl.myBoard.s[rotation(hisPanel2[0], t)].col == pl.position) {
+      if (pl.myBoard.s[rotation(hisPanel2[0], t)].col == 0 || pl.myBoard.s[rotation(hisPanel2[0], t)].col == pl.playerColor) {
         ret = false;
       }
     }
     if (ret && lenD>0) {
-      if (pl.myBoard.s[rotation(hisPanel3[0], t)].col == 0 || pl.myBoard.s[rotation(hisPanel3[0], t)].col == pl.position) {
+      if (pl.myBoard.s[rotation(hisPanel3[0], t)].col == 0 || pl.myBoard.s[rotation(hisPanel3[0], t)].col == pl.playerColor) {
         ret = false;
       }
     }
@@ -108,7 +108,7 @@ int uctMctsStartingJoseki(player pl) {
   int count=0;
   int[] none={};
   int answer=-1;
-  pl.myBoard.buildVP(pl.position);
+  pl.myBoard.buildVP(pl.playerColor);
   for (int k=0; k<25; k++) {
     if (pl.myBoard.s[k].col!=0) {
       count++;
@@ -127,7 +127,7 @@ int uctMctsStartingJoseki(player pl) {
     // . . A . .
     // . . . . .
     // . . . . .
-    pl.myBoard.buildVP(pl.position);
+    pl.myBoard.buildVP(pl.playerColor);
     answer = playByJoseki(pl, new int[]{7, 12}, none, none, none, new int[]{2}, new float[]{1.0});
     if (answer>=0 && pl.myBoard.vp[answer]>0) return answer;
     // . . . . .
@@ -194,7 +194,8 @@ int uctMctsStartingJoseki(player pl) {
     // . . . . .
     // . . . . .
     answer = playByJoseki(pl, new int[]{12}, new int[]{7}, new int[]{2}, none, new int[]{11,13,26}, new float[]{0.25,0.25,0.5});//
-    if (answer>=0 &&  (answer==25 || pl.myBoard.vp[answer]>0)) return answer;
+    if (answer>=0 && answer<25 && pl.myBoard.vp[answer]>0) return answer;
+    else if (answer==25) return answer;
     // . . B . .
     // . . C . .
     // . . D . .
@@ -253,7 +254,7 @@ int uctMctsStartingJoseki(player pl) {
   //  // . . A . .
   //  // . . A . .
   //  // . . A . .
-  //  pl.myBoard.buildVP(pl.position);
+  //  pl.myBoard.buildVP(pl.playerColor);
   //  int[] a51a={2, 7, 12, 17, 22};
   //  int[] none={};
   //  int answer = playByJoseki(pl, a51a, none, none, none, 11,0,0,0);
@@ -316,7 +317,7 @@ int uctMctsStartingJoseki(player pl) {
   //  // . . A A .
   //  // . . A . .
   //  // . . A . .
-  //  pl.myBoard.buildVP(pl.position);
+  //  pl.myBoard.buildVP(pl.playerColor);
   //  int[] a61a={2, 7, 12, 17, 22, 13};
   //  int[] none={};
   //  int answer = playByJoseki(pl, a61a, none, none, none, 14,0,0,0);

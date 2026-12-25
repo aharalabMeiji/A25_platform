@@ -93,7 +93,7 @@ winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//cla
     //println("playoutToEnd:ループ開始");
     do {
       int simulatorNextPlayer;
-      if (nextplayer==0) {// 次の手番をランダムに定める
+      if (nextplayer==0) {// 次の手番をorderに従って決める。
         //simulatorNextPlayer = int(random(4))+1;//
         simulatorNextPlayer = order.getNext();// 次の手番を決める //
       } else {// 次の手番をnextplayerによって定め、以降はランダムに定める
@@ -210,298 +210,298 @@ void showSimulator() {
 
 
 
-void UCB1(ucbClass ucb) {
-  // UCB1手読み
-  if (simulationManager==sP.GameStart) {
-    // シミュレーション開始
-    startTime=millis();
-    attackChanceVP = new int[625];//アタックチャンス時の合法手のフラグ
-    simulator.winrateConvergents=false;
-    simulator.panelsConvergent=false;
-    // プレーヤーをランダムプレーヤーに設定
-    simulator.initParticipantsRandom();
-    ucb.fullNodes = new ArrayList<uctNode>();
-    // 評価値のクリア
-    // メインボードのsvの初期化
-    simulator.clearMainBoardSvs();
-    //メインボードの初期可
-    simulator.initMainBoardSs(simulatorStartBoard.get(gameOptions.StartBoardId).theArray);
-    simulator.nextPlayer = simulatorStartBoard.get(gameOptions.StartBoardId).nextPlayer;
-    if (simulator.nextPlayer==0)
-      simulator.nextPlayer=1;
-    //数字の色
-    simulator.mainBoard.svColor = simulator.nextPlayer;
+//void UCB1(ucbClass ucb) {
+//  // UCB1手読み
+//  if (simulationManager==sP.GameStart) {
+//    // シミュレーション開始
+//    startTime=millis();
+//    attackChanceVP = new int[625];//アタックチャンス時の合法手のフラグ
+//    simulator.winrateConvergents=false;
+//    simulator.panelsConvergent=false;
+//    // プレーヤーをランダムプレーヤーに設定
+//    simulator.initParticipantsRandom();
+//    ucb.fullNodes = new ArrayList<uctNode>();
+//    // 評価値のクリア
+//    // メインボードのsvの初期化
+//    simulator.clearMainBoardSvs();
+//    //メインボードの初期可
+//    simulator.initMainBoardSs(simulatorStartBoard.get(gameOptions.StartBoardId).theArray);
+//    simulator.nextPlayer = simulatorStartBoard.get(gameOptions.StartBoardId).nextPlayer;
+//    if (simulator.nextPlayer==0)
+//      simulator.nextPlayer=1;
+//    //数字の色
+//    simulator.mainBoard.svColor = simulator.nextPlayer;
 
-    // root nodeの設置と、
-    ucb.rootNode = new uctNode();
-    for (int j=0; j<25; j++) {// copyBoardを使えないか？
-      ucb.rootNode.bd[j] = simulator.mainBoard.s[j].col;
-    }
-    order.type=gameOptions.playerOrder ;// 手番の重みづけ設定
-    order.init();// 手番の重みづけ設定
-    if (simulator.mainBoard.attackChanceP()) {//アタックチャンスのための１世代めの追加//UCB1
-      simulator.mainBoard.attackChanceP=true;
-      simulator.mainBoard.buildVP(simulator.nextPlayer);// そもそもの着手可能パネル
-      //アタックチャンス時の合法手の決定
-      for (int j=0; j<25; j++) { //加えるほう
-        for (int i=0; i<25; i++) { //黄色にするほう
-          int k = i*25+j;
-          if (simulator.mainBoard.vp[j]>0 && (simulator.mainBoard.s[i].col>=1 && simulator.mainBoard.s[i].col<=4)) {
-            attackChanceVP[k]=1;
-          } else if (simulator.mainBoard.vp[j]>0 && i==j) {//　ルール上これも許される。
-            attackChanceVP[k]=1;
-          } else {
-            attackChanceVP[k]=0;
-          }
-        }
-      }
-      simulator.mainBoard.playoutCount=0;
-      ucb.rootNode.legalMoves=new ArrayList<uctNode>();
-      for (int k=0; k<625; k++) {//アタックチャンス時の合法手のノードを追加する
-        if (attackChanceVP[k]>0) {
-          uctNode newNode = new uctNode();
-          ucb.rootNode.legalMoves.add(newNode);
-          ucb.fullNodes.add(newNode);
-          newNode.setItem(simulator.nextPlayer, k);
-          simulator.mainBoard.copyBoardToSub(simulator.subBoard);
-          int j=k%25;
-          int i=int(k/25);
-          simulator.subBoard.move(simulator.nextPlayer, j);// 1手着手する
-          simulator.subBoard.s[i].col = 5;// 黄色を置く
-          for (int l=0; l<25; l++) {
-            newNode.bd[l] = simulator.subBoard.s[l].col;
-          }
-          newNode.parent = ucb.rootNode;
-          //newNode.childR = newNode.childG = newNode.childW = newNode.childB = null;
-          //とりあえず、最初の１シミュレーションはここで行うのがよさそう。
-          order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
-          winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-          simulator.mainBoard.playoutCount ++;
-          newNode.na=1;//　初回につき代入、以後+=
-          for (int p=1; p<5; p++) {
-            newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
-          }
-          //simulator.mainBoard.s[j].marked=1;// この行、様子をみる。実際には、盤面下部に優良データを表示する方針
-        }
-      }
-    } else {// 通常時の１世代めの追加 // UCB1
-      simulator.mainBoard.attackChanceP=false;
-      simulator.mainBoard.buildVP(simulator.nextPlayer);
-      simulator.mainBoard.playoutCount=0;
-      ucb.rootNode.legalMoves=new ArrayList<uctNode>();
-      for (int j=0; j<25; j++) {
-        if (simulator.mainBoard.vp[j]>0) {
-          uctNode newNode = new uctNode();
-          ucb.rootNode.legalMoves.add(newNode);
-          ucb.fullNodes.add(newNode);
-          newNode.setItem(simulator.nextPlayer, j);
-          newNode.id=kifu.playerColCode[simulator.nextPlayer]+nf(j+1, 2);
-          simulator.mainBoard.copyBoardToSub(simulator.subBoard);
-          simulator.subBoard.move(simulator.nextPlayer, j);
-          for (int k=0; k<25; k++) {
-            newNode.bd[k] = simulator.subBoard.s[k].col;
-          }
-          newNode.parent = ucb.rootNode;
-          //とりあえず、最初の１シミュレーションはここで行うのがよさそう。
-          order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
-          winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-          simulator.mainBoard.playoutCount ++;
-          newNode.na=1;//　初回につき代入、以後+=
-          for (int p=1; p<5; p++) {
-            newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
-          }
-          simulator.mainBoard.s[j].marked=1;
-        } else {
-          simulator.mainBoard.s[j].marked=0;
-        }
-      }
-      // パスという選択肢
-      uctNode newNode = new uctNode();
-      ucb.rootNode.legalMoves.add(newNode);
-      ucb.fullNodes.add(newNode);
-      newNode.setItem(simulator.nextPlayer, 25);
-      //
-      simulator.mainBoard.copyBoardToSub(simulator.subBoard);
-      for (int k=0; k<25; k++) {
-        newNode.bd[k] = simulator.subBoard.s[k].col;
-      }
-      newNode.parent = ucb.rootNode;
-      //最初の１シミュレーション
-      order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
-      winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-      simulator.mainBoard.playoutCount ++;
-      newNode.na=1;//　初回につき代入、以後+=
-      for (int p=1; p<5; p++) {
-        newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
-      }
-      // パスというノードここまで
-    }
-    simulationManager=sP.setStartBoard;
-  } else if (simulationManager==sP.setStartBoard) {// UCB1ループ部分
-    if (simulator.mainBoard.attackChanceP()) {//アタックチャンスの場合// UCB1ループ部分
-      float maxUct=-100;
-      uctNode maxNd=null;
-      for (uctNode nd : ucb.fullNodes) {
-        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
-        if (newUct>maxUct) {
-          maxUct=newUct;
-          maxNd=nd;
-        }
-      }
-      if (maxNd==null) {
-        simulationManager=sP.GameEnd;
-      } else {
-        //この枝のデータを更新する。
-        //最良ノードについてランダム打ち切りで勝敗を求める
-        for (int k=0; k<25; k++) {//ノードの盤面をsimulator.subBoardへコピ－
-          simulator.subBoard.s[k].col = maxNd.bd[k] ;
-        }
-        order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
-        winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
-        simulator.mainBoard.playoutCount ++;
-        maxNd.na ++ ;//
-        for (int p=1; p<5; p++) {
-          maxNd.wa[p] += wp.points[p];//
-          maxNd.pa[p] += wp.panels[p];//
-        }
+//    // root nodeの設置と、
+//    ucb.rootNode = new uctNode();
+//    for (int j=0; j<25; j++) {// copyBoardを使えないか？
+//      ucb.rootNode.bd[j] = simulator.mainBoard.s[j].col;
+//    }
+//    order.type=gameOptions.playerOrder ;// 手番の重みづけ設定
+//    order.init();// 手番の重みづけ設定
+//    if (simulator.mainBoard.attackChanceP()) {//アタックチャンスのための１世代めの追加//UCB1
+//      simulator.mainBoard.attackChanceP=true;
+//      simulator.mainBoard.buildVP(simulator.nextPlayer);// そもそもの着手可能パネル
+//      //アタックチャンス時の合法手の決定
+//      for (int j=0; j<25; j++) { //加えるほう
+//        for (int i=0; i<25; i++) { //黄色にするほう
+//          int k = i*25+j;
+//          if (simulator.mainBoard.vp[j]>0 && (simulator.mainBoard.s[i].col>=1 && simulator.mainBoard.s[i].col<=4)) {
+//            attackChanceVP[k]=1;
+//          } else if (simulator.mainBoard.vp[j]>0 && i==j) {//　ルール上これも許される。
+//            attackChanceVP[k]=1;
+//          } else {
+//            attackChanceVP[k]=0;
+//          }
+//        }
+//      }
+//      simulator.mainBoard.playoutCount=0;
+//      ucb.rootNode.legalMoves=new ArrayList<uctNode>();
+//      for (int k=0; k<625; k++) {//アタックチャンス時の合法手のノードを追加する
+//        if (attackChanceVP[k]>0) {
+//          uctNode newNode = new uctNode();
+//          ucb.rootNode.legalMoves.add(newNode);
+//          ucb.fullNodes.add(newNode);
+//          newNode.setItem(simulator.nextPlayer, k);
+//          simulator.mainBoard.copyBoardToSub(simulator.subBoard);
+//          int j=k%25;
+//          int i=int(k/25);
+//          simulator.subBoard.move(simulator.nextPlayer, j);// 1手着手する
+//          simulator.subBoard.s[i].col = 5;// 黄色を置く
+//          for (int l=0; l<25; l++) {
+//            newNode.bd[l] = simulator.subBoard.s[l].col;
+//          }
+//          newNode.parent = ucb.rootNode;
+//          //newNode.childR = newNode.childG = newNode.childW = newNode.childB = null;
+//          //とりあえず、最初の１シミュレーションはここで行うのがよさそう。
+//          order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
+//          winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
+//          simulator.mainBoard.playoutCount ++;
+//          newNode.na=1;//　初回につき代入、以後+=
+//          for (int p=1; p<5; p++) {
+//            newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
+//          }
+//          //simulator.mainBoard.s[j].marked=1;// この行、様子をみる。実際には、盤面下部に優良データを表示する方針
+//        }
+//      }
+//    } else {// 通常時の１世代めの追加 // UCB1
+//      simulator.mainBoard.attackChanceP=false;
+//      simulator.mainBoard.buildVP(simulator.nextPlayer);
+//      simulator.mainBoard.playoutCount=0;
+//      ucb.rootNode.legalMoves=new ArrayList<uctNode>();
+//      for (int j=0; j<25; j++) {
+//        if (simulator.mainBoard.vp[j]>0) {
+//          uctNode newNode = new uctNode();
+//          ucb.rootNode.legalMoves.add(newNode);
+//          ucb.fullNodes.add(newNode);
+//          newNode.setItem(simulator.nextPlayer, j);
+//          newNode.id=kifu.playerColCode[simulator.nextPlayer]+nf(j+1, 2);
+//          simulator.mainBoard.copyBoardToSub(simulator.subBoard);
+//          simulator.subBoard.move(simulator.nextPlayer, j);
+//          for (int k=0; k<25; k++) {
+//            newNode.bd[k] = simulator.subBoard.s[k].col;
+//          }
+//          newNode.parent = ucb.rootNode;
+//          //とりあえず、最初の１シミュレーションはここで行うのがよさそう。
+//          order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
+//          winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
+//          simulator.mainBoard.playoutCount ++;
+//          newNode.na=1;//　初回につき代入、以後+=
+//          for (int p=1; p<5; p++) {
+//            newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
+//          }
+//          simulator.mainBoard.s[j].marked=1;
+//        } else {
+//          simulator.mainBoard.s[j].marked=0;
+//        }
+//      }
+//      // パスという選択肢
+//      uctNode newNode = new uctNode();
+//      ucb.rootNode.legalMoves.add(newNode);
+//      ucb.fullNodes.add(newNode);
+//      newNode.setItem(simulator.nextPlayer, 25);
+//      //
+//      simulator.mainBoard.copyBoardToSub(simulator.subBoard);
+//      for (int k=0; k<25; k++) {
+//        newNode.bd[k] = simulator.subBoard.s[k].col;
+//      }
+//      newNode.parent = ucb.rootNode;
+//      //最初の１シミュレーション
+//      order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
+//      winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
+//      simulator.mainBoard.playoutCount ++;
+//      newNode.na=1;//　初回につき代入、以後+=
+//      for (int p=1; p<5; p++) {
+//        newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
+//      }
+//      // パスというノードここまで
+//    }
+//    simulationManager=sP.setStartBoard;
+//  } else if (simulationManager==sP.setStartBoard) {// UCB1ループ部分
+//    if (simulator.mainBoard.attackChanceP()) {//アタックチャンスの場合// UCB1ループ部分
+//      float maxUct=-100;
+//      uctNode maxNd=null;
+//      for (uctNode nd : ucb.fullNodes) {
+//        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
+//        if (newUct>maxUct) {
+//          maxUct=newUct;
+//          maxNd=nd;
+//        }
+//      }
+//      if (maxNd==null) {
+//        simulationManager=sP.GameEnd;
+//      } else {
+//        //この枝のデータを更新する。
+//        //最良ノードについてランダム打ち切りで勝敗を求める
+//        for (int k=0; k<25; k++) {//ノードの盤面をsimulator.subBoardへコピ－
+//          simulator.subBoard.s[k].col = maxNd.bd[k] ;
+//        }
+//        order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
+//        winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
+//        simulator.mainBoard.playoutCount ++;
+//        maxNd.na ++ ;//
+//        for (int p=1; p<5; p++) {
+//          maxNd.wa[p] += wp.points[p];//
+//          maxNd.pa[p] += wp.panels[p];//
+//        }
 
-        if (gameOptions.playoutCount==11) {// 10sec
-          if (millis()-startTime>=10000) {
-            simulationManager=sP.GameEnd;
-          }
-        } else if (gameOptions.playoutCount==12) {// 30sec
-          if (millis()-startTime>=30000) {
-            simulationManager=sP.GameEnd;
-          }
-        } else if (gameOptions.playoutCount==13) {// 60sec
-          if (millis()-startTime>=60000) {
-            simulationManager=sP.GameEnd;
-          }
-        } else if (gameOptions.playoutCount==14) {// limit
-          if (simulator.winrateConvergents && simulator.panelsConvergent) {
-            simulationManager=sP.GameEnd;
-          }
-        }
-      }
-      if (simulator.mainBoard.playoutCount%500==0) {
-        // 間歇的に表示を更新する。
-        simulator.mainBoard.displaySimUcb();// Ucb1 ディスプレイ
-        prize prize=new prize();
-        prize.getPrize3FromNodeList(simulator.nextPlayer, ucb.rootNode.legalMoves);
-        simulator.displayBestStats(prize, utils.subU+utils.fontSize*1.5);
+//        if (gameOptions.playoutCount==11) {// 10sec
+//          if (millis()-startTime>=10000) {
+//            simulationManager=sP.GameEnd;
+//          }
+//        } else if (gameOptions.playoutCount==12) {// 30sec
+//          if (millis()-startTime>=30000) {
+//            simulationManager=sP.GameEnd;
+//          }
+//        } else if (gameOptions.playoutCount==13) {// 60sec
+//          if (millis()-startTime>=60000) {
+//            simulationManager=sP.GameEnd;
+//          }
+//        } else if (gameOptions.playoutCount==14) {// limit
+//          if (simulator.winrateConvergents && simulator.panelsConvergent) {
+//            simulationManager=sP.GameEnd;
+//          }
+//        }
+//      }
+//      if (simulator.mainBoard.playoutCount%500==0) {
+//        // 間歇的に表示を更新する。
+//        simulator.mainBoard.displaySimUcb();// Ucb1 ディスプレイ
+//        prize prize=new prize();
+//        prize.getPrize3FromNodeList(simulator.nextPlayer, ucb.rootNode.legalMoves);
+//        simulator.displayBestStats(prize, utils.subU+utils.fontSize*1.5);
 
-        showReturnButton();
-        showScreenCapture();
-        if (abs(simulator.prevWinrate1-prize.getWinrate(1))<0.0005 && abs(simulator.prevWinrate2-prize.getWinrate(2))<0.0005 )
-          simulator.winrateConvergents=true;
-        else
-          simulator.winrateConvergents=false;
-        simulator.prevWinrate1=prize.getWinrate(1);
-        simulator.prevWinrate2=prize.getWinrate(2);
-        if (abs(simulator.prevPanels1-prize.getPanels(1))<0.005 && abs(simulator.prevPanels2-prize.getPanels(2))<0.005 )
-          simulator.panelsConvergent=true;
-        else
-          simulator.panelsConvergent=false;
-        simulator.prevPanels1 = prize.getPanels(1);
-        simulator.prevPanels2=prize.getPanels(2);
-      }
-    } else {//通常の場合// UCB1ループ部分
-      float maxUct=-100;
-      uctNode maxNd=null;
-      for (uctNode nd : ucb.fullNodes) {
-        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
-        if (newUct>maxUct) {
-          maxUct=newUct;
-          maxNd=nd;
-        }
-      }
-      if (maxNd==null) {
-        simulationManager=sP.GameEnd;
-      } else {
-        //この枝のデータを更新する。
-        for (int k=0; k<25; k++) {//ノードの盤面をsimulator.subBoardへコピ－
-          simulator.subBoard.s[k].col = maxNd.bd[k] ;
-        }
-        order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
-        //そこから最後までシミュレーションを行う。@UCB1
-        winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);
-        simulator.mainBoard.playoutCount ++;
-        maxNd.na ++ ;//　
-        for (int p=1; p<5; p++) {
-          maxNd.wa[p] += wp.points[p];//
-          maxNd.pa[p] += wp.panels[p];//
-        }
-        // 表示データの更新
-        simulator.mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
-        simulator.mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
-        //maxNd.UCTwp(maxNd.player, simulator.mainBoard.playoutCount,1) ;
-        if (gameOptions.playoutCount==11) {// 10sec
-          if (millis()-startTime>=10000) {
-            simulationManager=sP.GameEnd;
-          }
-        } else if (gameOptions.playoutCount==12) {// 60sec
-          if (millis()-startTime>=60000) {
-            simulationManager=sP.GameEnd;
-          }
-        } else {/// gameOptions.playoutCount==13
-          if (simulator.mainBoard.playoutCount%1000==0) {//収束しているかを判定する
-            simulator.winrateConvergents=false;
-            simulator.panelsConvergent=false;
-            simulator.prevWinrate1=best1Wr;
-            simulator.prevWinrate2=best2Wr;
-            simulator.prevPanels1 = best1Pr;
-            simulator.prevPanels2=best2Pr;
-            best1Wr=0;
-            best2Wr=0;
-            best1Pr=0;
-            best2Pr=0;
-            for (int kk=0; kk<=25; kk++) {
-              if (simulator.mainBoard.sv[kk]>0 || simulator.mainBoard.sv2[kk]>0) {
-                if (simulator.mainBoard.sv[kk]>best1Wr ||(simulator.mainBoard.sv[kk]==best1Wr && simulator.mainBoard.sv2[kk]>best1Pr)) {
-                  best2Wr = best1Wr;
-                  best2Pr=best2Wr;
-                  best1Wr = simulator.mainBoard.sv[kk];
-                  best1Pr = simulator.mainBoard.sv2[kk];
-                } else
-                  if (simulator.mainBoard.sv[kk]>best2Wr ||(simulator.mainBoard.sv[kk]==best2Wr && simulator.mainBoard.sv2[kk]>best2Pr)) {
-                    best2Wr = simulator.mainBoard.sv[kk];
-                    best2Pr = simulator.mainBoard.sv2[kk];
-                  }
-              }
-            }
-            //println(prevWinrate1,best1Wr,prevWinrate2,best2Wr);
-            if (abs(simulator.prevWinrate1-best1Wr)<0.0005 && abs(simulator.prevWinrate2-best2Wr)<0.0005 )
-              simulator.winrateConvergents=true;
-            else simulator.winrateConvergents=false;
-            if (abs(simulator.prevPanels1-best1Pr)<0.005 && abs(simulator.prevPanels2-best2Pr)<0.005 )
-              simulator.panelsConvergent=true;
-            else simulator.panelsConvergent=false;
-            if (simulator.winrateConvergents && simulator.panelsConvergent) {
-              simulationManager=sP.GameEnd;
-            }
-          }
-        }
-      }
-      if (simulator.mainBoard.playoutCount%500==0) {
-        simulator.mainBoard.displaySimUcb();// Uct1 ディスプレイ
-        showMainBoardButton();
-        showReturnButton();
-        showScreenCapture();
-      }
-    }
-  } else if (simulationManager==sP.GameEnd) {
-    //すたっつの表示
-    //for (uctNode nd : ucb.fullNodes) {
-    //  print(nd.id+" ");
-    //  for(int p=1;p<5;p++){
-    //    print((nd.wa[p]/nd.na),(nd.pa[p]/nd.na)+" ");
-    //  }
-    //  println(nd.na);
-    //}
-  }
-  //println(millis()-startTime);
-  //startTime=millis();
-}
+//        showReturnButton();
+//        showScreenCapture();
+//        if (abs(simulator.prevWinrate1-prize.getWinrate(1))<0.0005 && abs(simulator.prevWinrate2-prize.getWinrate(2))<0.0005 )
+//          simulator.winrateConvergents=true;
+//        else
+//          simulator.winrateConvergents=false;
+//        simulator.prevWinrate1=prize.getWinrate(1);
+//        simulator.prevWinrate2=prize.getWinrate(2);
+//        if (abs(simulator.prevPanels1-prize.getPanels(1))<0.005 && abs(simulator.prevPanels2-prize.getPanels(2))<0.005 )
+//          simulator.panelsConvergent=true;
+//        else
+//          simulator.panelsConvergent=false;
+//        simulator.prevPanels1 = prize.getPanels(1);
+//        simulator.prevPanels2=prize.getPanels(2);
+//      }
+//    } else {//通常の場合// UCB1ループ部分
+//      float maxUct=-100;
+//      uctNode maxNd=null;
+//      for (uctNode nd : ucb.fullNodes) {
+//        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
+//        if (newUct>maxUct) {
+//          maxUct=newUct;
+//          maxNd=nd;
+//        }
+//      }
+//      if (maxNd==null) {
+//        simulationManager=sP.GameEnd;
+//      } else {
+//        //この枝のデータを更新する。
+//        for (int k=0; k<25; k++) {//ノードの盤面をsimulator.subBoardへコピ－
+//          simulator.subBoard.s[k].col = maxNd.bd[k] ;
+//        }
+//        order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
+//        //そこから最後までシミュレーションを行う。@UCB1
+//        winPoints wp = playoutToEnd(simulator.subBoard, simulator.Participants, 0);
+//        simulator.mainBoard.playoutCount ++;
+//        maxNd.na ++ ;//　
+//        for (int p=1; p<5; p++) {
+//          maxNd.wa[p] += wp.points[p];//
+//          maxNd.pa[p] += wp.panels[p];//
+//        }
+//        // 表示データの更新
+//        simulator.mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
+//        simulator.mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
+//        //maxNd.UCTwp(maxNd.player, simulator.mainBoard.playoutCount,1) ;
+//        if (gameOptions.playoutCount==11) {// 10sec
+//          if (millis()-startTime>=10000) {
+//            simulationManager=sP.GameEnd;
+//          }
+//        } else if (gameOptions.playoutCount==12) {// 60sec
+//          if (millis()-startTime>=60000) {
+//            simulationManager=sP.GameEnd;
+//          }
+//        } else {/// gameOptions.playoutCount==13
+//          if (simulator.mainBoard.playoutCount%1000==0) {//収束しているかを判定する
+//            simulator.winrateConvergents=false;
+//            simulator.panelsConvergent=false;
+//            simulator.prevWinrate1=best1Wr;
+//            simulator.prevWinrate2=best2Wr;
+//            simulator.prevPanels1 = best1Pr;
+//            simulator.prevPanels2=best2Pr;
+//            best1Wr=0;
+//            best2Wr=0;
+//            best1Pr=0;
+//            best2Pr=0;
+//            for (int kk=0; kk<=25; kk++) {
+//              if (simulator.mainBoard.sv[kk]>0 || simulator.mainBoard.sv2[kk]>0) {
+//                if (simulator.mainBoard.sv[kk]>best1Wr ||(simulator.mainBoard.sv[kk]==best1Wr && simulator.mainBoard.sv2[kk]>best1Pr)) {
+//                  best2Wr = best1Wr;
+//                  best2Pr=best2Wr;
+//                  best1Wr = simulator.mainBoard.sv[kk];
+//                  best1Pr = simulator.mainBoard.sv2[kk];
+//                } else
+//                  if (simulator.mainBoard.sv[kk]>best2Wr ||(simulator.mainBoard.sv[kk]==best2Wr && simulator.mainBoard.sv2[kk]>best2Pr)) {
+//                    best2Wr = simulator.mainBoard.sv[kk];
+//                    best2Pr = simulator.mainBoard.sv2[kk];
+//                  }
+//              }
+//            }
+//            //println(prevWinrate1,best1Wr,prevWinrate2,best2Wr);
+//            if (abs(simulator.prevWinrate1-best1Wr)<0.0005 && abs(simulator.prevWinrate2-best2Wr)<0.0005 )
+//              simulator.winrateConvergents=true;
+//            else simulator.winrateConvergents=false;
+//            if (abs(simulator.prevPanels1-best1Pr)<0.005 && abs(simulator.prevPanels2-best2Pr)<0.005 )
+//              simulator.panelsConvergent=true;
+//            else simulator.panelsConvergent=false;
+//            if (simulator.winrateConvergents && simulator.panelsConvergent) {
+//              simulationManager=sP.GameEnd;
+//            }
+//          }
+//        }
+//      }
+//      if (simulator.mainBoard.playoutCount%500==0) {
+//        simulator.mainBoard.displaySimUcb();// Uct1 ディスプレイ
+//        showMainBoardButton();
+//        showReturnButton();
+//        showScreenCapture();
+//      }
+//    }
+//  } else if (simulationManager==sP.GameEnd) {
+//    //すたっつの表示
+//    //for (uctNode nd : ucb.fullNodes) {
+//    //  print(nd.id+" ");
+//    //  for(int p=1;p<5;p++){
+//    //    print((nd.wa[p]/nd.na),(nd.pa[p]/nd.na)+" ");
+//    //  }
+//    //  println(nd.na);
+//    //}
+//  }
+//  //println(millis()-startTime);
+//  //startTime=millis();
+//}
 
 
 void UCT1() {
@@ -611,8 +611,8 @@ void UCT1() {
       answer = uct.mctsBrainFirstSimulation(uct.nextPlayer);
       if (answer!=-1) {
         uctNode nd = uct.rootNode.legalMoves.get(0);
-        simulator.mainBoard.sv[answer]=nd.wa[uct.nextPlayer.position] / nd.na;
-        simulator.mainBoard.sv2[answer]=nd.pa[uct.nextPlayer.position] / nd.na;
+        simulator.mainBoard.sv[answer]=nd.wa[uct.nextPlayer.playerColor] / nd.na;
+        simulator.mainBoard.sv2[answer]=nd.pa[uct.nextPlayer.playerColor] / nd.na;
         simulator.mainBoard.s[answer].marked=1;
         simulationManager=sP.GameEnd;
         simulator.mainBoard.displaySimUct();
@@ -624,7 +624,7 @@ void UCT1() {
         simulationManager=sP.setStartBoard;
       }
     }
-    uct.nnNextPlayer = uct.nextPlayer.position;
+    uct.nnNextPlayer = uct.nextPlayer.playerColor;
   } else if (simulationManager==sP.setStartBoard) {
     //println("UCT1.setStartBoard");
     uct.nextPlayer=simulator.Participants[simulator.nextPlayer];
@@ -635,8 +635,8 @@ void UCT1() {
       for (uctNode nd : uct.rootNode.legalMoves) {
         int k = nd.move;//たぶん、kは0～２５
         if (0<=k && k<=25) {
-          simulator.mainBoard.sv[k] = nd.wa[uct.nextPlayer.position] / nd.na;
-          simulator.mainBoard.sv2[k] = nd.pa[uct.nextPlayer.position] / nd.na;
+          simulator.mainBoard.sv[k] = nd.wa[uct.nextPlayer.playerColor] / nd.na;
+          simulator.mainBoard.sv2[k] = nd.pa[uct.nextPlayer.playerColor] / nd.na;
           if (k<25) {
             simulator.mainBoard.s[k].marked = 1;
           }
@@ -676,7 +676,7 @@ void printlnAllNodes(uctNode nd, int p) {
 }
 
 void showMcts(player nextPlayer) {
-  uct.prize.getPrize1FromNodeList(nextPlayer.position, uct.rootNode.legalMoves);
+  uct.prize.getPrize1FromNodeList(nextPlayer.playerColor, uct.rootNode.legalMoves);
   String[] message=new String[5];
   //prize localPrize=new prize();
   uctNode nd1=null, nd2=null, nd3=null;
@@ -736,7 +736,7 @@ void showMcts(player nextPlayer) {
     ;
   } else {
     prize prize=new prize();
-    prize.getPrize3FromNodeList(nextPlayer.position, uct.rootNode.legalMoves);
+    prize.getPrize3FromNodeList(nextPlayer.playerColor, uct.rootNode.legalMoves);
     simulator.displayBestStats(prize, utils.subU+utils.fontSize*3);
   }
   for (int p=1; p<=4; p++) {

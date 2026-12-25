@@ -6,7 +6,7 @@ enum brainType{
 }
 
 class player {
-  int position;// 1~4
+  int playerColor;// 1~4
   String name;
   brainType myBrain;// 
   boolean turn;
@@ -16,20 +16,20 @@ class player {
   int noPass=0;
   int uctOption=1;// 1: maxN, 2:paranoid, 3: bestreply search, 4: maxN+paranoid
   player(int _p, String _n, brainType _b) {
-    position = _p;
+    playerColor = _p;
     name = _n;
     myBrain = _b;
     turn = false;
     myBoard= new board();
   }
   void displayGame(){
-    int dx = utils.subL+int(utils.mainW+utils.hSpace)*(position-1);
+    int dx = utils.subL+int(utils.mainW+utils.hSpace)*(playerColor-1);
     int dy = utils.subU;
     if (turn)
       strokeWeight(10);
     else
       strokeWeight(2);
-    fill(utils.playerColor[position]);
+    fill(utils.playerColor[playerColor]);
     rect(dx, dy, utils.mainW, utils.mainH);
     strokeWeight(1);
     fill(0);
@@ -38,7 +38,7 @@ class player {
     text(name, dx+utils.mainW/2, dy+utils.mainH/4);
     int count=0;
     for (int i=0; i<25; i++){
-      if (utils.gameMainBoard.s[i].col==position){
+      if (utils.gameMainBoard.s[i].col==playerColor){
         count ++;
       }
     }
@@ -47,7 +47,7 @@ class player {
   }
   boolean mouseOn(int mode){
     if (mode==0){
-      int dx = utils.subL+int(utils.mainW+utils.hSpace)*(position-1);
+      int dx = utils.subL+int(utils.mainW+utils.hSpace)*(playerColor-1);
       int dy = utils.subU;
       if (dx<mouseX && mouseX<dx+utils.mainW){
         if(dy<mouseY && mouseY<dy+utils.mainH){
@@ -59,7 +59,7 @@ class player {
   }
   int callBrain(){
     if (myBrain==brainType.Random){
-      myBoard.buildVP(position);
+      myBoard.buildVP(playerColor);
       if (myBoard.attackChanceP()){
         yellow=-1;//黄色にするパネルをこの変数に入れておけば、あとでそのように処理をする。
         return chooseOne(myBoard.vp);

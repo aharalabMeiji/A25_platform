@@ -143,20 +143,24 @@ class playerOrder {
   }
 
   int getNext() {
+    int next=0;
     if (type==fullRandom || type==manual) {
-      return int(random(4)+1);
+      next = int(random(4))+1;
     } else if (type==weightedRandom) {
       int p= int(random(conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate +conditionalOrderBrate ));
-      if (p<conditionalOrderRrate) return 1;
-      else if (p<conditionalOrderRrate+conditionalOrderGrate ) return 2;
-      else if (p<conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate ) return 3;
-      else return 4;
+      if (p<conditionalOrderRrate) next = 1;
+      else if (p<conditionalOrderRrate+conditionalOrderGrate ) next = 2;
+      else if (p<conditionalOrderRrate+conditionalOrderGrate +conditionalOrderWrate ) next = 3;
+      else next = 4;
     } else if (type==inTurn) {
-      int ret = (randomOrderCount-1)%4 + 1;
+      next = (randomOrderCount-1)%4 + 1;
       randomOrderCount ++;
-      return ret;
     }
-    return int(random(4)+1);// order=manualのときは結局ここになる。
+    if (next<1 || next>4){
+      println("getNext@playerOrder returns "+next+"out of bound. Order type is"+type);
+    next=int(random(4))+1;  
+    }
+    return next;
   }
 }
 

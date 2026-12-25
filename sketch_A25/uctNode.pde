@@ -267,7 +267,7 @@ uctNode getMaxUcbFromNodeList(player pl, ArrayList<uctNode> nds, int NN) {
   float best = 0;
   uctNode bestNd=null;
   for (uctNode nd : nds) {
-    float tmpUcb = nd.UCBValue(pl.position, NN);
+    float tmpUcb = nd.UCBValue(pl.playerColor, NN);
     if (best < tmpUcb) {
       best = tmpUcb;
       bestNd=nd;
@@ -277,7 +277,7 @@ uctNode getMaxUcbFromNodeList(player pl, ArrayList<uctNode> nds, int NN) {
 }
 
 int XXXBrain(player pl) {
-  pl.myBoard.buildVP(pl.position);
+  pl.myBoard.buildVP(pl.playerColor);
   // ここまでで、選ばれる権利のあるパネルの重みがすべて１になっている。
   //pl.myBoard.vp に、候補を整数値（大きい値ほど選ばれる確率が大きい）で入れておく。
   //候補を一つに絞ってもよいが、いつでも同じ動作になってしまうので、複数個の候補を重みをつけておくとよい。

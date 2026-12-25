@@ -11,6 +11,7 @@ class UCB1Simulator extends simulators {
   //boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   //float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
   //int underCalculation=0;
+  ArrayList<uctNode> bestMoves=null;
   @Override
     void GameStart() {
     simStrategy = 2;//2 : ucb1
@@ -37,9 +38,10 @@ class UCB1Simulator extends simulators {
   @Override
     void setStartBoardAttackChance() {
     mainBoard.attackChanceP=true; //<>//
-    mainBoard.buildVP(simulator.nextPlayer);// 着手可能パネル
-    mainBoard.playoutCount=0;// やめたい
+    mainBoard.buildVP(rootPlayer);// 着手可能パネル
+    mainBoard.playoutCount=0;// 
     rootNode.legalMoves=new ArrayList<uctNode>();
+    bestMoves=new ArrayList<uctNode>();
     //アタックチャンス時の合法手の数え上げ
     for (int j=0; j<25; j++) { //加えるほう
       for (int i=0; i<25; i++) { //黄色にするほう
@@ -53,24 +55,34 @@ class UCB1Simulator extends simulators {
         if (attackChanceVP_k) {
           uctNode newNode = new uctNode();
           rootNode.legalMoves.add(newNode);
+          bestMoves.add(newNode);
           //fullNodes.add(newNode);// ノード数をカウントするためのもので、基本的には不要。
-          newNode.setItem(simulator.nextPlayer, k);
-          mainBoard.copyBoardToSub(simulator.subBoard);
-          subBoard.move(simulator.nextPlayer, j);// 1手着手する
+          newNode.setItem(rootPlayer, k);
+          newNode.id=kifu.playerColCode[rootPlayer]+nf(j+1, 2)+"Y"+nf(i+1, 2);
+          mainBoard.copyBoardToSub(subBoard);
+          subBoard.move(rootPlayer, j);// 1手着手する
           subBoard.s[i].col = 5;// 黄色を置く
           subBoard.copyBoardToBd(newNode.bd);
           newNode.parent = null;
           newNode.ancestor = rootNode;
-          //とりあえず、最初のシミュレーションはここで行うのがよさそう。
           order.randomOrderCount=newNode.player+1;//in turnのための手順初期化 orderはgame.orderのほうがよさそう。
-          winPoints wp = playoutToEnd(subBoard, Participants, 0);//プレイアウト
-          //こんな感じにしたい。
-          //winPoints wp = new winPoints();
-          //wp.playoutToEnd(simulator.subBoard, simulator.Participants, 0);
-          mainBoard.playoutCount ++;// 盤面表示で使用
-          newNode.ancestor.na ++;// こちらのほうが「総プレイアウト回数」
-          wp.addWPToNode(newNode);
         }
+      }
+    }
+    initialPlayouts(rootNode.legalMoves, 10);
+  }
+  @Override
+  void initialPlayouts(ArrayList<uctNode> nodes, int countMax){
+    //最初のシミュレーション
+    for (int count=0; count<countMax; count++){
+      for (uctNode node : nodes){
+        subBoard.copyBdToBoard(node.bd);
+        winPoints wp = playoutToEnd(subBoard, Participants, 0);//プレイアウト
+          //winPoints wp = new winPoints();
+          //wp.playoutToEnd(subBoard, Participants, 0);
+        mainBoard.playoutCount ++;// 盤面表示で使用
+        node.ancestor.na ++;// こちらのほうが「総プレイアウト回数」
+        wp.addWPToNode(node);
       }
     }
   }
@@ -80,24 +92,20 @@ class UCB1Simulator extends simulators {
     mainBoard.buildVP(rootPlayer);
     //mainBoard.playoutCount=0;
     rootNode.legalMoves=new ArrayList<uctNode>();
+    bestMoves=new ArrayList<uctNode>();
     for (int k=0; k<25; k++) {
       if (mainBoard.vp[k]>0) {
         uctNode newNode = new uctNode();
         rootNode.legalMoves.add(newNode);
+        bestMoves.add(newNode);
         //fullNodes.add(newNode);// ノード数をカウントするためのもので、基本的には不要。
         newNode.setItem(rootPlayer, k);
         newNode.id=kifu.playerColCode[rootPlayer]+nf(k+1, 2);
         mainBoard.copyBoardToSub(subBoard);
-        subBoard.move(simulator.nextPlayer, k);
+        subBoard.move(rootPlayer, k);
         subBoard.copyBoardToBd(newNode.bd);
         newNode.parent = null;
         newNode.ancestor = rootNode;
-        //とりあえず、最初のシミュレーションはここで行うのがよさそう。
-        order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
-        winPoints wp = playoutToEnd(subBoard, Participants, 0);//プレイアウト
-        mainBoard.playoutCount ++;// 盤面表示で使用
-        newNode.ancestor.na ++;// こちらが本線
-        wp.addWPToNode(newNode);
         mainBoard.s[k].marked=1;
       } else {
         mainBoard.s[k].marked=0;
@@ -106,45 +114,46 @@ class UCB1Simulator extends simulators {
     // パスという選択肢
     uctNode newNode = new uctNode();
     rootNode.legalMoves.add(newNode);
+    bestMoves.add(newNode);
     //fullNodes.add(newNode);
     newNode.setItem(nextPlayer, 25);
     mainBoard.copyBoardToSub(subBoard);
     subBoard.copyBoardToBd(newNode.bd);
     newNode.parent = null;
     newNode.ancestor = rootNode;
-    //最初の１シミュレーション
-    order.randomOrderCount=newNode.player+1;//in turnのための手順初期化
-    winPoints wp = playoutToEnd(subBoard, Participants, 0);//プレイアウト
-    mainBoard.playoutCount ++;// 盤面表示で使用
-    newNode.ancestor.na ++;
-    wp.addWPToNode(newNode);
+    initialPlayouts(rootNode.legalMoves, 10);
   }
   uctNode findMaxUcb1Node(ArrayList<uctNode> nds, int totalPlayout) {
     //　ucb1値の最大を見つける。
     float maxUct=-100;
-    uctNode maxNd=null;
+    uctNode maxUcb1Node=null;
     for (uctNode nd : nds) {
       float newUct = nd.UCBValue(nd.player, totalPlayout) ;
       if (newUct>maxUct) {
         maxUct=newUct;
-        maxNd=nd;
+        maxUcb1Node=nd;
       }
     }
-    return maxNd;
+    return maxUcb1Node;
   }
   @Override
-    void runMCAttackChance() {
-    uctNode maxNd=findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));//　ucb1値の最大を見つける。
-    if (maxNd==null) {
+  void runMCAttackChance() {
+    uctNode maxUcb1Node;
+    if ( gameOptions.playoutCount==15){
+      maxUcb1Node = findMaxUcb1Node(bestMoves, int(rootNode.na));//　ucb1値の最大を見つける。
+    } else {
+      maxUcb1Node = findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));//　ucb1値の最大を見つける。
+    }
+    if (maxUcb1Node==null) {
       simulationManager=sP.GameEnd;
     } else {
       //この枝のデータを更新する。
-      subBoard.copyBdToBoard(maxNd.bd);
-      order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
+      subBoard.copyBdToBoard(maxUcb1Node.bd);
+      order.randomOrderCount=maxUcb1Node.player+1;//in turnのための手順初期化
       winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@UCB1
       mainBoard.playoutCount ++;// 盤面表示で使用
-      maxNd.ancestor.na ++;// こちらを使いたい
-      wp.addWPToNode(maxNd);
+      maxUcb1Node.ancestor.na ++;// こちらを使いたい
+      wp.addWPToNode(maxUcb1Node);
 
       if (gameOptions.playoutCount==11) {// 10sec
         if (millis()-startTime>=10000) {
@@ -162,6 +171,8 @@ class UCB1Simulator extends simulators {
         if (winrateConvergents && panelsConvergent) {
           simulationManager=sP.GameEnd;
         }
+      } else {// if ( gameOptions.playoutCount==15)
+        
       }
     }
     if (rootNode.na%500==1) {
@@ -171,8 +182,6 @@ class UCB1Simulator extends simulators {
       prize.getPrize3FromNodeList(rootPlayer, rootNode.legalMoves);
       simulator.displayBestStats(prize, utils.subU+utils.fontSize*1.5);
 
-      showReturnButton();
-      showScreenCapture();
       //収束条件を何か考える。
       if (gameOptions.playoutCount==14){
         if (abs(prevWinrate1-prize.getWinrate(1))<0.0005 && abs(prevWinrate2-prize.getWinrate(2))<0.0005 )
@@ -194,20 +203,25 @@ class UCB1Simulator extends simulators {
     }
   }
   @Override
-    void runMCRegular() {
-    uctNode maxNd=findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));
-    if (maxNd==null) {
+  void runMCRegular() {
+    uctNode maxUcb1Node;
+    if ( gameOptions.playoutCount==15){
+      maxUcb1Node = findMaxUcb1Node(bestMoves, int(rootNode.na));//　ucb1値の最大を見つける。
+    } else {
+      maxUcb1Node = findMaxUcb1Node(rootNode.legalMoves, int(rootNode.na));//　ucb1値の最大を見つける。
+    }
+    if (maxUcb1Node==null) {
       simulationManager=sP.GameEnd;
     } else {
       //この葉のデータを更新する。
-      subBoard.copyBdToBoard(maxNd.bd);
-      order.randomOrderCount=maxNd.player+1;//in turnのための手順初期化
+      subBoard.copyBdToBoard(maxUcb1Node.bd);
+      order.randomOrderCount=maxUcb1Node.player+1;//in turnのための手順初期化
       winPoints wp = playoutToEnd(subBoard, Participants, 0);// プレイアウト
       mainBoard.playoutCount ++;// 盤面表示で使用
-      maxNd.ancestor.na ++;// こちらを使いたい
-      wp.addWPToNode(maxNd);
-      mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
-      mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
+      maxUcb1Node.ancestor.na ++;// こちらを使いたい
+      wp.addWPToNode(maxUcb1Node);
+      mainBoard.sv[maxUcb1Node.move] = maxUcb1Node.wa[maxUcb1Node.player]/maxUcb1Node.na;
+      mainBoard.sv2[maxUcb1Node.move] = maxUcb1Node.pa[maxUcb1Node.player]/maxUcb1Node.na;
       if (gameOptions.playoutCount==11) {// 10sec
         if (millis()-startTime>=10000) {
           simulationManager=sP.GameEnd;
@@ -220,7 +234,11 @@ class UCB1Simulator extends simulators {
         if (millis()-startTime>=60000) {
           simulationManager=sP.GameEnd;
         }
-      } else {/// gameOptions.playoutCount==14
+      } else if ( gameOptions.playoutCount==14) {// To know the win ratio of the best move.
+        if (winrateConvergents && panelsConvergent) {
+          simulationManager=sP.GameEnd;
+        }
+      } else {// gameOptions.playoutCount==15 // To know the best quickly
         if (winrateConvergents && panelsConvergent) {
           simulationManager=sP.GameEnd;
         }
@@ -261,11 +279,13 @@ class UCB1Simulator extends simulators {
           if (winrateConvergents && panelsConvergent) {
             simulationManager=sP.GameEnd;
           }
+        } else if (gameOptions.playoutCount==15){
+          if (rootNode.bestMoves.size()==1){
+            winrateConvergents=panelsConvergent=true;
+          }
         }
         mainBoard.displaySimUcb();// Uct1 ディスプレイ
         showMainBoardButton();
-        showReturnButton();
-        showScreenCapture();
       }
     }
   }
@@ -274,6 +294,9 @@ class UCB1Simulator extends simulators {
   }
   @Override
     void mainBoardMouseOn() {
+  }
+  @Override
+  void brain(int player){
   }
 };
 

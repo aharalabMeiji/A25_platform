@@ -85,7 +85,7 @@ class uctClass {
       else this.participants[p] = new player(p, "random", brainType.Random);
     }
     //println("uctMctsBrain:着手可能点を計算しておく");
-    pl.myBoard.buildVP(pl.position);
+    pl.myBoard.buildVP(pl.playerColor);
     //pl.myBoard.deleteSymmetricVp();
     if (pl.myBoard.countVp()==0) {// ゲーム終了盤面ならば－１を返す。
       return -1;
@@ -108,7 +108,7 @@ class uctClass {
     rootNode = new uctNode();
     rootNode.parent = null;
     rootNode.legalMoves = new ArrayList<uctNode>();
-    rootNode.player=pl.position;
+    rootNode.player=pl.playerColor;
     cancelCount=0;
     pl.myBoard.copyBoardToBd(uct.rootNode.bd);
     qtyPlayouts=0;
@@ -128,8 +128,8 @@ class uctClass {
         if (pl.myBoard.vp[k]>0) {
           newNode = new uctNode();
           // 自分自身が先祖// 逆伝播をここで切りたい// アタックチャンスではない
-          newNode.setParameters(pl.position, k,
-            rootNode.id + (":"+kifu.playerColCode[pl.position]+nf(k+1, 2)),
+          newNode.setParameters(pl.playerColor, k,
+            rootNode.id + (":"+kifu.playerColCode[pl.playerColor]+nf(k+1, 2)),
             1, newNode, null, false);
           newNode.setRootPlayer(this.rootNode.player);
           qtyNodes[0] ++;
@@ -141,7 +141,7 @@ class uctClass {
             else newNode.onRGWB[p]=true;
           }
           pl.myBoard.copyBoardToSub(uct.mainBoard);
-          mainBoard.move(pl.position, k);//一手進める
+          mainBoard.move(pl.playerColor, k);//一手進める
           mainBoard.copyBoardToBd(uct.newNode.bd);
         }
       }
@@ -149,8 +149,8 @@ class uctClass {
       // １手目パス
       if (pl.noPass==0) {
         newNode = new uctNode();
-        newNode.setParameters(pl.position, 25,
-          uct.rootNode.id+(":"+kifu.playerColCode[pl.position]+nf(26, 2)),
+        newNode.setParameters(pl.playerColor, 25,
+          uct.rootNode.id+(":"+kifu.playerColCode[pl.playerColor]+nf(26, 2)),
           1, newNode, null, false);
         newNode.setRootPlayer(this.rootNode.player);
         qtyNodes[0] ++;
@@ -172,8 +172,8 @@ class uctClass {
           int k = i*25+j;
           if ((pl.myBoard.vp[j]>0 && (pl.myBoard.s[i].col>=1 && pl.myBoard.s[i].col<=4)) || (pl.myBoard.vp[j]>0 && i==j)) {
             newNode = new uctNode();
-            newNode.setParameters(pl.position, k,
-              rootNode.id + (":"+kifu.playerColCode[pl.position]+nf(j+1, 2)) + (":Y"+nf(i+1, 2)),
+            newNode.setParameters(pl.playerColor, k,
+              rootNode.id + (":"+kifu.playerColCode[pl.playerColor]+nf(j+1, 2)) + (":Y"+nf(i+1, 2)),
               1, newNode, null, true );
             newNode.setRootPlayer(this.rootNode.player);
             qtyNodes[0] ++;
@@ -185,7 +185,7 @@ class uctClass {
               else newNode.onRGWB[p]=true;
             }//4つのチャンスノードは適宜設定
             pl.myBoard.copyBoardToSub(uct.mainBoard);
-            mainBoard.move(pl.position, j);// 1手着手する
+            mainBoard.move(pl.playerColor, j);// 1手着手する
             mainBoard.s[i].col = 5;// 黄色を置く
             mainBoard.copyBoardToBd(newNode.bd);
           }
@@ -563,7 +563,7 @@ void printAllWaPa(uctNode nd) {// デバッグのためのコンソール出力
 int uctMctsMainLoop(player pl) {
   //println("uctMctsMainLoop  01勝率３位までをリストアップし、大差かどうかを調べる");
   // 勝率３位までをリストアップし、大差かどうかを調べる
-  uct.prize.getPrize3FromNodeList(pl.position, uct.rootNode.legalMoves);
+  uct.prize.getPrize3FromNodeList(pl.playerColor, uct.rootNode.legalMoves);
   if (uct.prize.getMove(1)!=null) {
     float winRate=uct.prize.w1;
     float error = sqrt(winRate*(1.0-winRate)/uct.prize.getMove(1).na)*1.96;
@@ -1031,8 +1031,8 @@ int returnBestChildFromRoot(player pl, uctNode root) {
   int bestMove=-1;
   if (root.legalMoves!=null) {
     for (uctNode nd1 : root.legalMoves) {
-      float tmpWr = (nd1.wa[pl.position])/ nd1.na;
-      float tmpPr = (nd1.pa[pl.position])/nd1.na;
+      float tmpWr = (nd1.wa[pl.playerColor])/ nd1.na;
+      float tmpPr = (nd1.pa[pl.playerColor])/nd1.na;
       if (bestWr<tmpWr || ( bestWr==tmpWr && bestPr<=tmpPr)) {
         bestWr = tmpWr;
         bestPr = tmpPr;
@@ -1067,8 +1067,8 @@ int returnBest2ChildrenFromRoot(player pl, uctNode root) {
   int secondMove=-1;
   if (root.legalMoves!=null) {
     for (uctNode nd1 : root.legalMoves) {
-      float tmpWr = nd1.wa[pl.position] / nd1.na;
-      float tmpPr = nd1.pa[pl.position] / nd1.na;
+      float tmpWr = nd1.wa[pl.playerColor] / nd1.na;
+      float tmpPr = nd1.pa[pl.playerColor] / nd1.na;
       if (bestWr<tmpWr || (bestWr==tmpWr && bestPr<=tmpPr)) {
         secondWr = bestWr;
         secondPr = bestPr;
