@@ -137,14 +137,14 @@ void mousePressed() {
             mySimulator = null;
             gameOptions.simStrategy=b.dictInt;
             if (b.dictInt==1){
-              gameOptions.playoutCount=2;
+              gameOptions.playoutCountOption=2;
             } else if (b.dictInt==2) {
-              gameOptions.playoutCount=12;
+              gameOptions.playoutCountOption=12;
             } else if (b.dictInt==3) {
-              gameOptions.playoutCount=21;
+              gameOptions.playoutCountOption=21;
             }
-          } else if (b.dictKey==buttonId.playoutCount){
-            gameOptions.playoutCount=b.dictInt;
+          } else if (b.dictKey==buttonId.playoutCountOption){
+            gameOptions.playoutCountOption=b.dictInt;
             if (b.dictInt==25) {
               gameOptions.expandThreshold=10;
               gameOptions.depthMax=4;

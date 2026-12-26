@@ -70,8 +70,8 @@ class board {
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
     String simStrategyText = "MC ";
-    if (gameOptions.playoutCount == 1) simStrategyText += "/1k";
-    else if (gameOptions.playoutCount == 2) simStrategyText += "/10k";
+    if (gameOptions.playoutCountOption == 1) simStrategyText += "/1k";
+    else if (gameOptions.playoutCountOption == 2) simStrategyText += "/10k";
     else simStrategyText += "/limit";
     if (gameOptions.playoutPolicy==2) simStrategyText +="/PoCorner";
     else if (gameOptions.playoutPolicy==3) simStrategyText +="/PoCornerCross";
@@ -121,10 +121,10 @@ class board {
     text(utils.filename+"("+now+")", utils.mainL+utils.fontSize*18.5, utils.mainU-utils.fontSize);
     //盤左下
     String simStrategy = "UCB1 ";
-    if (gameOptions.playoutCount == 11) simStrategy += "/10 sec";
-    else if (gameOptions.playoutCount == 12) simStrategy += "/30 sec";
-    else if (gameOptions.playoutCount == 13) simStrategy += "/60 sec";
-    else if (gameOptions.playoutCount == 14) simStrategy += "/limit";
+    if (gameOptions.playoutCountOption == 11) simStrategy += "/10 sec";
+    else if (gameOptions.playoutCountOption == 12) simStrategy += "/30 sec";
+    else if (gameOptions.playoutCountOption == 13) simStrategy += "/60 sec";
+    else if (gameOptions.playoutCountOption == 14) simStrategy += "/limit";
     else simStrategy += "/fast";
     if (gameOptions.playoutPolicy==2) simStrategy +="/PoCorner";
     else if (gameOptions.playoutPolicy==3) simStrategy +="/PoCornerCross";
@@ -181,14 +181,14 @@ class board {
     //Uct :盤左下
     fill(0);
     String simStrategy = "UCT ";
-    if (gameOptions.playoutCount == 21) simStrategy += "E10/D4/wC";
-    else if (gameOptions.playoutCount == 22) simStrategy += "E10/D4/woC";
-    else if (gameOptions.playoutCount == 23) simStrategy += "E10/D5/wC";
-    else if (gameOptions.playoutCount == 24) simStrategy += "E10/D5/woC";
-    else if (gameOptions.playoutCount == 26) simStrategy += "E100/D4";
-    else if (gameOptions.playoutCount == 27) simStrategy += "E100/D4";
-    else if (gameOptions.playoutCount == 28) simStrategy += "E100/D5";
-    else if (gameOptions.playoutCount == 29) simStrategy += "E100/D5";
+    if (gameOptions.playoutCountOption == 21) simStrategy += "E10/D4/wC";
+    else if (gameOptions.playoutCountOption == 22) simStrategy += "E10/D4/woC";
+    else if (gameOptions.playoutCountOption == 23) simStrategy += "E10/D5/wC";
+    else if (gameOptions.playoutCountOption == 24) simStrategy += "E10/D5/woC";
+    else if (gameOptions.playoutCountOption == 26) simStrategy += "E100/D4";
+    else if (gameOptions.playoutCountOption == 27) simStrategy += "E100/D4";
+    else if (gameOptions.playoutCountOption == 28) simStrategy += "E100/D5";
+    else if (gameOptions.playoutCountOption == 29) simStrategy += "E100/D5";
     else {
       simStrategy += "E"+str(gameOptions.expandThreshold)+"/D"+str(gameOptions.depthMax);
       if (gameOptions.useEarlyStopRule==1) simStrategy += "/wC";

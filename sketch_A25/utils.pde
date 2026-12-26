@@ -99,7 +99,7 @@ class gameOptions{
   int conditionalOrderBrate = 1 ;
   int playoutPolicy = 1;// 1:Random, 2:corner, 3:cross-corner
   int numGames = 1; // in game mode,  1:once, 100:100 times, 10000:10000 times
-  int playoutCount = 2;
+  int playoutCountOption = 2;
   int simStrategy = 1;
   int expandThreshold = 10;// in each node, the threshold to expand game tree
   int depthMax = 4;// -> copy to uct.depthMax
@@ -131,7 +131,7 @@ class gameOptions{
     playoutPolicy = 1;// 1:Random, 2:corner, 3:cross-corner
     numGames = 1; // in game mode,  1:once, 100:100 times, 10000:10000 times
     simStrategy = 1;// 1:MC, 2:UCB1, 3:UCT
-    playoutCount = 2;
+    playoutCountOption = 2;
     expandThreshold = 10;// in each node, the threshold to expand game tree
     depthMax = 4;// -> copy to uct.depthMax
     useEarlyStopRule = 1;// in UCT mode, stop loop at termination or not
@@ -164,7 +164,7 @@ class buttonId{
   int conditionalOrderBrate = 19 ;
   int playoutPolicy = 20;// 1:Random, 2:corner, 3:cross-corner
   int numGames = 21; // in game mode,  1:once, 100:100 times, 10000:10000 times
-  int playoutCount = 22;
+  int playoutCountOption = 22;
   int simStrategy = 23;
   int expandThreshold = 24;// in each node, the threshold to expand game tree
   int depthMax = 25;// -> copy to uct.depthMax
@@ -227,11 +227,8 @@ class simulators {
   boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
   int underCalculation=0;
-  int playoutCount=0;
+  int playoutCountOption=0;
   prize prize=null;
-  int brain(player pl){
-    return -1;
-  }
   void GameStart(){//preparation
   }
   void initialPlayouts(ArrayList<uctNode> nodes, int countMax){
@@ -247,6 +244,9 @@ class simulators {
   void gameEnd(){// terminate
   }
   void mainBoardMouseOn(){// 
+  }
+  int brain(player pl){
+    return -1;
   }
   void clearMainBoardSvs(){
     for (int j=0; j<=25; j++) {

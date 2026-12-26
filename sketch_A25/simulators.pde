@@ -365,19 +365,19 @@ void showSimulator() {
 //          maxNd.getPa(0,p) += wp.panels[p];//
 //        }
 
-//        if (gameOptions.playoutCount==11) {// 10sec
+//        if (gameOptions.playoutCountOption==11) {// 10sec
 //          if (millis()-startTime>=10000) {
 //            simulationManager=sP.GameEnd;
 //          }
-//        } else if (gameOptions.playoutCount==12) {// 30sec
+//        } else if (gameOptions.playoutCountOption==12) {// 30sec
 //          if (millis()-startTime>=30000) {
 //            simulationManager=sP.GameEnd;
 //          }
-//        } else if (gameOptions.playoutCount==13) {// 60sec
+//        } else if (gameOptions.playoutCountOption==13) {// 60sec
 //          if (millis()-startTime>=60000) {
 //            simulationManager=sP.GameEnd;
 //          }
-//        } else if (gameOptions.playoutCount==14) {// limit
+//        } else if (gameOptions.playoutCountOption==14) {// limit
 //          if (simulator.winrateConvergents && simulator.panelsConvergent) {
 //            simulationManager=sP.GameEnd;
 //          }
@@ -435,15 +435,15 @@ void showSimulator() {
 //        simulator.mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
 //        simulator.mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
 //        //maxNd.UCBVariation(maxNd.player, simulator.mainBoard.playoutCount,1) ;
-//        if (gameOptions.playoutCount==11) {// 10sec
+//        if (gameOptions.playoutCountOption==11) {// 10sec
 //          if (millis()-startTime>=10000) {
 //            simulationManager=sP.GameEnd;
 //          }
-//        } else if (gameOptions.playoutCount==12) {// 60sec
+//        } else if (gameOptions.playoutCountOption==12) {// 60sec
 //          if (millis()-startTime>=60000) {
 //            simulationManager=sP.GameEnd;
 //          }
-//        } else {/// gameOptions.playoutCount==13
+//        } else {/// gameOptions.playoutCountOption==13
 //          if (simulator.mainBoard.playoutCount%1000==0) {//収束しているかを判定する
 //            simulator.winrateConvergents=false;
 //            simulator.panelsConvergent=false;
@@ -505,68 +505,68 @@ void showSimulator() {
 
 
 void UCT1() {
-  int playoutCount = gameOptions.playoutCount;
+  int playoutCountOption = gameOptions.playoutCountOption;
   if (simulationManager==sP.GameStart) {
     //println("UCT1.GameStart");
     startTime=millis();
     uct.chanceNodeOn=0;
-    if (playoutCount == 21) {
+    if (playoutCountOption == 21) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=10;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 22) {
+    } else if (playoutCountOption == 22) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 23) {
+    } else if (playoutCountOption == 23) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
       uct.cancelCountMax=20;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 24) {
+    } else if (playoutCountOption == 24) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
       uct.cancelCountMax=100000;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 26) {
+    } else if (playoutCountOption == 26) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 1;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 27) {
+    } else if (playoutCountOption == 27) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 2;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 28) {
+    } else if (playoutCountOption == 28) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 1;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 29) {
+    } else if (playoutCountOption == 29) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
       uct.cancelCountMax=1000000;
       uct.pruningThreshold = 2;
       uct.uctOption=gameOptions.uctOption;
-    } else if (playoutCount == 25) {
+    } else if (playoutCountOption == 25) {
       uct.expandThreshold=gameOptions.expandThreshold;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=gameOptions.depthMax;

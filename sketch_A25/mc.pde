@@ -44,7 +44,7 @@ class MonteCarlo extends simulators{
     // 画面上の勝率などの数字の色をプレイヤー色に設定
     mainBoard.svColor = rootPlayer;
     // プレイアウト数のカウント
-    mainBoard.playoutCount=0;
+    mainBoard.playoutCountOption=0;
     // 9 //
     simulatorOrder= new playerOrder();
     simulatorOrder.type=gameOptions.playerOrder ;// 手番の重みづけ設定、外部パラメータと連動する
@@ -81,7 +81,7 @@ class MonteCarlo extends simulators{
           subBoard.setCol(i, 5);// 黄色を置く
           subBoard.copyBoardToBd(newNode.bd);// ノードへコピー
         } 
-        if (gameOptions.playoutCount==4){
+        if (gameOptions.playoutCountOption==4){
           errCount = rootNode.legalMoves.size();
           errWin = new float[errCount];
           errPanel = new float[errCount];
@@ -116,7 +116,7 @@ class MonteCarlo extends simulators{
     mainBoard.copyBoardToSub(subBoard);// 問題画面をSubにコピー
     subBoard.copyBoardToBd(newNode.bd);// ノードにコピー
     //moveを実現しておく？
-    if (gameOptions.playoutCount==4){
+    if (gameOptions.playoutCountOption==4){
       errCount = rootNode.legalMoves.size();
       errWin = new float[errCount];
       errPanel = new float[errCount];
@@ -133,22 +133,22 @@ class MonteCarlo extends simulators{
     }
     mainBoard.playoutCount ++;//シミュレーション回数（分母）
     //表示データの更新
-    int playoutCount = gameOptions.playoutCount;
-    if (playoutCount==1) {// 1000 times
+    int playoutCountOption = gameOptions.playoutCountOption;
+    if (playoutCountOption==1) {// 1000 times
       if (mainBoard.playoutCount>=1000) {
         underCalculation=-1;
         simulationManager=sP.GameEnd;
       }
-    } else if (playoutCount==2) {// 10000 times
+    } else if (playoutCountOption==2) {// 10000 times
       if (mainBoard.playoutCount>=10000) {
         underCalculation=-1;
         simulationManager=sP.GameEnd;
       }
-    } else if (playoutCount==3) {// 100000 times
+    } else if (playoutCountOption==3) {// 100000 times
       if (mainBoard.playoutCount>=100000) {
         simulationManager=sP.GameEnd;
       }
-    } else {// playoutCount==4 //
+    } else {// playoutCountOption==4 //
       if (winrateConvergents && panelsConvergent) {
         underCalculation=-1;
         simulationManager=sP.GameEnd;
@@ -191,20 +191,20 @@ class MonteCarlo extends simulators{
       }
     }
     mainBoard.playoutCount ++;//シミュレーション回数（分母）
-    int playoutCount = gameOptions.playoutCount;
-    if (playoutCount==1) {// 1000 times
+    int playoutCountOption = gameOptions.playoutCountOption;
+    if (playoutCountOption==1) {// 1000 times
       if (mainBoard.playoutCount>=1000) {
         simulationManager=sP.GameEnd;
       }
-    } else if (playoutCount==2) {// 10000 times
+    } else if (playoutCountOption==2) {// 10000 times
       if (mainBoard.playoutCount>=10000) {
         simulationManager=sP.GameEnd;
       }
-    } else if (playoutCount==3) {// 100000 times
+    } else if (playoutCountOption==3) {// 100000 times
       if (mainBoard.playoutCount>=100000) {
         simulationManager=sP.GameEnd;
       }
-    } else {// playoutCount==4 //
+    } else {// playoutCountOption==4 //
       // 収束するまで
       if (winrateConvergents && panelsConvergent) {
         simulationManager=sP.GameEnd;
