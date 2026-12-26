@@ -509,7 +509,6 @@ void UCT1() {
   if (simulationManager==sP.GameStart) {
     //println("UCT1.GameStart");
     startTime=millis();
-    uct.chanceNodeOn=0;
     if (playoutCountOption == 21) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
@@ -585,7 +584,6 @@ void UCT1() {
       }
       uct.uctOption=gameOptions.uctOption;
     }
-    uct.chanceNodeOn=gameOptions.chanceNodeOn;
     uct.pruningThreshold=gameOptions.pruning;
     // プレーヤーをランダムプレーヤーに設定
     simulator.initParticipantsRandom();

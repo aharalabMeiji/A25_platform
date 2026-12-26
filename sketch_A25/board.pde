@@ -194,7 +194,6 @@ class board {
       if (gameOptions.useEarlyStopRule==1) simStrategy += "/wC";
       else simStrategy += "/woC";
     }
-    if (gameOptions.chanceNodeOn==1) simStrategy += "/CN";
     if (gameOptions.pruning==1) simStrategy += "/P1";
     if (gameOptions.pruning==2) simStrategy += "/P2";
     simStrategy += "/";

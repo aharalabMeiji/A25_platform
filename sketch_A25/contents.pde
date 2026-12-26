@@ -305,9 +305,6 @@ class contents{
           showButtonMultipleChoiceX("[W]", new button(), buttonId.Absence1W, 1, gameOptions.Absence1W);
           showButtonMultipleChoiceX("[B]", new button(), buttonId.Absence1B, 1, gameOptions.Absence1B);
           newLine(1);
-          showMessagePass("Chance Nodes:", this.left, this.top);
-          showButtonMultipleChoiceX("[off]", new button(), buttonId.chanceNodeOn, 0, gameOptions.chanceNodeOn);
-          showButtonMultipleChoiceX("[on]", new button(), buttonId.chanceNodeOn, 1, gameOptions.chanceNodeOn);
           showMessagePass("/  Pruning:", this.left, this.top);
           showButtonMultipleChoiceX("[P1]", new button(), buttonId.pruning, 1, gameOptions.pruning);
           showButtonMultipleChoiceX("[P2]", new button(), buttonId.pruning, 2, gameOptions.pruning);

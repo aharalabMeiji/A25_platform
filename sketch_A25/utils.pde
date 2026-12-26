@@ -48,7 +48,7 @@ class globals {
     utils.gameMainBoard = new board();
     utils.gameSubBoard = new board();
   }
-  void guruguru(int i){
+  void guruguru(int i) {
     switch(i) {
     case 0:
       fill(#1E90FF);
@@ -80,13 +80,12 @@ class globals {
       break;
     }
   }
-
 };
 
 
 //
 gameOptions gameOptions = new gameOptions();
-class gameOptions{
+class gameOptions {
   int gameMode = 0; // 0 game, 1 simulation
   int gamePlayer1 = 0; // 0 random, 1 MC, 2 UCB1,...
   int gamePlayer2 = 0; // 0 random, 1 MC, 2 UCB1,...
@@ -112,7 +111,6 @@ class gameOptions{
   int Absence1G = 0; // 'Otachi' of G player next turn
   int Absence1W = 0; // 'Otachi' of W player next turn
   int Absence1B = 0; // 'Otachi' of B player next turn
-  int chanceNodeOn = 1;// use chance node 
   int uctOption = 1;//1: maxn, 2:paranoid , 3:maxn + paranoid
   int pruning = 999;/// threshold for pruning
   int START=1;
@@ -143,7 +141,6 @@ class gameOptions{
     Absence1G = 0; // 'Otachi' of G player next turn
     Absence1W = 0; // 'Otachi' of W player next turn
     Absence1B = 0; // 'Otachi' of B player next turn
-    chanceNodeOn = 1;// use chance node 
     uctOption = 1;//1: maxn, 2:paranoid , 3:maxn + paranoid
     pruning = 999;/// threshold for pruning
     START=1;
@@ -151,7 +148,7 @@ class gameOptions{
 }
 
 buttonId buttonId = new buttonId();
-class buttonId{
+class buttonId {
   int gameMode = 10;
   int gamePlayer1 = 11; // 0 random, 1 MC, 2 UCB1,...
   int gamePlayer2 = 12; // 0 random, 1 MC, 2 UCB1,...
@@ -177,10 +174,9 @@ class buttonId{
   int Absence1G = 31; // 'Otachi' of G player next turn
   int Absence1W = 32; // 'Otachi' of W player next turn
   int Absence1B = 33; // 'Otachi' of B player next turn
-  int chanceNodeOn = 34;// use chance node 
   int uctOption = 35;//1: maxn, 2:paranoid , 3:maxn + paranoid
   int pruning = 36;/// threshold for pruning
-  
+
   int NewList = 49;
   int OpenFile = 50;
   int SaveFile = 51;
@@ -188,8 +184,6 @@ class buttonId{
   int KifuFolder = 53;
   int START = 54;
   int Experiment = 55;
-  
-
 };
 
 int winPointRule = 1;// 0: 単独勝利のみ勝ち、 1:トップ者で按分、2:トップであれば勝ち
@@ -208,14 +202,14 @@ class games {
   int times100=100;
   int times1000=1000;
   playerOrder gameOrder;
-  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// 
+  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;//
 }
 
 // simulators
 simulators mySimulator = null;
 simulators simulator=new simulators();
 class simulators {
-  int simStrategy = 1;// 1:MC, 2:UCB1, 3:UCT 
+  int simStrategy = 1;// 1:MC, 2:UCB1, 3:UCT
   player[] Participants;//これは残す
   board mainBoard;
   board subBoard;
@@ -223,58 +217,58 @@ class simulators {
   int rootPlayer=1;//1~4
   int nextPlayer=1;//1~4
   playerOrder simulatorOrder;
-  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;// 
+  int conditionalOrderRrate=1, conditionalOrderGrate =1, conditionalOrderWrate =1, conditionalOrderBrate =1;//
   boolean winrateConvergents, panelsConvergent;// 収束するかどうかの判定結果
   float prevWinrate1=0, prevWinrate2=0, prevPanels1=0, prevPanels2=0;// 10 //
   int underCalculation=0;
   int playoutCountOption=0;
   prize prize=null;
-  void GameStart(){//preparation
+  void GameStart() {//preparation
   }
-  void initialPlayouts(ArrayList<uctNode> nodes, int countMax){
+  void initialPlayouts(ArrayList<uctNode> nodes, int countMax) {
   }
-  void setStartBoardAttackChance(){// start
+  void setStartBoardAttackChance() {// start
   }
-  void setStartBoardRegular(){// start
+  void setStartBoardRegular() {// start
   }
-  void runMCAttackChance(){// loop
+  void runMCAttackChance() {// loop
   }
-  void runMCRegular(){// loop
+  void runMCRegular() {// loop
   }
-  void gameEnd(){// terminate
+  void gameEnd() {// terminate
   }
-  void mainBoardMouseOn(){// 
+  void mainBoardMouseOn() {//
   }
-  int brain(player pl){
+  int brain(player pl) {
     return -1;
   }
-  void clearMainBoardSvs(){
+  void clearMainBoardSvs() {
     for (int j=0; j<=25; j++) {
       mainBoard.sv[j]=0;
       mainBoard.sv2[j]=0;
     }
   }
-  void initMainBoardSs(int[] bd){
+  void initMainBoardSs(int[] bd) {
     for (int i=0; i<25; i++) {
       mainBoard.s[i].col = bd[i];
       mainBoard.s[i].marked = 0;
     }
   }
-  void initMainBoardFromBoard(board bd){
+  void initMainBoardFromBoard(board bd) {
     for (int i=0; i<25; i++) {
       mainBoard.s[i].col = bd.s[i].col;
       mainBoard.s[i].marked = 0;
     }
   }
-  void initParticipantsRandom(){
+  void initParticipantsRandom() {
     Participants = new player[5];
     for (int p=1; p<5; p++) {
-      if (gameOptions.playoutPolicy==2) 
+      if (gameOptions.playoutPolicy==2)
         Participants[p] = new player(p, "random", brainType.Heuristic1);//
-      else if (gameOptions.playoutPolicy==3) 
+      else if (gameOptions.playoutPolicy==3)
         Participants[p] = new player(p, "random", brainType.Heuristic2);//
-      else 
-        Participants[p] = new player(p, "random", brainType.Random);
+      else
+      Participants[p] = new player(p, "random", brainType.Random);
     }
   }
   void displayBestStats(prize prize, float yy) {
@@ -291,7 +285,6 @@ class simulators {
       text(msg, utils.subL, yy+utils.fontSize*1.5*(pr-1) );
     }
   }
-  
 }
 
 //int simulator.nextPlayer=1;//1~4

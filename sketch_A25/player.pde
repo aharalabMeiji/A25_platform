@@ -89,7 +89,6 @@ class player {
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=10;
-      uct.chanceNodeOn=1;
       uct.pruningThreshold=999;
       uct.uctOption=1;// maxn
       return uct.mctsBrain(this);//250618 現在の一つの解
@@ -99,7 +98,6 @@ class player {
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000;
-      uct.chanceNodeOn=1;
       uct.pruningThreshold=1;
       uct.uctOption=1;// maxn
       return uct.mctsBrain(this);//260114 枝切りの提案１
@@ -109,7 +107,6 @@ class player {
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000;
-      uct.chanceNodeOn=1;
       uct.pruningThreshold=2;
       uct.uctOption=1;// maxn
       return uct.mctsBrain(this);//260114 枝切りの提案2
@@ -119,7 +116,6 @@ class player {
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000;
-      uct.chanceNodeOn=1;
       uct.pruningThreshold=1;
       uct.uctOption=2; //paranoid
       return uct.mctsBrain(this);//260718 Pruning1-paranoid-UCT
@@ -129,7 +125,6 @@ class player {
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000;
-      uct.chanceNodeOn=1;
       uct.pruningThreshold=1;
       uct.uctOption=3; //hybrid
       return uct.mctsBrain(this);//260718 Pruning1-hybrid-UCT
@@ -139,7 +134,6 @@ class player {
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
-      uct.chanceNodeOn=1;
       uct.pruningThreshold=1;
       uct.uctOption=1; //max^n
       return uct.mctsBrain(this);//260718 Pruning1-paranoid-UCT
@@ -149,7 +143,6 @@ class player {
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
       uct.cancelCountMax=1000000;
-      uct.chanceNodeOn=1;
       uct.pruningThreshold=1;
       uct.uctOption=2; //paranoid
       return uct.mctsBrain(this);//260718 Pruning1-paranoid-UCT

@@ -208,8 +208,6 @@ void mousePressed() {
             gameOptions.Absence1W = b.dictInt;
           } else if (b.dictKey==buttonId.Absence1B){
             gameOptions.Absence1B = b.dictInt;
-          } else if (b.dictKey==buttonId.chanceNodeOn){
-            gameOptions.chanceNodeOn = b.dictInt;
           } else if (b.dictKey==buttonId.pruning){
             gameOptions.pruning = b.dictInt;
           } else if (b.dictKey==buttonId.uctOption){

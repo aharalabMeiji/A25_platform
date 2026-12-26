@@ -3,7 +3,6 @@ class MonteCarlo extends simulators{
   // 3 //board mainBoard;
   // 4 //board subBoard;
   // 5 //uctNode rootNode=null;
-  // 6 //int nextPlayer=1;//1~4
   // int rootPlayer=1;//1~4
   // 8 //int startTime;
   // 9 // playerOrder simulatorOrder;
@@ -43,8 +42,8 @@ class MonteCarlo extends simulators{
     mainBoard.buildVP(rootPlayer);// 
     // 画面上の勝率などの数字の色をプレイヤー色に設定
     mainBoard.svColor = rootPlayer;
-    // プレイアウト数のカウント
-    mainBoard.playoutCountOption=0;
+    // 表示用のプレイアウト数のカウント
+    mainBoard.playoutCount=0;
     // 9 //
     simulatorOrder= new playerOrder();
     simulatorOrder.type=gameOptions.playerOrder ;// 手番の重みづけ設定、外部パラメータと連動する

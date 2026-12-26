@@ -19,7 +19,6 @@ class uctClass {
   int depthMax = 4;
   int cancelCountMax=10;
   float maxNodeWinrate=0.0;
-  int chanceNodeOn=0;
   int uctOption = 1;
   int pruningThreshold=999;
   player nextPlayer=null;
@@ -64,7 +63,6 @@ class uctClass {
     ret += ("D"+depthMax+"/");
     if (cancelCountMax<100) ret +=  ("C"+cancelCountMax+"/");//uct.terminateThreshold,
     else ret += "woC/";
-    if (chanceNodeOn==0) ret += "nonCN/";
     if (pruningThreshold<999) {
       ret += ("P"+uct.pruningThreshold+"/");
       if (uctOption==1) ret +="maxn/";
@@ -227,26 +225,25 @@ class uctClass {
         winPoint = playoutToEnd(mainBoard, participants, nextplayer);//ここは次手番をnextplayerとする。
         qtyPlayouts ++;
         pl.myBoard.playoutCount ++;
-        if (chanceNodeOn==1) {// //chanceNodeOn=1; waRには「積み上げ」、waには「平均化」
-          //print(count+" OK5");
-          nd.addNa(nextplayer, 1);
-          for (int p=1; p<=4; p++) {
-            nd.addWa(nextplayer, p, winPoint.points[p]);
-            nd.addPa(nextplayer, p, winPoint.panels[p]);
-          }
-          nd.na ++;//
-          // nd.na = nd.naR + nd.naG + nd.naW + nd.naB;
-          for (int p=1; p<=4; p++) {
-            nd.setWa(0,p,averageBackPropagate(nd, p, true));
-            nd.setPa(0,p,averageBackPropagate(nd, p, false));
-          }
-        } else {// 旧式// waへ「積み上げ」
-          nd.na ++;//
-          for (int p=1; p<=4; p++) {
-            nd.addWa(0,p,winPoint.points[p]);//
-            nd.addPa(0,p,winPoint.panels[p]);//
-          }
+        //waRには「積み上げ」、waには「平均化」
+        nd.addNa(nextplayer, 1);
+        for (int p=1; p<=4; p++) {
+          nd.addWa(nextplayer, p, winPoint.points[p]);
+          nd.addPa(nextplayer, p, winPoint.panels[p]);
         }
+        nd.na ++;//
+        // nd.na = nd.naR + nd.naG + nd.naW + nd.naB;
+        for (int p=1; p<=4; p++) {
+          nd.setWa(0,p,averageBackPropagate(nd, p, true));
+          nd.setPa(0,p,averageBackPropagate(nd, p, false));
+        }
+        // 旧式// waへ「積み上げ」
+        //  nd.na ++;//
+        //  for (int p=1; p<=4; p++) {
+        //    nd.addWa(0,p,winPoint.points[p]);//
+        //    nd.addPa(0,p,winPoint.panels[p]);//
+        //  }
+        //}
       }
     }
     // 最善勝率より、かなり低い枝はカットする。-> 不採用
@@ -310,33 +307,31 @@ class uctClass {
     this.playoutWinPoint = playoutToEnd(this.playoutBoard, this.participants, nextplayer);
     uctMaxNode.na ++;//
     qtyPlayouts ++;
-    //println("uctMctsBrain:nd.getWa(0,p)、nd.getPa(0,p)、nd.uct[p]");
-    if (chanceNodeOn==1) {////chanceNodeOn=1; waRには「積み上げ」、waには「平均化」
-      // このタイミングで、「差」を計算しておく。
-      for (int p=1; p<=4; p++) {
-        wDeltas[p] = this.playoutWinPoint.points[p];
-        pDeltas[p] = this.playoutWinPoint.panels[p];
-      }
-      if (nextplayer>=1 && nextplayer<=4){
-        for (int p=1; p<=4; p++) {
-          uctMaxNode.addWa(nextplayer,p,wDeltas[p]);
-          uctMaxNode.addPa(nextplayer,p,pDeltas[p]);
-        }
-        uctMaxNode.addNa(nextplayer,1);
-      }
-      for (int p=1; p<=4; p++) {
-        wDeltas[p] = averageBackPropagate(uctMaxNode, p, true)-uctMaxNode.getWa(0,p);
-        uctMaxNode.addWa(0,p,wDeltas[p]);
-        pDeltas[p] = averageBackPropagate(uctMaxNode, p, false)-uctMaxNode.getPa(0,p);
-        uctMaxNode.addPa(0,p,pDeltas[p]);
-      }
-      //println("->",int(uctMaxNode.na)+":"+int(uctMaxNode.naR)+":"+int(uctMaxNode.naG)+":"+int(uctMaxNode.naW)+":"+int(uctMaxNode.naB));
-    } else {// 旧式　// waへ「積み上げ」
-      for (int p=1; p<=4; p++) {
-        uctMaxNode.addWa(0,p,this.playoutWinPoint.points[p]);//2回め以降は和
-        uctMaxNode.addPa(0,p,this.playoutWinPoint.panels[p]);//2回め以降は和
-      }
+    //waRには「積み上げ」、waには「平均化」
+    // このタイミングで、「差」を計算しておく。
+    for (int p=1; p<=4; p++) {
+      wDeltas[p] = this.playoutWinPoint.points[p];
+      pDeltas[p] = this.playoutWinPoint.panels[p];
     }
+    if (nextplayer>=1 && nextplayer<=4){
+      for (int p=1; p<=4; p++) {
+        uctMaxNode.addWa(nextplayer,p,wDeltas[p]);
+        uctMaxNode.addPa(nextplayer,p,pDeltas[p]);
+      }
+      uctMaxNode.addNa(nextplayer,1);
+    }
+    for (int p=1; p<=4; p++) {
+      wDeltas[p] = averageBackPropagate(uctMaxNode, p, true)-uctMaxNode.getWa(0,p);
+      uctMaxNode.addWa(0,p,wDeltas[p]);
+      pDeltas[p] = averageBackPropagate(uctMaxNode, p, false)-uctMaxNode.getPa(0,p);
+      uctMaxNode.addPa(0,p,pDeltas[p]);
+    }
+    //println("->",int(uctMaxNode.na)+":"+int(uctMaxNode.naR)+":"+int(uctMaxNode.naG)+":"+int(uctMaxNode.naW)+":"+int(uctMaxNode.naB));
+    // 旧式　// waへ「積み上げ」
+    //for (int p=1; p<=4; p++) {
+    //  uctMaxNode.addWa(0,p,this.playoutWinPoint.points[p]);//2回め以降は和
+    //  uctMaxNode.addPa(0,p,this.playoutWinPoint.panels[p]);//2回め以降は和
+    //}
     //println("親にさかのぼってデータを更新する");
     uctNode nd0 = uctMaxNode;
     uctNode ndC = null;
@@ -347,29 +342,29 @@ class uctClass {
         // chance node であるなしに関わらず、上に合流するのが「旧式」//uct.chanceNodeOn=0;
         // chance node から上にあげるときには式を変更するのが「新式」//uct.chanceNodeOn=1;
         nd0.na ++;
-        if (chanceNodeOn==1) {// 「新式」//uct.chanceNodeOn=1;
-          if ( ndC.player >= 1 && ndC.player<=4) { // 次がRの手番
-            // 論理的には、 nd0.childRにぶら下がっているノードのwa[p]の総和をwaR[p]に入れる感じ。
-            // ただ、それをやっていると、計算量が増えるので、wa[p]の差分だけを記録して、それを加える。
-            nd0.nx[ndC.player] ++ ;// nd0.childRにぶら下がっているノードのnaの総和と一致するハズ。
-            for (int p=1; p<=4; p++) {
-              nd0.addWa(ndC.player,p,wDeltas[p]);// 前段で「差」を計算しておいて、それを加える。
-              nd0.addPa(ndC.player,p,pDeltas[p]);
-            }
-          } 
+        // 「新式」//uct.chanceNodeOn=1;
+        if ( ndC.player >= 1 && ndC.player<=4) { // 次がRの手番
+          // 論理的には、 nd0.childRにぶら下がっているノードのwa[p]の総和をwaR[p]に入れる感じ。
+          // ただ、それをやっていると、計算量が増えるので、wa[p]の差分だけを記録して、それを加える。
+          nd0.nx[ndC.player] ++ ;// nd0.childRにぶら下がっているノードのnaの総和と一致するハズ。
           for (int p=1; p<=4; p++) {
-            // このタイミングで、「差」を計算しておく。
-            wDeltas[p] = averageBackPropagate(nd0, p, true) - nd0.getWa(0,p);
-            nd0.addWa(0,p,wDeltas[p]);//
-            pDeltas[p] = averageBackPropagate(nd0, p, false) - nd0.getPa(0,p);
-            nd0.addPa(0,p,pDeltas[p]);//
+            nd0.addWa(ndC.player,p,wDeltas[p]);// 前段で「差」を計算しておいて、それを加える。
+            nd0.addPa(ndC.player,p,pDeltas[p]);
           }
-        } else {//「旧式」//uct.chanceNodeOn=0;
-          for (int p=1; p<=4; p++) {
-            nd0.addWa(0,p,this.playoutWinPoint.points[p]);//2回め以降は和
-            nd0.addPa(0,p,this.playoutWinPoint.panels[p]);//2回め以降は和
-          }
+        } 
+        for (int p=1; p<=4; p++) {
+          // このタイミングで、「差」を計算しておく。
+          wDeltas[p] = averageBackPropagate(nd0, p, true) - nd0.getWa(0,p);
+          nd0.addWa(0,p,wDeltas[p]);//
+          pDeltas[p] = averageBackPropagate(nd0, p, false) - nd0.getPa(0,p);
+          nd0.addPa(0,p,pDeltas[p]);//
         }
+        //「旧式」//uct.chanceNodeOn=0;
+        //for (int p=1; p<=4; p++) {
+        //  nd0.addWa(0,p,this.playoutWinPoint.points[p]);//2回め以降は和
+        //  nd0.addPa(0,p,this.playoutWinPoint.panels[p]);//2回め以降は和
+        //}
+        
         //println("uctMctsBrain:→　ノード ",nd0.id, "のデータ("+nd0.getWa(0,1)+","+nd0.getWa(0,2)+","+nd0.getWa(0,3)+","+nd0.getWa(0,4)+")/"+nd0.na);
       } else {// ルートまでたどり着いた、の意味
         // ルートまでたどり着いて、なにか作業する必要があればここに書く。
