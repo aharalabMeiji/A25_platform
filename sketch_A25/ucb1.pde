@@ -222,7 +222,7 @@ class UCB1Simulator extends simulators {
           float err = sqrt(bestWinrate * (1.0 - bestWinrate)/bestWinNode.na)*3.0;
           for (int k=numBestMoves-1; k>=0; k--){
             uctNode thisNode=bestMoves.get(k);
-            float thisWinrate = thisNode.wa[thisNode.player]/thisNode.na;
+            float thisWinrate = thisNode.wx[thisNode.player]/thisNode.na;
             if (thisWinrate < bestWinrate-err){
               //println("We delete "+thisNode.id+" from bestMoves.");
               tick = millis();
@@ -252,8 +252,8 @@ class UCB1Simulator extends simulators {
       mainBoard.playoutCount ++;// 盤面表示で使用
       maxUcb1Node.ancestor.na ++;// こちらを使いたい
       wp.addWPToNode(maxUcb1Node);
-      mainBoard.sv[maxUcb1Node.move] = maxUcb1Node.wa[maxUcb1Node.player]/maxUcb1Node.na;
-      mainBoard.sv2[maxUcb1Node.move] = maxUcb1Node.pa[maxUcb1Node.player]/maxUcb1Node.na;
+      mainBoard.sv[maxUcb1Node.move] = maxUcb1Node.wx[maxUcb1Node.player]/maxUcb1Node.na;
+      mainBoard.sv2[maxUcb1Node.move] = maxUcb1Node.px[maxUcb1Node.player]/maxUcb1Node.na;
       if (playoutCount==11) {// 10sec
         if (millis()-startTime>=10000) {
           simulationManager=sP.GameEnd;
@@ -329,7 +329,7 @@ class UCB1Simulator extends simulators {
             float err = sqrt(bestWinrate * (1.0 - bestWinrate)/bestWinNode.na)*3.0;
             for (int k=numBestMoves-1; k>=0; k--){
               uctNode thisNode=bestMoves.get(k);
-              float thisWinrate = thisNode.wa[thisNode.player]/thisNode.na;
+              float thisWinrate = thisNode.wx[thisNode.player]/thisNode.na;
               if (thisWinrate < bestWinrate-err){
                 //println("We delete "+thisNode.id+" from bestMoves.");
                 tick = millis();

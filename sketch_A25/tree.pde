@@ -20,7 +20,7 @@ class treeNode {
     stroke(0);
     fill(0);
     //textSize(utils.fontSize);
-    String msg = thisNode.id+"\n("+nf(thisNode.wa[thisNode.player]/thisNode.na, 1, 3)+")";
+    String msg = thisNode.id+"\n("+nf(thisNode.getWa(0,thisNode.player)/thisNode.na, 1, 3)+")";
     text(msg, int(x+dx), int(y+dy*11));
   }
 };

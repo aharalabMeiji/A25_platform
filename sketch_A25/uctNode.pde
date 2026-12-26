@@ -3,91 +3,106 @@ class gameNode {
 }
 
 class uctNode{
-  //以下、意図的にRGWBについては配列を用いていない。エラーを回避するため。
+  
   float na=0;// このノードの試行回数
-  float naR=0, naG=0, naW=0, naB=0;// このノードの試行回数
+  float[] nx, no;// チャンスノード(1-4)の試行回数
   boolean[] onRGWB;
-  float[] wa;// このノードの（誰にとっての）勝利回数
-  float[] waR, waG, waW, waB ;// このノードの（誰にとっての）勝利回数
-  float[] pa;// このノードの（誰にとっての）累積パネル数
-  float[] paR, paG, paW, paB;// このノードの（誰にとっての）累積パネル数
+  float[] wx;// このノード(0)、チャンスノード(1-4)の勝利回数
+  float[] wo;// このノード(0)、チャンスノード(1-4)の（逆伝播に依存しない）勝利回数
+  float[] px;// このノード(0)、チャンスノード(1-4)の累積パネル数
+  float[] po;// このノード(0)、チャンスノード(1-4)の（逆伝播に依存しない）累積パネル数
+  //float[] waR, waG, waW, waB ;// このノードの（誰にとっての）勝利回数
+  //float[] paR, paG, paW, paB;// このノードの（誰にとっての）累積パネル数
   int ncR, ncG, ncW, ncB;//このノードの（誰にとっての）展開済みの子ノードの数
   int []bd;// 盤面// ここをboard 型にするかどうか。
   //float NN=1;// 累計試行回数
-  float[] uct;
-  int player=0;
+  float[] uct;//使わないかも
+  int player=0;//currentPlayerがいいかも
   int rootPlayer=0;// = this.ancestor.player
   int move=-1;// attack chance時には、625までの数が入る。
   ArrayList<uctNode> legalMoves=null;// children から変更。深さ１の子供たち。
   ArrayList<uctNode> childR,childG,childW,childB;// チャンスノードの代わりに、子供を４つに分ける251018
-  uctNode bcR, bcG, bcW, bcB;// best child
+  uctNode bcR, bcG, bcW, bcB;// best child　使わないかも
   String id;
   int depth;
-  uctNode parent=null;//必要
+  uctNode parent=null;//すぐ上の手ノード
   boolean attackChanceNode=false;
-  ArrayList<uctNode> activeNodes=null;// アクティブな子ノード
-  uctNode ancestor = null;// 第1世代の子ノード
-  Thread myThread = null;
-  boolean thisIsChanceNode = false;// チャンスノードではない／である
+  ArrayList<uctNode> activeNodes=null;// アクティブな葉ノード
+  uctNode ancestor = null;// 第1世代の子ノード＝葉ノードの先祖
+  //boolean thisIsChanceNode = false;// チャンスノードではない／である
   uctNode() {
     this.initUctNode();
-    thisIsChanceNode=false;
+    //thisIsChanceNode=false;
   }
   void initUctNode(){
-    na=1;
-    wa=new float[5];waR=new float[5];waG=new float[5];waW=new float[5];waB=new float[5];
-    for (int p=0; p<5; p++) {
-      wa[p]=0;waR[p]=0;waG[p]=0;waW[p]=0;waB[p]=0;
-    }
-    pa=new float[5];paR=new float[5];paG=new float[5];paW=new float[5];paB=new float[5];
-    for (int p=0; p<5; p++) {
-      pa[p]=0;paR[p]=0;paG[p]=0;paW[p]=0;paB[p]=0;
-    }
-    bd= new int[25];
-    //NN=1;
-    uct=new float[5];
-    for (int p=0; p<5; p++) uct[p]=0;
+    initRewardOfNode();
+    bd=new int[25];
+    uct=new float[5];//使わないかも
+    for (int p=0; p<5; p++) uct[p]=0;//使わないかも
     legalMoves = null;
     childR = childG = childW = childB = null;
-    ncR=ncG=ncW=ncB=0;//小ノードの数
-    bcR=bcG=bcW=bcB=null;// best child
+    ncR=ncG=ncW=ncB=0;//小ノードの数、つかわない
+    bcR=bcG=bcW=bcB=null;// best child、つかわない
     id="";
     depth=0;    
     attackChanceNode=false;
   }
   void initRewardOfNode(){
-    na=0;
-    wa=new float[5];
-    for (int p=0; p<5; p++) wa[p]=0;
-    pa=new float[5];
-    for (int p=0; p<5; p++) pa[p]=0;
+    na=0;nx=new float[5];no=new float[5];
+    for (int p=0; p<5; p++) nx[p]=no[p]=0;
+    wx=new float[25];wo=new float[25];
+    for (int p=0; p<25; p++) wx[p]=wo[p]=0;
+    px=new float[25];po=new float[25];
+    for (int p=0; p<25; p++) px[p]=po[p]=0;
   }
-  void addNa(int player, float offset){
+  float getNa(int player){
     switch(player){
-      case 0: na += offset; break;
-      case 1: naR += offset; break;
-      case 2: naG += offset; break;
-      case 3: naW += offset; break;
-      default: naB += offset; break;
+      case 0: return na;
+      case 1:case 2:case 3:case 4: return nx[player];
+    }
+    return 0;
+  }
+  float getWa(int player, int p){
+    int qp = player * 5 + p;
+    assert 0<=qp && qp<25;
+    return wx[qp];
+  }
+  float getPa(int player, int p){
+    int qp = player * 5 + p;
+    assert 0<=qp && qp<25;
+    return px[qp];
+  }
+  void setNa(int player, float value){
+    switch(player){
+      case 0: na = value; break;
+      case 1: case 2: case 3: case 4: nx[player] = value; break;
     }
   }
-  void addWa(int player, int p, float offset){
+  void setWa(int player, int p, float value){
+    int qp = player * 5 + p;
+    assert 0<=qp && qp<25;
+    wx[qp] = value; 
+  }
+  void setPa(int player, int p, float value){
+    int qp = player * 5 + p;
+    assert 0<=qp && qp<25;
+    px[qp] = value;
+  }
+  void addNa(int player, float buff){
     switch(player){
-      case 0: wa[p] += offset; break;
-      case 1: waR[p] += offset; break;
-      case 2: waG[p] += offset; break;
-      case 3: waW[p] += offset; break;
-      default: waB[p] += offset; break;
+      case 0: na += buff; break;
+      case 1: case 2: case 3: case 4: nx[player] += buff; 
     }
   }
-  void addPa(int player, int p, float offset){
-    switch(player){
-      case 0: pa[p] += offset; break;
-      case 1: paR[p] += offset; break;
-      case 2: paG[p] += offset; break;
-      case 3: paW[p] += offset; break;
-      default: paB[p] += offset; break;
-    }
+  void addWa(int player, int p, float buff){
+    int qp = player * 5 + p;
+    assert 0<=qp && qp<25;
+    wx[qp] += buff;
+  }
+  void addPa(int player, int p, float buff){
+    int qp = player * 5 + p;
+    assert 0<=qp && qp<25;
+    px[qp] += buff;
   }
   boolean setItem(int _p, int _m) {
     player=_p;
@@ -107,78 +122,67 @@ class uctNode{
   void setRootPlayer(int _p){
     this.rootPlayer=_p;
   }
-  float UCTa(int player, int NN) {// NN:　累計試行回数
-    float u1 = wa[player]/na;
-    //float u2 = 1.0*sqrt(log(NN)/na);
-    float u2 = 1.41421356*sqrt(log(NN)/na);
-    //float u2 = 2.0*sqrt(log(NN)/na);
-    return u1 + u2;
-  }
+  //float UCTa(int player, int NN) {// NN:　累計試行回数
+  //  float u1 = wa[player]/na;
+  //  //float u2 = 1.0*sqrt(log(NN)/na);
+  //  float u2 = 1.41421356*sqrt(log(NN)/na);
+  //  //float u2 = 2.0*sqrt(log(NN)/na);
+  //  return u1 + u2;
+  //}
   float UCBValue(int player, int NN){
     // maxnアルゴリズムのUCB値 + 盤面
-    float u1 = wa[player]/na;//
+    float u1 = getWa(0,player)/na;//
     if (u1>0.99 || u1<0.01)
-      u1 += pa[player]/na*0.004;
+      u1 += getPa(0,player)/na*0.004;
     float u2 = 1.41421356*sqrt(log(NN)/na);
     return u1 + u2;
   }
-  float UCTwp(int player, int NN, int option) {// NN:　累計試行回数
+  float UCBVariation(int player, int NN, int option) {// NN:　累計試行回数
     // maxnアルゴリズムのUCB値 + 盤面
     float u1, u2; 
     //print(option);
     switch(option){
     case 2:// paranoid
       if (player==this.rootPlayer){
-        u1 = wa[player]/na;
+        u1 = getWa(0,player)/na;
         if (u1>0.99 || u1<0.01)
-          u1 += pa[player]/na*0.004;
+          u1 += getPa(0,player)/na*0.004;
       } else {
-        u1 = 1.0 - wa[this.rootPlayer]/na;
+        u1 = 1.0 - getWa(0,this.rootPlayer)/na;
         if (u1>0.99 || u1<0.01)
-          u1 += pa[player]/na*0.004;
+          u1 += getPa(0,player)/na*0.004;
       }//println("player="+player+", rootPlayer="+this.rootPlayer);
       u2 = 1.41421356*sqrt(log(NN)/na);
       return u1 + u2;
     case 3:// hybrid (= maxn + paranoid)
       if (player==this.rootPlayer){
-        u1 = wa[player]/na;
+        u1 = getWa(0,player)/na;
         if (u1>0.99 || u1<0.01)
-          u1 += pa[player]*0.004;
+          u1 += getPa(0,player)*0.004;
       } else {
-        u1 = (na - wa[this.rootPlayer]+wa[player])/na/2;
+        u1 = (na - getWa(0,this.rootPlayer)+getWa(0,player))/na/2;
         if (u1>0.99 || u1<0.01)
-          u1 += pa[player]/na*0.004;
+          u1 += getPa(0,player)/na*0.004;
       }//println("player="+player+", rootPlayer="+this.rootPlayer);
       u2 = 1.41421356*sqrt(log(NN)/na);
       return u1 + u2;
     default:
-      u1 = wa[player]/na;
+      u1 = getWa(0,player)/na;//
       if (u1>0.99 || u1<0.01)
-        u1 += pa[player]/na*0.004;
-      //u1 = (wa[player]/na+pa[player]*0.04)/2;
+        u1 += getPa(0,player)/na*0.004;
       u2 = 1.41421356*sqrt(log(NN)/na);
-      return u1 + u2; 
+      return u1 + u2;
     }
   }
-  float UCTb(int player, int NN) {// for MCTS
-    float u1=0;
-    for (int p=1; p>5; p++) {
-      if (p==player) {
-        u1 += wa[player];
-      } else {
-        u1 -= wa[p];
-      }
-      u1 /= na;
-    }
-    float u2 = 1.41421356*sqrt(log(NN)/na);
-    return u1 + u2;
-  }
+
   boolean attackChanceP(){
-    int count=0;
-    for (int i=0; i<25; i++) {
-      if (bd[i]==0) count ++;
+    int count0=0;
+    int count5=0;
+    for (int k=0; k<25; k++) {
+      if (bd[k]==0) count0 ++;
+      if (bd[k]==5) count5 ++;
     }
-    if (count==5) {
+    if (count0==5 && count5==0) {
       return true;
     }
     return false;
@@ -259,7 +263,7 @@ class chanceNode extends uctNode{
   // ここを選べるようにしておくのが良いかと。
   chanceNode(){
     this.initUctNode();
-    thisIsChanceNode=true;
+    //thisIsChanceNode=true;
   }
 }
 

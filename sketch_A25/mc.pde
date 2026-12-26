@@ -79,7 +79,7 @@ class MonteCarlo extends simulators{
           mainBoard.copyBoardToSub(subBoard);// 問題画面をsimulatorSubにコピー
           subBoard.move(rootPlayer, j);// 1手着手する
           subBoard.setCol(i, 5);// 黄色を置く
-          subBoard.copyBoardToBd(newNode. bd);// ノードへコピー
+          subBoard.copyBoardToBd(newNode.bd);// ノードへコピー
         } 
         if (gameOptions.playoutCount==4){
           errCount = rootNode.legalMoves.size();
@@ -129,11 +129,7 @@ class MonteCarlo extends simulators{
       simulatorOrder.randomOrderCount=nd.player+1;//in turnのための手順初期化
       subBoard.copyBdToBoard(nd.bd);
       winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
-      nd.na ++;
-      for (int p=1; p<=4; p++) {
-        nd.wa[p] += wp.points[p];// 総勝ち数
-        nd.pa[p] += wp.panels[p];// 最終パネル枚数の総数
-      }
+      wp.addWPToNode(nd);
     }
     mainBoard.playoutCount ++;//シミュレーション回数（分母）
     //表示データの更新
@@ -183,26 +179,15 @@ class MonteCarlo extends simulators{
       if (nd.move<25) {
         subBoard.copyBdToBoard(nd.bd);
         winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
-        nd.na ++;
-        for (int p=1; p<=4; p++) {
-          nd.wa[p] += wp.points[p];
-          nd.pa[p] += wp.panels[p];
-        }
-        //println(nd.move,nd.wa[1], nd.na);
-        //画面表示指示
-        mainBoard.sv[nd.move] = nd.wa[rootPlayer]/nd.na;//　その着手点はちょっと優秀ということになる。
-        mainBoard.sv2[nd.move] = nd.pa[rootPlayer]/nd.na;// 最終パネル数の累積
+        wp.addWPToNode(nd);
+        //println(nd.move,nd.getWa(0,1), nd.na);
+        setWPToBoard(nd, rootPlayer);
         mainBoard.s[nd.move].marked=rootPlayer;// svを表示する意味
       } else {// あえて着手しなかった場合
         subBoard.copyBdToBoard(nd.bd);
         winPoints wp = playoutToEnd(subBoard, Participants, 0);//そこから最後までシミュレーションを行う。@fullRandomMC
-        nd.na ++;
-        for (int p=1; p<=4; p++) {
-          nd.wa[p] += wp.points[p];
-          nd.pa[p] += wp.panels[p];
-        }
-        mainBoard.sv[nd.move] = nd.wa[rootPlayer]/nd.na;//　その着手点はちょっと優秀ということになる。
-        mainBoard.sv2[nd.move] = nd.pa[rootPlayer]/nd.na;// 最終パネル数の累積
+        wp.addWPToNode(nd);
+        setWPToBoard(nd, rootPlayer);
       }
     }
     mainBoard.playoutCount ++;//シミュレーション回数（分母）
@@ -245,18 +230,20 @@ class MonteCarlo extends simulators{
     if (! mainBoard.attackChanceP()) {// simulation:MC
       mainBoard.svColor = (mainBoard.svColor)%4+1;
       for (uctNode nd : rootNode.legalMoves) {
-        mainBoard.sv[nd.move] = nd.wa[mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
-        mainBoard.sv2[nd.move] = nd.pa[mainBoard.svColor]/nd.na;// 最終パネル数の累積
+        setWPToBoard(nd, mainBoard.svColor);
       }
       mainBoard.displaySimRandom();
     }
   }
-
+  void setWPToBoard(uctNode nd, int col){
+      mainBoard.sv[nd.move] = nd.getWa(0,col)/nd.na;//　期待勝率
+      mainBoard.sv2[nd.move] = nd.getPa(0,col)/nd.na;// 期待パネル数
+  }
   void detectConvergence(){
     for (int k=0; k<errCount; k++){
       uctNode node = rootNode.legalMoves.get(k);
-      float pa = node.pa[rootPlayer]/node.na;
-      float wa = node.wa[rootPlayer]/node.na;
+      float pa = node.getPa(0,rootPlayer)/node.na;
+      float wa = node.getWa(0,rootPlayer)/node.na;
       convCount[k] ++;
       if (abs(errWin[k]-wa)>0.0005){
         errWin[k] = wa;

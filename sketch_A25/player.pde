@@ -81,8 +81,8 @@ class player {
     else if (myBrain==brainType.UCB1){
       return playerSimulator.brain(this);
       //return ucbFastBrain(this, ucb1);
-    } else if (myBrain==brainType.UCB2){
-      return ucbFastBrain(this, ucb2);
+    //} else if (myBrain==brainType.UCB2){
+    //  return ucbFastBrain(this, ucb2);
     } else if (myBrain==brainType.UCTE10D4){
       uct.expandThreshold=10;
       uct.minimumPlayout = 5;

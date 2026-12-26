@@ -424,7 +424,7 @@ void showExpSim(){// 100 times simulation
       String lineData=""; 
       for (int xi=0; xi<legalMovesN; xi++){
         uctNode nd = uct.rootNode.legalMoves.get(xi);
-        lineData += (nd.id+","+nd.wa[1]+","+nd.wa[2]+","+nd.wa[3]+","+nd.wa[4]+","+nd.na);
+        lineData += (nd.id+","+nd.getWa(0,1)+","+nd.getWa(0,2)+","+nd.getWa(0,3)+","+nd.getWa(0,4)+","+nd.na);
         if(xi<legalMovesN-1) lineData += ",";
       }
       writer.write(lineData + "\n");

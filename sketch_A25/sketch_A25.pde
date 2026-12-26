@@ -19,7 +19,6 @@ void setup() {
   initButtons();// button
   simulatorStartBoard = new ArrayList<startBoard>();
   initStartBoard();
-  
 }
 
 void draw() {  
@@ -135,6 +134,7 @@ void mousePressed() {
           if (b.dictKey==buttonId.gameMode) {
             gameOptions.gameMode = 0;
           } else if (b.dictKey==buttonId.simStrategy){
+            mySimulator = null;
             gameOptions.simStrategy=b.dictInt;
             if (b.dictInt==1){
               gameOptions.playoutCount=2;

@@ -80,8 +80,8 @@ class winPoints {
   void addWPToNode(uctNode nd){
     nd.na ++ ;//
     for (int p=1; p<5; p++) {
-      nd.wa[p] += this.points[p];//
-      nd.pa[p] += this.panels[p];//
+      nd.wx[p] += this.points[p];//
+      nd.px[p] += this.panels[p];//
     }
   }
 }
@@ -171,23 +171,23 @@ void displayAllStats(int cursor, int player) {
   int prev= (cursor+loopSize-1)%loopSize;
   uctNode tmpNd = simulator.rootNode.legalMoves.get(prev);
   int move=tmpNd.move;
-  float winrate=tmpNd.wa[player]/tmpNd.na;
-  float panels=tmpNd.pa[player]/tmpNd.na;
+  float winrate=tmpNd.getWa(0,player)/tmpNd.na;
+  float panels=tmpNd.getPa(0,player)/tmpNd.na;
   String msg = "("+(move%25+1)+"-"+(int(move/25)+1)+") "+nf(winrate, 1, 3)+" : "+ nf(panels, 2, 3);
   text(msg, utils.unitSize/2, utils.subU+utils.fontSize*1.5);
   buttonPrevSV.setLT(utils.unitSize/2, utils.subU+utils.fontSize*1.5, msg);
   int now = cursor%loopSize;
   tmpNd = simulator.rootNode.legalMoves.get(now);
   move=tmpNd.move;
-  winrate=tmpNd.wa[player]/tmpNd.na;
-  panels=tmpNd.pa[player]/tmpNd.na;
+  winrate=tmpNd.getWa(0,player)/tmpNd.na;
+  panels=tmpNd.getPa(0,player)/tmpNd.na;
   msg = "("+(move%25+1)+"-"+(int(move/25)+1)+") "+nf(winrate, 1, 3)+" : "+ nf(panels, 2, 3);
   text(msg, utils.unitSize/2, utils.subU+utils.fontSize*3);
   int next= (cursor+1)%loopSize;
   tmpNd = simulator.rootNode.legalMoves.get(next);
   move=tmpNd.move;
-  winrate=tmpNd.wa[player]/tmpNd.na;
-  panels=tmpNd.pa[player]/tmpNd.na;
+  winrate=tmpNd.getWa(0,player)/tmpNd.na;
+  panels=tmpNd.getPa(0,player)/tmpNd.na;
   msg = "("+(move%25+1)+"-"+(int(move/25)+1)+") "+nf(winrate, 1, 3)+" : "+ nf(panels, 2, 3);
   text(msg, utils.unitSize/2, utils.subU+utils.fontSize*4.5);
   buttonNextSV.setLT(utils.unitSize/2, utils.subU+utils.fontSize*4.5, msg);
@@ -279,7 +279,7 @@ void showSimulator() {
 //          simulator.mainBoard.playoutCount ++;
 //          newNode.na=1;//　初回につき代入、以後+=
 //          for (int p=1; p<5; p++) {
-//            newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
+//            newNode.getWa(0,p) = wp.points[p];//　初回につき代入、以後+=
 //          }
 //          //simulator.mainBoard.s[j].marked=1;// この行、様子をみる。実際には、盤面下部に優良データを表示する方針
 //        }
@@ -308,7 +308,7 @@ void showSimulator() {
 //          simulator.mainBoard.playoutCount ++;
 //          newNode.na=1;//　初回につき代入、以後+=
 //          for (int p=1; p<5; p++) {
-//            newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
+//            newNode.getWa(0,p) = wp.points[p];//　初回につき代入、以後+=
 //          }
 //          simulator.mainBoard.s[j].marked=1;
 //        } else {
@@ -332,7 +332,7 @@ void showSimulator() {
 //      simulator.mainBoard.playoutCount ++;
 //      newNode.na=1;//　初回につき代入、以後+=
 //      for (int p=1; p<5; p++) {
-//        newNode.wa[p] = wp.points[p];//　初回につき代入、以後+=
+//        newNode.getWa(0,p) = wp.points[p];//　初回につき代入、以後+=
 //      }
 //      // パスというノードここまで
 //    }
@@ -361,8 +361,8 @@ void showSimulator() {
 //        simulator.mainBoard.playoutCount ++;
 //        maxNd.na ++ ;//
 //        for (int p=1; p<5; p++) {
-//          maxNd.wa[p] += wp.points[p];//
-//          maxNd.pa[p] += wp.panels[p];//
+//          maxNd.getWa(0,p) += wp.points[p];//
+//          maxNd.getPa(0,p) += wp.panels[p];//
 //        }
 
 //        if (gameOptions.playoutCount==11) {// 10sec
@@ -428,13 +428,13 @@ void showSimulator() {
 //        simulator.mainBoard.playoutCount ++;
 //        maxNd.na ++ ;//　
 //        for (int p=1; p<5; p++) {
-//          maxNd.wa[p] += wp.points[p];//
-//          maxNd.pa[p] += wp.panels[p];//
+//          maxNd.getWa(0,p) += wp.points[p];//
+//          maxNd.getPa(0,p) += wp.panels[p];//
 //        }
 //        // 表示データの更新
 //        simulator.mainBoard.sv[maxNd.move] = maxNd.wa[maxNd.player]/maxNd.na;
 //        simulator.mainBoard.sv2[maxNd.move] = maxNd.pa[maxNd.player]/maxNd.na;
-//        //maxNd.UCTwp(maxNd.player, simulator.mainBoard.playoutCount,1) ;
+//        //maxNd.UCBVariation(maxNd.player, simulator.mainBoard.playoutCount,1) ;
 //        if (gameOptions.playoutCount==11) {// 10sec
 //          if (millis()-startTime>=10000) {
 //            simulationManager=sP.GameEnd;
@@ -494,7 +494,7 @@ void showSimulator() {
 //    //for (uctNode nd : ucb.fullNodes) {
 //    //  print(nd.id+" ");
 //    //  for(int p=1;p<5;p++){
-//    //    print((nd.wa[p]/nd.na),(nd.pa[p]/nd.na)+" ");
+//    //    print((nd.getWa(0,p)/nd.na),(nd.getPa(0,p)/nd.na)+" ");
 //    //  }
 //    //  println(nd.na);
 //    //}
@@ -611,8 +611,8 @@ void UCT1() {
       answer = uct.mctsBrainFirstSimulation(uct.nextPlayer);
       if (answer!=-1) {
         uctNode nd = uct.rootNode.legalMoves.get(0);
-        simulator.mainBoard.sv[answer]=nd.wa[uct.nextPlayer.playerColor] / nd.na;
-        simulator.mainBoard.sv2[answer]=nd.pa[uct.nextPlayer.playerColor] / nd.na;
+        simulator.mainBoard.sv[answer]=nd.getWa(0,uct.nextPlayer.playerColor) / nd.na;
+        simulator.mainBoard.sv2[answer]=nd.getPa(0,uct.nextPlayer.playerColor) / nd.na;
         simulator.mainBoard.s[answer].marked=1;
         simulationManager=sP.GameEnd;
         simulator.mainBoard.displaySimUct();
@@ -635,8 +635,8 @@ void UCT1() {
       for (uctNode nd : uct.rootNode.legalMoves) {
         int k = nd.move;//たぶん、kは0～２５
         if (0<=k && k<=25) {
-          simulator.mainBoard.sv[k] = nd.wa[uct.nextPlayer.playerColor] / nd.na;
-          simulator.mainBoard.sv2[k] = nd.pa[uct.nextPlayer.playerColor] / nd.na;
+          simulator.mainBoard.sv[k] = nd.getWa(0,uct.nextPlayer.playerColor) / nd.na;
+          simulator.mainBoard.sv2[k] = nd.getPa(0,uct.nextPlayer.playerColor) / nd.na;
           if (k<25) {
             simulator.mainBoard.s[k].marked = 1;
           }
@@ -657,7 +657,7 @@ void UCT1() {
 
 void printlnAllNodes(uctNode nd, int p) {
   //if (nd.thisIsChanceNode==false){
-  println(""+nd.id+":("+nf(nd.wa[p], 1, 3)+")["+nf(nd.wa[p]/nd.na, 1, 3)+"]:("+nd.na+")");
+  println(""+nd.id+":("+nf(nd.getWa(0,p), 1, 3)+")["+nf(nd.getWa(0,p)/nd.na, 1, 3)+"]:("+nd.na+")");
   //}
   if (! nd.totalChildNullP()) {
     for (uctNode nd0 : nd.childR) {
@@ -717,12 +717,12 @@ void showMcts(player nextPlayer) {
           break;
         }
         if (nd3==null) {
-          message[p2] = nd2.id+" ("+nf(nd2.wa[p2]/nd2.na, 1, 3)+":"+nf(nd2.pa[p2]/nd2.na, 2, 3)+")";
+          message[p2] = nd2.id+" ("+nf(nd2.getWa(0,p2)/nd2.na, 1, 3)+":"+nf(nd2.getPa(0,p2)/nd2.na, 2, 3)+")";
         } else {
-          message[p2] = nd3.id+" ("+nf(nd3.wa[uct.nnNextPlayer]/nd3.na, 1, 3)+":"+nf(nd3.pa[uct.nnNextPlayer]/nd3.na, 2, 3)+")";
+          message[p2] = nd3.id+" ("+nf(nd3.getWa(0,uct.nnNextPlayer)/nd3.na, 1, 3)+":"+nf(nd3.getPa(0,uct.nnNextPlayer)/nd3.na, 2, 3)+")";
         }
       } else {
-        message[p2]=nd2.id+": ("+nf(nd2.wa[p2]/nd2.na, 1, 3)+":"+nf(nd2.pa[p2]/nd2.na, 2, 3)+")";
+        message[p2]=nd2.id+": ("+nf(nd2.getWa(0,p2)/nd2.na, 1, 3)+":"+nf(nd2.getPa(0,p2)/nd2.na, 2, 3)+")";
       }
     } else {
       message[p2]=nd1.id;
@@ -791,16 +791,16 @@ void mousePreesedSimulator() {
       simulator.mainBoard.svColor = (simulator.mainBoard.svColor)%4+1;
       //println("main board has been clicked"+simulator.mainBoard.svColor);
         for (uctNode nd : ucb1.fullNodes) {
-          simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
-          simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
+          simulator.mainBoard.sv[nd.move] = nd.getWa(0,simulator.mainBoard.svColor)/nd.na;//　その着手点はちょっと優秀ということになる。
+          simulator.mainBoard.sv2[nd.move] = nd.getPa(0,simulator.mainBoard.svColor)/nd.na;// 最終パネル数の累積
         }
         simulator.mainBoard.displaySimUcb();
       } else if (gameOptions.simStrategy==3) {
       simulator.mainBoard.svColor = (simulator.mainBoard.svColor)%4+1;
       //println("main board has been clicked"+simulator.mainBoard.svColor);
         for (uctNode nd : uct.rootNode.legalMoves) {
-          simulator.mainBoard.sv[nd.move] = nd.wa[simulator.mainBoard.svColor]/nd.na;//　その着手点はちょっと優秀ということになる。
-          simulator.mainBoard.sv2[nd.move] = nd.pa[simulator.mainBoard.svColor]/nd.na;// 最終パネル数の累積
+          simulator.mainBoard.sv[nd.move] = nd.getWa(0,simulator.mainBoard.svColor)/nd.na;//　その着手点はちょっと優秀ということになる。
+          simulator.mainBoard.sv2[nd.move] = nd.getPa(0,simulator.mainBoard.svColor)/nd.na;// 最終パネル数の累積
         }
         showMcts(uct.nextPlayer);
       }
@@ -878,10 +878,10 @@ void saveGameTree(String filepath) {
 void fileOutputAllWaPa(uctNode nd) {
   //if ( nd.depth<=3) {
   outputGameTree.println(""+nd.id+","+nd.depth+","+
-    nf(nd.wa[1]/nd.na, 1, 6)+","+nf(nd.pa[1]/nd.na, 2, 6)+","+
-    nf(nd.wa[2]/nd.na, 1, 6)+","+nf(nd.pa[2]/nd.na, 2, 6)+","+
-    nf(nd.wa[3]/nd.na, 1, 6)+","+nf(nd.pa[3]/nd.na, 2, 6)+","+
-    nf(nd.wa[4]/nd.na, 1, 6)+","+nf(nd.pa[4]/nd.na, 2, 6)+","+ int(nd.na));
+    nf(nd.getWa(0,1)/nd.na, 1, 6)+","+nf(nd.getPa(0,1)/nd.na, 2, 6)+","+
+    nf(nd.getWa(0,2)/nd.na, 1, 6)+","+nf(nd.getPa(0,2)/nd.na, 2, 6)+","+
+    nf(nd.getWa(0,3)/nd.na, 1, 6)+","+nf(nd.getPa(0,3)/nd.na, 2, 6)+","+
+    nf(nd.getWa(0,4)/nd.na, 1, 6)+","+nf(nd.getPa(0,4)/nd.na, 2, 6)+","+ int(nd.na));
   //}
   if (nd.childR!=null && nd.childR.size()>0) {
     for (uctNode nd2 : nd.childR) {

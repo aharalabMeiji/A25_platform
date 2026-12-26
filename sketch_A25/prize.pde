@@ -91,8 +91,8 @@ class prize {
     p1=p2=p3=p4=p5=0;
     m1=m2=m3=m4=m5=null;
     for (uctNode nd : nds) {
-      float tmpWinrate = nd.wa[player] / nd.na;
-      float tmpPanels = nd.pa[player] / nd.na;
+      float tmpWinrate = nd.getWa(0,player) / nd.na;
+      float tmpPanels = nd.getPa(0,player) / nd.na;
       if (Compare(1, tmpWinrate, tmpPanels)) {
         w5=w4;
         p5=p4;
@@ -155,8 +155,8 @@ class prize {
     p1=p2=p3=p4=p5=0;
     m1=m2=m3=m4=m5=null;
     for (uctNode nd : nds) {
-      float tmpWinrate = nd.wa[player] / nd.na;
-      float tmpPanels = nd.pa[player] / nd.na;
+      float tmpWinrate = nd.getWa(0,player) / nd.na;
+      float tmpPanels = nd.getPa(0,player) / nd.na;
       if (Compare(1, tmpWinrate, tmpPanels)) {
         w3=w2;
         p3=p2;
@@ -188,8 +188,8 @@ class prize {
     p1=p2=p3=p4=p5=0;
     m1=m2=m3=m4=m5=null;
     for (uctNode nd : nds) {
-      float tmpWinrate = nd.wa[player] / nd.na;
-      float tmpPanels = nd.pa[player] / nd.na;
+      float tmpWinrate = nd.getWa(0,player) / nd.na;
+      float tmpPanels = nd.getPa(0,player) / nd.na;
       if (Compare(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -203,8 +203,8 @@ class prize {
     m1=m2=m3=m4=m5=null;
     for (uctNode nd : nds) {
       if (nd.player==player) {
-        float tmpWinrate = nd.wa[player] / nd.na;
-        float tmpPanels = nd.pa[player] / nd.na;
+        float tmpWinrate = nd.getWa(0,player) / nd.na;
+        float tmpPanels = nd.getPa(0,player) / nd.na;
         if (CompareB(1, tmpWinrate, tmpPanels)) {
           w1=tmpWinrate;
           p1=tmpPanels;
@@ -218,8 +218,8 @@ class prize {
     p1=p2=p3=p4=p5=0;
     m1=m2=m3=m4=m5=null;
     for (uctNode nd0 : nd.childR) {
-      float tmpWinrate = nd0.wa[player] / nd0.na;
-      float tmpPanels = nd0.pa[player] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,player) / nd0.na;
+      float tmpPanels = nd0.getPa(0,player) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -227,8 +227,8 @@ class prize {
       }
     }
     for (uctNode nd0 : nd.childG) {
-      float tmpWinrate = nd0.wa[player] / nd0.na;
-      float tmpPanels = nd0.pa[player] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,player) / nd0.na;
+      float tmpPanels = nd0.getPa(0,player) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -236,8 +236,8 @@ class prize {
       }
     }
     for (uctNode nd0 : nd.childW) {
-      float tmpWinrate = nd0.wa[player] / nd0.na;
-      float tmpPanels = nd0.pa[player] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,player) / nd0.na;
+      float tmpPanels = nd0.getPa(0,player) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -245,8 +245,8 @@ class prize {
       }
     }
     for (uctNode nd0 : nd.childB) {
-      float tmpWinrate = nd0.wa[player] / nd0.na;
-      float tmpPanels = nd0.pa[player] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,player) / nd0.na;
+      float tmpPanels = nd0.getPa(0,player) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -261,8 +261,8 @@ class prize {
     for (int player=1; player<=4; player++) {
       for (uctNode nd : nds) {
         if (nd.player==player) {
-          float tmpWinrate = nd.wa[player] / nd.na;
-          float tmpPanels = nd.pa[player] / nd.na;
+          float tmpWinrate = nd.getWa(0,player) / nd.na;
+          float tmpPanels = nd.getPa(0,player) / nd.na;
           if (CompareB(1, tmpWinrate, tmpPanels)) {
             w1=tmpWinrate;
             p1=tmpPanels;
@@ -277,8 +277,8 @@ class prize {
     p1=p2=p3=p4=p5=0;
     m1=m2=m3=m4=m5=null;
     for (uctNode nd0 : nd.childR) {
-      float tmpWinrate = nd0.wa[1] / nd0.na;
-      float tmpPanels = nd0.pa[1] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,1) / nd0.na;
+      float tmpPanels = nd0.getPa(0,1) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -286,8 +286,8 @@ class prize {
       }
     }
     for (uctNode nd0 : nd.childG) {
-      float tmpWinrate = nd0.wa[2] / nd0.na;
-      float tmpPanels = nd0.pa[2] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,2) / nd0.na;
+      float tmpPanels = nd0.getPa(0,2) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -295,8 +295,8 @@ class prize {
       }
     }
     for (uctNode nd0 : nd.childW) {
-      float tmpWinrate = nd0.wa[3] / nd0.na;
-      float tmpPanels = nd0.pa[3] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,3) / nd0.na;
+      float tmpPanels = nd0.getPa(0,3) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
@@ -304,8 +304,8 @@ class prize {
       }
     }
     for (uctNode nd0 : nd.childB) {
-      float tmpWinrate = nd0.wa[4] / nd0.na;
-      float tmpPanels = nd0.pa[4] / nd0.na;
+      float tmpWinrate = nd0.getWa(0,4) / nd0.na;
+      float tmpPanels = nd0.getPa(0,4) / nd0.na;
       if (CompareB(1, tmpWinrate, tmpPanels)) {
         w1=tmpWinrate;
         p1=tmpPanels;
