@@ -235,15 +235,7 @@ class contents{
         showButtonMultipleChoiceX("[D5/E100/P1]", new button(), buttonId.playoutCountOption, 28, gameOptions.playoutCountOption);
         showButtonMultipleChoiceX("[D5/E100/P2]", new button(), buttonId.playoutCountOption, 29, gameOptions.playoutCountOption);
         newLine(1);
-        if (gameOptions.playoutCountOption == 21) showMessagePass("max depth=4, expThr=10, with cutoff",left,top);
-        else if (gameOptions.playoutCountOption == 22) showMessagePass("max depth=4, expThr=10, w/o cutoff",left,top);
-        else if (gameOptions.playoutCountOption == 23) showMessagePass("max depth=5, expThr=10, with cutoff",left,top);
-        else if (gameOptions.playoutCountOption == 24) showMessagePass("max depth=5, expThr=10, w/o cutoff",left,top);
-        else if (gameOptions.playoutCountOption == 26) showMessagePass("max depth=4, expThr=100, pruning 1",left,top);
-        else if (gameOptions.playoutCountOption == 27) showMessagePass("max depth=4, expThr=100, pruning 2",left,top);
-        else if (gameOptions.playoutCountOption == 28) showMessagePass("max depth=5, expThr=100, pruning 1",left,top);
-        else if (gameOptions.playoutCountOption == 29) showMessagePass("max depth=5, expThr=100, pruning 2",left,top);
-        else if (gameOptions.playoutCountOption == 25) {
+        if (gameOptions.playoutCountOption == 25) {
           showMessagePass("expandThreshold:", this.left, this.top);
           showButtonMultipleChoiceX("[10]", new button(), buttonId.expandThreshold, 10, gameOptions.expandThreshold);
           showButtonMultipleChoiceX("[50]", new button(), buttonId.expandThreshold, 50, gameOptions.expandThreshold);
@@ -280,17 +272,17 @@ class contents{
           newLine(1);
           if (gameOptions.playerOrder  == order.weightedRandom){
             showMessagePass("Weight:", this.left, this.top);
-            showMessagePass(" [R] ", this.left, this.top);
-            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderRrate +"]", //
+            showMessagePass(" [R : ", this.left, this.top);
+            showButtonMultipleChoiceX(""+gameOptions.conditionalOrderRrate +"]", //
               new button(), buttonId.conditionalOrderRrate, 1, gameOptions.conditionalOrderRrate);
-            showMessagePass(" [G] ", this.left, this.top);
-            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderGrate +"]", //
+            showMessagePass(" [G : ", this.left, this.top);
+            showButtonMultipleChoiceX(""+gameOptions.conditionalOrderGrate +"]", //
               new button(), buttonId.conditionalOrderGrate, 1, gameOptions.conditionalOrderGrate);
-            showMessagePass(" [W] ", this.left, this.top);
-            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderWrate +"]", //
+            showMessagePass(" [W : ", this.left, this.top);
+            showButtonMultipleChoiceX(""+gameOptions.conditionalOrderWrate +"]", //
               new button(), buttonId.conditionalOrderWrate, 1, gameOptions.conditionalOrderWrate);
-            showMessagePass(" [B] ", this.left, this.top);
-            showButtonMultipleChoiceX("["+gameOptions.conditionalOrderBrate +"]", //
+            showMessagePass(" [B : ", this.left, this.top);
+            showButtonMultipleChoiceX(""+gameOptions.conditionalOrderBrate +"]", //
               new button(), buttonId.conditionalOrderBrate, 1, gameOptions.conditionalOrderBrate);
             newLine(1);
           }
@@ -305,14 +297,69 @@ class contents{
           showButtonMultipleChoiceX("[W]", new button(), buttonId.Absence1W, 1, gameOptions.Absence1W);
           showButtonMultipleChoiceX("[B]", new button(), buttonId.Absence1B, 1, gameOptions.Absence1B);
           newLine(1);
-          showMessagePass("/  Pruning:", this.left, this.top);
+          showMessagePass("Pruning:", this.left, this.top);
           showButtonMultipleChoiceX("[P1]", new button(), buttonId.pruning, 1, gameOptions.pruning);
           showButtonMultipleChoiceX("[P2]", new button(), buttonId.pruning, 2, gameOptions.pruning);
           showButtonMultipleChoiceX("[no pruning]", new button(), buttonId.pruning, 999, gameOptions.pruning);
-          newLine(1);
-          showMessagePass("uct option:", this.left, this.top);
+          showMessagePass("/ uct option:", this.left, this.top);
           showButtonMultipleChoiceX("[maxn]", new button(), buttonId.uctOption, 1, gameOptions.uctOption);
           showButtonMultipleChoiceX("[paranoid]", new button(), buttonId.uctOption, 2, gameOptions.uctOption);
+        } else {
+          showMessagePass("expandThreshold: ["+str(gameOptions.expandThreshold)+"], ", this.left, this.top);
+          // newLine(1);
+          showMessagePass("depth: ["+str(gameOptions.depthMax)+"], ", this.left, this.top);
+          newLine(1);
+          showMessagePass("use early stop rule:", this.left, this.top);
+          switch (gameOptions.useEarlyStopRule){
+          case 1: showMessagePass("[5k],", this.left, this.top);break;  
+          case 2: showMessagePass("[10k],", this.left, this.top);break;  
+          case 3: showMessagePass("[25k],", this.left, this.top);break;  
+          case 4: showMessagePass("[50k],", this.left, this.top);break;  
+          case 5: showMessagePass("[100k],", this.left, this.top);break;  
+          case 6: showMessagePass("[without cutoff],", this.left, this.top);break;  
+          }
+          //newLine(1);
+          showMessagePass("playout:", this.left, this.top);
+          switch(gameOptions.playoutPolicy){
+            case 1: showMessagePass("[Random],", this.left, this.top);break; 
+            case 2: showMessagePass("[Corner],", this.left, this.top);break; 
+            case 3: showMessagePass("[Cross-Corner],", this.left, this.top);break; 
+          }
+          newLine(1);
+          showMessagePass("playerOrder:", this.left, this.top);
+          switch(gameOptions.playerOrder){
+            case 0: showMessagePass("[full Random],", this.left, this.top);break; 
+            case 3: showMessagePass("[weighted Random],", this.left, this.top);break; 
+            case 4: showMessagePass("[in turn],", this.left, this.top);break; 
+          }
+          //newLine(1);
+          if (gameOptions.playerOrder  == order.weightedRandom){
+            showMessagePass("Weight:", this.left, this.top);
+            showMessagePass(" [R] ", this.left, this.top);
+            showMessagePass("["+gameOptions.conditionalOrderRrate +"]", //
+               this.left, this.top);
+            showMessagePass(" [G] ", this.left, this.top);
+            showMessagePass("["+gameOptions.conditionalOrderGrate +"]", //
+               this.left, this.top);
+            showMessagePass(" [W] ", this.left, this.top);
+            showMessagePass("["+gameOptions.conditionalOrderWrate +"]", //
+               this.left, this.top);
+            showMessagePass(" [B] ", this.left, this.top);
+            showMessagePass("["+gameOptions.conditionalOrderBrate +"]", //
+               this.left, this.top);
+          }
+          newLine(1);
+          showMessagePass("Pruning:", this.left, this.top);
+          switch(gameOptions.pruning){
+            case 1: showMessagePass("[P1],", this.left, this.top);break; 
+            case 2: showMessagePass("[P2],", this.left, this.top);break; 
+            case 3: showMessagePass("[no pruning],", this.left, this.top);break; 
+          }
+          showMessagePass("/ uct option:", this.left, this.top);
+          switch(gameOptions.uctOption){
+            case 1: showMessagePass("[maxn],", this.left, this.top);break; 
+            case 2: showMessagePass("[pranoid],", this.left, this.top);break; 
+          }
         }
         newLine(1);
       }

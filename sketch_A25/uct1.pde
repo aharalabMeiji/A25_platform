@@ -13,12 +13,12 @@ class UCT1Simulator extends simulators {
   //int underCalculation=0;//右上のアニメーション
   //int playoutCountOption=0;
   ArrayList<uctNode> bestMoves=null;//高速化のための足切り。legalMovesのサブセット
-  int tick=0;
-  int expandThreshold;
-  int pruningThreshold;
-  int depthMax;
-  int cancelCountMax;
-  int uctOption;
+  int tick=0;//時間切れ終了のためのストップウォッチ
+  int expandThreshold;// 初期プレイアウト回数があるから、さすがに10はない
+  int pruningThreshold;//枝切りナシなら999
+  int depthMax;//深さ上限
+  int cancelCountMax;//打ち切り回数上限、別の価値観で打ち切りの方法を決めたい。
+  int uctOption;//maxnとかparanoidとか
   @Override
     void GameStart() {//preparation
     simStrategy = 2;//2 : ucb1
@@ -35,69 +35,59 @@ class UCT1Simulator extends simulators {
     mainBoard.copyBoardToBd(rootNode.bd);
     rootPlayer = simulatorStartBoard.get(gameOptions.StartBoardId).nextPlayer;
     if (rootPlayer==0) rootPlayer=1;
-    ///nextPlayer = Participants[nextPlayer];変数名がかぶっている。
-    ///mainBoard.copyBoardToSub(nextPlayer.myBoard);
     //数字の色
     mainBoard.svColor = nextPlayer;
-
+    // 手番の重みづけ設定、外部パラメータと連動する
     simulatorOrder= new playerOrder();
-    simulatorOrder.type=gameOptions.playerOrder ;// 手番の重みづけ設定、外部パラメータと連動する
+    simulatorOrder.type=gameOptions.playerOrder ;
     simulatorOrder.init();// 手番の重みづけ設定
-    underCalculation=0;
+    underCalculation=0;//右上のアニメーション
 
     prize =new prize();
-    playoutCountOption = gameOptions.playoutCountOption;
+    playoutCountOption = gameOptions.playoutCountOption;//uctは21-29
+    uctOption=gameOptions.uctOption;// maxn or paranoid
     
-
     startTime=millis();
     if (playoutCountOption == 21) {
       expandThreshold=10;
       depthMax=4;
-      cancelCountMax=10;
-      pruningThreshold = 999;
-      uctOption=gameOptions.uctOption;
+      cancelCountMax=10;//
+      pruningThreshold = 999;//枝切りなし
     } else if (playoutCountOption == 22) {
       expandThreshold=10;
       depthMax=4;
       cancelCountMax=1000000;
-      pruningThreshold = 999;
-      uctOption=gameOptions.uctOption;
+      pruningThreshold = 999;//枝切りなし
     } else if (playoutCountOption == 23) {
       expandThreshold=10;
       depthMax=5;
       cancelCountMax=20;
       pruningThreshold = 999;
-      uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 24) {
       expandThreshold=10;
       depthMax=5;
       cancelCountMax=100000;
       pruningThreshold = 999;
-      uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 26) {
       expandThreshold=100;
       depthMax=4;
       cancelCountMax=1000000;
       pruningThreshold = 1;
-      uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 27) {
       expandThreshold=100;
       depthMax=4;
       cancelCountMax=1000000;
       pruningThreshold = 2;
-      uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 28) {
       expandThreshold=100;
       depthMax=5;
       cancelCountMax=1000000;
       pruningThreshold = 1;
-      uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 29) {
       expandThreshold=100;
       depthMax=5;
       cancelCountMax=1000000;
       pruningThreshold = 2;
-      uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 25) {
       expandThreshold=gameOptions.expandThreshold;
       depthMax=gameOptions.depthMax;
@@ -114,7 +104,6 @@ class UCT1Simulator extends simulators {
       } else if (gameOptions.useEarlyStopRule==2) {
         cancelCountMax=100000;
       }
-      uctOption=gameOptions.uctOption;
     }
   }
   @Override
