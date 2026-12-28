@@ -1,4 +1,4 @@
-class UCB1Simulator extends simulators { //<>// //<>// //<>//
+class UCB1Simulator extends simulators { //<>//
   //int simStrategy = 2;//2 : ucb1
   //player[] Participants;//これは残す
   //board mainBoard;

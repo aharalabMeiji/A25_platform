@@ -9,19 +9,40 @@ class treeNode {
   }
   void showTreeNode(float x, float y, float wid) {
     if (thisNode==null) return;
-    if (thisNode.childR==null) stroke(255);
-    else stroke(0);
+    stroke(0);
     noFill();
-    rect(x, y, wid, wid*1.1, 10);
+    rect(x, y, wid, wid*39/30, 10);
     startBoard tmpBoard=new startBoard(thisNode.bd, thisNode.player);
     float dx = wid/12.0;
     float dy = dx*0.8;
     tmpBoard.display(1, int(x+dx), int(y+dy), int(2*dx), int(2*dy));
     stroke(0);
     fill(0);
-    //textSize(utils.fontSize);
-    String msg = thisNode.id+"\n("+nf(thisNode.getWa(0,thisNode.player)/thisNode.na, 1, 3)+")";
-    text(msg, int(x+dx), int(y+dy*11));
+    textSize(utils.fontSizeSmall);
+    String msg = thisNode.id;
+    msg += ("("+int(thisNode.na)+")");
+    float y0=y+dy*11.2;
+    text(msg, int(x+dx), int(y0));
+    y0 += utils.vStepSmall;
+    textSize(utils.fontSizeSmall);
+    msg="";
+    for( int p=1; p<5; p++){
+      if (p==thisNode.player)
+        msg += ":["+nf(thisNode.getWa(0,p)/thisNode.na, 1, 3)+"]:";
+      else 
+        msg += ":"+nf(thisNode.getWa(0,p)/thisNode.na, 1, 3)+":";
+    }
+    text(msg, int(x+dx), int(y0));
+    y0 += utils.vStepSmall;
+    msg="";
+    for( int p=1; p<5; p++){
+      if (p==thisNode.player)
+        msg += ":["+nf(thisNode.getPa(0,p)/thisNode.na, 2, 2)+"]:";
+      else 
+        msg += ":"+nf(thisNode.getPa(0,p)/thisNode.na, 2, 2)+":";
+    }
+    text(msg, int(x+dx), int(y0));
+    
   }
 };
 
@@ -58,13 +79,15 @@ class gameTree {
     buttonTreeColor=new button();
     buttonTreeDown=new button();
     buttonTreeUp=new button();
-    NL1=uct.rootNode.legalMoves;
+    NL1=uct.rootNode.legalMoves;//ここが唯一の紐づけ
+    
     prize pz=new prize();
     pz.getPrize3FromNodeList(NL1.get(0).player, NL1);
     for (NL1id=0; NL1id<NL1.size(); NL1id++) {
       if (NL1.get(NL1id) == pz.m1) break;
     }
-    color2=NL1.get(0).player;
+    color2=NL1.get(0).player;//同じことかもしれないが、color2=NL1.get(0NL1id).player;が筋だろう。
+    NL2id=-1;//とりあえず初期フラグ
     setAllPanes();
     setButtons();
   }
@@ -85,8 +108,12 @@ class gameTree {
         prize pz=new prize();
         pz.getPrize3FromNodeList(NL2.get(0).player, NL2);
         int noLM2 = NL2.size();
-        for (NL2id=0; NL2id<noLM2; NL2id++) {
-          if (NL2.get(NL2id) == pz.m1) break;
+        if (NL2id==-1){
+          for (NL2id=0; NL2id<noLM2; NL2id++) {
+            if (NL2.get(NL2id) == pz.m1) break;
+          }
+        } else {
+          NL2id = NL2id % noLM2;
         }
         //println("noLM2="+noLM2);
         prev2 = (NL2id+noLM2-1)%noLM2;
@@ -116,35 +143,38 @@ class gameTree {
     }
   }
   void setButtons() {
-    buttonTree11.setLTWH(utils.unitSize*0.09, utils.mainU+utils.unitSize*0.055, utils.unitSize*0.25, utils.unitSize*0.275);
-    buttonTree13.setLTWH(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.055, utils.unitSize*0.25, utils.unitSize*0.275);
-    buttonTreeUp.setLTWH(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.35, utils.unitSize*0.1, utils.unitSize*0.05);
-    buttonTreeColor.setLTWH(utils.unitSize*0.45, utils.mainU+utils.unitSize*0.35, utils.unitSize*0.1, utils.unitSize*0.05);
-    buttonTreeDown.setLTWH(utils.unitSize*0.55, utils.mainU+utils.unitSize*0.35, utils.unitSize*0.1, utils.unitSize*0.05);
-    buttonTree21.setLTWH(utils.unitSize*0.09, utils.mainU+utils.unitSize*0.425, utils.unitSize*0.25, utils.unitSize*0.275);
-    buttonTree23.setLTWH(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.425, utils.unitSize*0.25, utils.unitSize*0.275);
+    buttonTree11.setLTWH(utils.unitSize*0.04, utils.mainU, utils.unitSize*0.3, utils.unitSize*0.39);
+    buttonTree12.setLTWH(utils.unitSize*0.35, utils.mainU, utils.unitSize*0.3, utils.unitSize*0.39);
+    buttonTree13.setLTWH(utils.unitSize*0.66, utils.mainU, utils.unitSize*0.3, utils.unitSize*0.39);
+    buttonTreeUp.setLTWH(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.4, utils.unitSize*0.1, utils.unitSize*0.05);
+    buttonTreeColor.setLTWH(utils.unitSize*0.45, utils.mainU+utils.unitSize*0.4, utils.unitSize*0.1, utils.unitSize*0.05);
+    buttonTreeDown.setLTWH(utils.unitSize*0.55, utils.mainU+utils.unitSize*0.4, utils.unitSize*0.1, utils.unitSize*0.05);
+    buttonTree21.setLTWH(utils.unitSize*0.04, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3, utils.unitSize*0.39);
+    buttonTree22.setLTWH(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3, utils.unitSize*0.39);
+    buttonTree23.setLTWH(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3, utils.unitSize*0.39);
   }
   void show() {
     background(255);
     textAlign(LEFT, TOP);
-    treeNode11.showTreeNode(utils.unitSize*0.09, utils.mainU+utils.unitSize*0.055, utils.unitSize*0.25);
+    treeNode11.showTreeNode(utils.unitSize*0.04, utils.mainU, utils.unitSize*0.3);
     treeNode12.showTreeNode(utils.unitSize*0.35, utils.mainU, utils.unitSize*0.3);
-    treeNode13.showTreeNode(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.055, utils.unitSize*0.25);
+    treeNode13.showTreeNode(utils.unitSize*0.66, utils.mainU, utils.unitSize*0.3);
     stroke(0);
     fill(utils.playerColor[color2]);
-    rect(utils.unitSize*0.45, utils.mainU+utils.unitSize*0.35, utils.unitSize*0.1, utils.unitSize*0.05);
+    rect(utils.unitSize*0.45, utils.mainU+utils.unitSize*0.400, utils.unitSize*0.1, utils.unitSize*0.05);
     stroke(0);
     fill(255);
-    rect(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.35, utils.unitSize*0.1, utils.unitSize*0.05);
-    rect(utils.unitSize*0.55, utils.mainU+utils.unitSize*0.35, utils.unitSize*0.1, utils.unitSize*0.05);
+    rect(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.400, utils.unitSize*0.1, utils.unitSize*0.05);
+    rect(utils.unitSize*0.55, utils.mainU+utils.unitSize*0.400, utils.unitSize*0.1, utils.unitSize*0.05);
     fill(0);
+    textSize(utils.fontSize);
     textAlign(CENTER, CENTER);
-    text("↑", utils.unitSize*0.4, utils.mainU+utils.unitSize*0.375);
-    text("↓", utils.unitSize*0.6, utils.mainU+utils.unitSize*0.375);
+    text("↑", utils.unitSize*0.4, utils.mainU+utils.unitSize*0.425);
+    text("↓", utils.unitSize*0.6, utils.mainU+utils.unitSize*0.425);
     textAlign(LEFT, TOP);
-    treeNode21.showTreeNode(utils.unitSize*0.09, utils.mainU+utils.unitSize*0.425, utils.unitSize*0.25);
-    treeNode22.showTreeNode(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.425, utils.unitSize*0.3);
-    treeNode23.showTreeNode(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.425, utils.unitSize*0.25);
+    treeNode21.showTreeNode(utils.unitSize*0.04, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3);
+    treeNode22.showTreeNode(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3);
+    treeNode23.showTreeNode(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3);
     textAlign(LEFT, CENTER);
     //top += utils.vStep;
     //left=utils.hOffset;
@@ -165,6 +195,12 @@ class gameTree {
     } else if (buttonTree13.mouseOn()) {
       //println("buttonTree13");
       NL1id = next1;
+      setAllPanes();
+    } else if (buttonTree21.mouseOn()) {
+      NL1id = prev2;
+      setAllPanes();
+    } else if (buttonTree23.mouseOn()) {
+      NL1id = next2;
       setAllPanes();
     } else if (buttonTreeColor.mouseOn()) {
       color2++;

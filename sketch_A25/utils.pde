@@ -23,7 +23,7 @@ class globals {
   //unitSize
   float unitSize;
   int mainL, mainU, mainW, mainH, subL, subU;
-  float fontSize, hOffset, hSpace, vStep;
+  float fontSize, fontSizeSmall, fontSizeTiny, hOffset, hSpace, vStep, vStepSmall, vStepTiny;
   String headerText="";
   String filePath; // 選択されたファイルのフルパスを保存する変数
   String filename = "default.txt";//選択されたファイルのファイル名部分
@@ -41,9 +41,13 @@ class globals {
     utils.subL = utils.mainL;
     utils.subU = int(utils.mainU*1.5)+utils.mainH*5;
     utils.fontSize=utils.unitSize/35;
+    utils.fontSizeSmall=utils.fontSize*0.66;
+    utils.fontSizeTiny=utils.fontSize*0.5;
     utils.hOffset=utils.fontSize;
     utils.hSpace=10;
     utils.vStep=utils.fontSize*1.5;
+    utils.vStepSmall=utils.vStep*0.5;
+    utils.vStepTiny=utils.vStep*0.375;
 
     utils.gameMainBoard = new board();
     utils.gameSubBoard = new board();
