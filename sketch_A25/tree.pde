@@ -197,14 +197,20 @@ class gameTree {
       NL1id = next1;
       setAllPanes();
     } else if (buttonTree21.mouseOn()) {
-      NL1id = prev2;
+      NL2id = prev2;
       setAllPanes();
     } else if (buttonTree23.mouseOn()) {
-      NL1id = next2;
+      NL2id = next2;
       setAllPanes();
     } else if (buttonTreeColor.mouseOn()) {
       color2++;
       if (color2==5) color2=1;
+      NL2id=-1;
+      setAllPanes();
+    } else if(buttonTreeUp.mouseOn()){
+      NL1 = NL2;
+      NL1id = NL2id;
+      NL2id=-1;
       setAllPanes();
     } else if (buttonReturnToMenu.mouseOn()) {
       displayManager = dP.onContents;
