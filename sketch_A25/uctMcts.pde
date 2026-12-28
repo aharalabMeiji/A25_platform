@@ -17,7 +17,7 @@ class uctClass {
   int minimumPlayout = 10;//
   int terminateThreshold = 10000000;
   int depthMax = 4;
-  int cancelCountMax=10;
+  int stopIteration=10;
   float maxNodeWinrate=0.0;
   int uctOption = 1;
   int pruningThreshold=999;
@@ -61,7 +61,7 @@ class uctClass {
     ret += "uct ";
     ret += ("E"+expandThreshold+"/");
     ret += ("D"+depthMax+"/");
-    if (cancelCountMax<100) ret +=  ("C"+cancelCountMax+"/");//uct.terminateThreshold,
+    if (stopIteration<=100) ret +=  ("C"+stopIteration+"/");//uct.terminateThreshold,
     else ret += "woC/";
     if (pruningThreshold<999) {
       ret += ("P"+uct.pruningThreshold+"/");
@@ -528,7 +528,7 @@ int uctMctsMainLoop(player pl) {
     if (winRate-secondRate>error) {
       uct.cancelCount += uct.loopCount;
       //print("["+(uct.cancelCount/1000.0)+"]");
-      if ((uct.cancelCount)>=uct.cancelCountMax*1000) {
+      if ((uct.cancelCount)>=uct.stopIteration*1000) {
         println("勝率の推定により着手が確定した");
         println("試行回数(", pl.myBoard.playoutCount, ")");
         println("time=", millis()-startTime, "(ms)");

@@ -15,9 +15,9 @@ class UCT1Simulator extends simulators {
   ArrayList<uctNode> bestMoves=null;//高速化のための足切り。legalMovesのサブセット
   int tick=0;//時間切れ終了のためのストップウォッチ
   int expandThreshold;// 初期プレイアウト回数があるから、さすがに10はない
-  int pruningThreshold;//枝切りナシなら999
+  int pruningThreshold;//1 or 2. 枝切りナシなら999
   int depthMax;//深さ上限
-  int cancelCountMax;//打ち切り回数上限、別の価値観で打ち切りの方法を決めたい。
+  int stopIteration;//打ち切り回数上限、別の価値観で打ち切りの方法を決めたい。
   int uctOption;//maxnとかparanoidとか
   @Override
     void GameStart() {//preparation
@@ -46,65 +46,56 @@ class UCT1Simulator extends simulators {
     prize =new prize();
     playoutCountOption = gameOptions.playoutCountOption;//uctは21-29
     uctOption=gameOptions.uctOption;// maxn or paranoid
+    stopIteration = gameOptions.stopIteration;//この回数のプレイアウト中に、最善手に変更がなければ打ち切る。
     
-    startTime=millis();
     if (playoutCountOption == 21) {
       expandThreshold=10;
       depthMax=4;
-      cancelCountMax=10;//
+      stopIteration=10;//
       pruningThreshold = 999;//枝切りなし
     } else if (playoutCountOption == 22) {
       expandThreshold=10;
       depthMax=4;
-      cancelCountMax=1000000;
+      stopIteration=100000;
       pruningThreshold = 999;//枝切りなし
     } else if (playoutCountOption == 23) {
       expandThreshold=10;
       depthMax=5;
-      cancelCountMax=20;
+      stopIteration=20;
       pruningThreshold = 999;
     } else if (playoutCountOption == 24) {
       expandThreshold=10;
       depthMax=5;
-      cancelCountMax=100000;
+      stopIteration=100000;
       pruningThreshold = 999;
     } else if (playoutCountOption == 26) {
       expandThreshold=100;
       depthMax=4;
-      cancelCountMax=1000000;
+      stopIteration=100000;
       pruningThreshold = 1;
     } else if (playoutCountOption == 27) {
       expandThreshold=100;
       depthMax=4;
-      cancelCountMax=1000000;
+      stopIteration=100000;
       pruningThreshold = 2;
     } else if (playoutCountOption == 28) {
       expandThreshold=100;
       depthMax=5;
-      cancelCountMax=1000000;
+      stopIteration=100000;
       pruningThreshold = 1;
     } else if (playoutCountOption == 29) {
       expandThreshold=100;
       depthMax=5;
-      cancelCountMax=1000000;
+      stopIteration=100000;
       pruningThreshold = 2;
     } else if (playoutCountOption == 25) {
       expandThreshold=gameOptions.expandThreshold;
       depthMax=gameOptions.depthMax;
-      if (gameOptions.useEarlyStopRule==1) {
-        cancelCountMax=5;
-      } else if (gameOptions.useEarlyStopRule==3) {
-        cancelCountMax=10;
-      } else if (gameOptions.useEarlyStopRule==4) {
-        cancelCountMax=20;
-      } else if (gameOptions.useEarlyStopRule==5) {
-        cancelCountMax=50;
-      } else if (gameOptions.useEarlyStopRule==6) {
-        cancelCountMax=100;
-      } else if (gameOptions.useEarlyStopRule==2) {
-        cancelCountMax=100000;
-      }
+      pruningThreshold = gameOptions.pruning;
+      stopIteration=gameOptions.stopIteration;
     }
+    startTime=millis();
+    
   }
   @Override
     void initialPlayouts(ArrayList<uctNode> nodes, int countMax) {

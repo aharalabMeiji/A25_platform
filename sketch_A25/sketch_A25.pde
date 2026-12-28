@@ -146,9 +146,9 @@ void mousePressed() {
           } else if (b.dictKey==buttonId.playoutCountOption){
             gameOptions.playoutCountOption=b.dictInt;
             if (b.dictInt==25) {
-              gameOptions.expandThreshold=10;
+              gameOptions.expandThreshold=50;
               gameOptions.depthMax=4;
-              gameOptions.useEarlyStopRule=1;
+              gameOptions.stopIteration=10;
             } else if (b.dictInt==26 || b.dictInt==28){
               gameOptions.pruning=1; 
             } else if (b.dictInt==27 || b.dictInt==29){
@@ -178,8 +178,8 @@ void mousePressed() {
             gameOptions.expandThreshold = b.dictInt;
           } else if (b.dictKey==buttonId.depthMax){
             gameOptions.depthMax = b.dictInt;
-          } else if (b.dictKey==buttonId.useEarlyStopRule){
-            gameOptions.useEarlyStopRule = b.dictInt;
+          } else if (b.dictKey==buttonId.stopIteration){
+            gameOptions.stopIteration = b.dictInt;
           } else if (b.dictKey==buttonId.playoutPolicy){
             gameOptions.playoutPolicy = b.dictInt;
           } else if (b.dictKey==buttonId.playerOrder){

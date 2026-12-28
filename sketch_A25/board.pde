@@ -191,7 +191,7 @@ class board {
     else if (gameOptions.playoutCountOption == 29) simStrategy += "E100/D5";
     else {
       simStrategy += "E"+str(gameOptions.expandThreshold)+"/D"+str(gameOptions.depthMax);
-      if (gameOptions.useEarlyStopRule==1) simStrategy += "/wC";
+      if (gameOptions.stopIteration<=100) simStrategy += "/wC";
       else simStrategy += "/woC";
     }
     if (gameOptions.pruning==1) simStrategy += "/P1";

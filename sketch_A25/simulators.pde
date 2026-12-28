@@ -513,75 +513,63 @@ void UCT1() {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
-      uct.cancelCountMax=10;
+      uct.stopIteration=10;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 22) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
-      uct.cancelCountMax=1000000;
+      uct.stopIteration=100000;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 23) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
-      uct.cancelCountMax=20;
+      uct.stopIteration=20;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 24) {
       uct.expandThreshold=10;
       uct.terminateThreshold = uct.expandThreshold*10000000;
       uct.depthMax=5;
-      uct.cancelCountMax=100000;
+      uct.stopIteration=100000;
       uct.pruningThreshold = 999;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 26) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
-      uct.cancelCountMax=1000000;
+      uct.stopIteration=100000;
       uct.pruningThreshold = 1;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 27) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=4;
-      uct.cancelCountMax=1000000;
+      uct.stopIteration=100000;
       uct.pruningThreshold = 2;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 28) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
-      uct.cancelCountMax=1000000;
+      uct.stopIteration=100000;
       uct.pruningThreshold = 1;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 29) {
       uct.expandThreshold=100;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=5;
-      uct.cancelCountMax=1000000;
+      uct.stopIteration=100000;
       uct.pruningThreshold = 2;
       uct.uctOption=gameOptions.uctOption;
     } else if (playoutCountOption == 25) {
       uct.expandThreshold=gameOptions.expandThreshold;
       uct.terminateThreshold = uct.expandThreshold*1000000;
       uct.depthMax=gameOptions.depthMax;
-      if (gameOptions.useEarlyStopRule==1) {
-        uct.cancelCountMax=5;
-      } else if (gameOptions.useEarlyStopRule==3) {
-        uct.cancelCountMax=10;
-      } else if (gameOptions.useEarlyStopRule==4) {
-        uct.cancelCountMax=20;
-      } else if (gameOptions.useEarlyStopRule==5) {
-        uct.cancelCountMax=50;
-      } else if (gameOptions.useEarlyStopRule==6) {
-        uct.cancelCountMax=100;
-      } else if (gameOptions.useEarlyStopRule==2) {
-        uct.cancelCountMax=100000;
-      }
+      uct.stopIteration=gameOptions.stopIteration;
       uct.uctOption=gameOptions.uctOption;
     }
     uct.pruningThreshold=gameOptions.pruning;

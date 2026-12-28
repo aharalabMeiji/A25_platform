@@ -251,12 +251,12 @@ class contents{
           showButtonMultipleChoiceX("[6]", new button(), buttonId.depthMax, 6, gameOptions.depthMax);
           newLine(1);
           showMessagePass("use early stop rule:", this.left, this.top);
-          showButtonMultipleChoiceX("[5k]", new button(), buttonId.useEarlyStopRule, 1, gameOptions.useEarlyStopRule);
-          showButtonMultipleChoiceX("[10k]", new button(), buttonId.useEarlyStopRule, 2, gameOptions.useEarlyStopRule);
-          showButtonMultipleChoiceX("[25k]", new button(), buttonId.useEarlyStopRule, 3, gameOptions.useEarlyStopRule);
-          showButtonMultipleChoiceX("[50k]", new button(), buttonId.useEarlyStopRule, 4, gameOptions.useEarlyStopRule);
-          showButtonMultipleChoiceX("[100k]", new button(), buttonId.useEarlyStopRule, 5, gameOptions.useEarlyStopRule);
-          showButtonMultipleChoiceX("[without cutoff]", new button(), buttonId.useEarlyStopRule, 6, gameOptions.useEarlyStopRule);
+          showButtonMultipleChoiceX("[5k]", new button(), buttonId.stopIteration, 5, gameOptions.stopIteration);
+          showButtonMultipleChoiceX("[10k]", new button(), buttonId.stopIteration, 10, gameOptions.stopIteration);
+          showButtonMultipleChoiceX("[25k]", new button(), buttonId.stopIteration, 25, gameOptions.stopIteration);
+          showButtonMultipleChoiceX("[50k]", new button(), buttonId.stopIteration, 50, gameOptions.stopIteration);
+          showButtonMultipleChoiceX("[100k]", new button(), buttonId.stopIteration, 100, gameOptions.stopIteration);
+          showButtonMultipleChoiceX("[without cutoff]", new button(), buttonId.stopIteration, 100000, gameOptions.stopIteration);
           newLine(1);
           showMessagePass("playout:", this.left, this.top);
           showButtonMultipleChoiceX("[Random]", new button(), buttonId.playoutPolicy, 1, gameOptions.playoutPolicy);
@@ -310,13 +310,13 @@ class contents{
           showMessagePass("depth: ["+str(gameOptions.depthMax)+"], ", this.left, this.top);
           newLine(1);
           showMessagePass("use early stop rule:", this.left, this.top);
-          switch (gameOptions.useEarlyStopRule){
-          case 1: showMessagePass("[5k],", this.left, this.top);break;  
-          case 2: showMessagePass("[10k],", this.left, this.top);break;  
-          case 3: showMessagePass("[25k],", this.left, this.top);break;  
-          case 4: showMessagePass("[50k],", this.left, this.top);break;  
-          case 5: showMessagePass("[100k],", this.left, this.top);break;  
-          case 6: showMessagePass("[without cutoff],", this.left, this.top);break;  
+          switch (gameOptions.stopIteration){
+          case 5: showMessagePass("[5k],", this.left, this.top);break;  
+          case 10: showMessagePass("[10k],", this.left, this.top);break;  
+          case 25: showMessagePass("[25k],", this.left, this.top);break;  
+          case 50: showMessagePass("[50k],", this.left, this.top);break;  
+          case 100: showMessagePass("[100k],", this.left, this.top);break;  
+          case 100000: showMessagePass("[without cutoff],", this.left, this.top);break;  
           }
           //newLine(1);
           showMessagePass("playout:", this.left, this.top);

@@ -102,7 +102,7 @@ class gameOptions {
   int simStrategy = 1;
   int expandThreshold = 10;// in each node, the threshold to expand game tree
   int depthMax = 4;// -> copy to uct.depthMax
-  int useEarlyStopRule = 1;// in UCT mode, stop loop at termination or not
+  int stopIteration =10;// in UCT mode, stop loop at termination or not
   int Absence0R = 0; // 'Otachi' of R player this turn
   int Absence0G = 0; // 'Otachi' of G player this turn
   int Absence0W = 0; // 'Otachi' of W player this turn
@@ -132,7 +132,7 @@ class gameOptions {
     playoutCountOption = 2;
     expandThreshold = 10;// in each node, the threshold to expand game tree
     depthMax = 4;// -> copy to uct.depthMax
-    useEarlyStopRule = 1;// in UCT mode, stop loop at termination or not
+    stopIteration = 10;// in UCT mode, stop loop at termination or not
     Absence0R = 0; // 'Otachi' of R player this turn
     Absence0G = 0; // 'Otachi' of G player this turn
     Absence0W = 0; // 'Otachi' of W player this turn
@@ -165,7 +165,7 @@ class buttonId {
   int simStrategy = 23;
   int expandThreshold = 24;// in each node, the threshold to expand game tree
   int depthMax = 25;// -> copy to uct.depthMax
-  int useEarlyStopRule = 26;// in UCT mode, stop loop at termination or not
+  int stopIteration = 26;// in UCT mode, stop loop at termination or not
   int Absence0R = 26; // 'Otachi' of R player this turn
   int Absence0G = 27; // 'Otachi' of G player this turn
   int Absence0W = 28; // 'Otachi' of W player this turn
