@@ -7,7 +7,7 @@ class treeNode {
   void setNode(uctNode nd) {
     thisNode = nd;
   }
-  void showTreeNode(float x, float y, float wid) {
+  void showTreeNode(float x, float y, float wid, int color2) {
     if (thisNode==null) return;
     stroke(0);
     noFill();
@@ -42,7 +42,32 @@ class treeNode {
         msg += ":"+nf(thisNode.getPa(0,p)/thisNode.na, 2, 2)+":";
     }
     text(msg, int(x+dx), int(y0));
-    
+    if (color2>=1 /*&& color2<=4*/){
+      textSize(utils.fontSizeSmall);
+      y0 += utils.vStepSmall;
+      msg = thisNode.id+kifu.playerColCode[color2];
+      msg += ("("+int(thisNode.getNa(color2))+")");
+      text(msg, int(x+dx), int(y0));
+      y0 += utils.vStepSmall;
+      msg="";
+      for( int p=1; p<5; p++){
+        if (p==thisNode.player)
+          msg += ":["+nf(thisNode.getWa(color2,p)/thisNode.getNa(color2), 1, 3)+"]:";
+        else 
+          msg += ":"+nf(thisNode.getWa(color2,p)/thisNode.getNa(color2), 1, 3)+":";
+      }
+      text(msg, int(x+dx), int(y0));
+      y0 += utils.vStepSmall;
+      msg="";
+      for( int p=1; p<5; p++){
+        if (p==thisNode.player)
+          msg += ":["+nf(thisNode.getPa(color2,p)/thisNode.getNa(color2), 2, 2)+"]:";
+        else 
+          msg += ":"+nf(thisNode.getPa(color2,p)/thisNode.getNa(color2), 2, 2)+":";
+      }
+      text(msg, int(x+dx), int(y0));
+      
+    }
   }
 };
 
@@ -156,9 +181,9 @@ class gameTree {
   void show() {
     background(255);
     textAlign(LEFT, TOP);
-    treeNode11.showTreeNode(utils.unitSize*0.04, utils.mainU, utils.unitSize*0.3);
-    treeNode12.showTreeNode(utils.unitSize*0.35, utils.mainU, utils.unitSize*0.3);
-    treeNode13.showTreeNode(utils.unitSize*0.66, utils.mainU, utils.unitSize*0.3);
+    treeNode11.showTreeNode(utils.unitSize*0.04, utils.mainU, utils.unitSize*0.3,0);
+    treeNode12.showTreeNode(utils.unitSize*0.35, utils.mainU, utils.unitSize*0.3,color2);
+    treeNode13.showTreeNode(utils.unitSize*0.66, utils.mainU, utils.unitSize*0.3,0);
     stroke(0);
     fill(utils.playerColor[color2]);
     rect(utils.unitSize*0.45, utils.mainU+utils.unitSize*0.400, utils.unitSize*0.1, utils.unitSize*0.05);
@@ -172,9 +197,9 @@ class gameTree {
     text("↑", utils.unitSize*0.4, utils.mainU+utils.unitSize*0.425);
     text("↓", utils.unitSize*0.6, utils.mainU+utils.unitSize*0.425);
     textAlign(LEFT, TOP);
-    treeNode21.showTreeNode(utils.unitSize*0.04, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3);
-    treeNode22.showTreeNode(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3);
-    treeNode23.showTreeNode(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3);
+    treeNode21.showTreeNode(utils.unitSize*0.04, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
+    treeNode22.showTreeNode(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
+    treeNode23.showTreeNode(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
     textAlign(LEFT, CENTER);
     //top += utils.vStep;
     //left=utils.hOffset;
