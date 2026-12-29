@@ -79,6 +79,7 @@ class gameTree {
   treeNode treeNode21;
   treeNode treeNode22;
   treeNode treeNode23;
+  ArrayList<uctNode> originalNL1=null;
   ArrayList<uctNode> NL1=null;
   ArrayList<uctNode> NL2=null;
   ArrayList<uctNode> NL3=null;
@@ -105,6 +106,7 @@ class gameTree {
     buttonTreeDown=new button();
     buttonTreeUp=new button();
     NL1=uct.rootNode.legalMoves;//ここが唯一の紐づけ
+    originalNL1 = NL1;
     
     prize pz=new prize();
     pz.getPrize3FromNodeList(NL1.get(0).player, NL1);
@@ -122,9 +124,23 @@ class gameTree {
       prev1 = (NL1id+noLM1-1)%noLM1;
       now1 = NL1id%noLM1;
       next1 = (NL1id+1)%noLM1;
-      treeNode11.setNode(NL1.get(prev1));
-      treeNode12.setNode(NL1.get(now1));
-      treeNode13.setNode(NL1.get(next1));
+      switch(noLM1){
+        case 1:
+        treeNode11.setNode(null);
+        treeNode12.setNode(NL1.get(now1));
+        treeNode13.setNode(null);
+        break;
+        case 2:
+        treeNode11.setNode(null);
+        treeNode12.setNode(NL1.get(now1));
+        treeNode13.setNode(NL1.get(next1));
+        break;
+        default:
+        treeNode11.setNode(NL1.get(prev1));
+        treeNode12.setNode(NL1.get(now1));
+        treeNode13.setNode(NL1.get(next1));
+        break;
+      }
       if (color2==1) NL2 = NL1.get(now1).childR;
       else if (color2==2) NL2 = NL1.get(now1).childG;
       else if (color2==3) NL2 = NL1.get(now1).childW;
@@ -201,13 +217,6 @@ class gameTree {
     treeNode22.showTreeNode(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
     treeNode23.showTreeNode(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
     textAlign(LEFT, CENTER);
-    //top += utils.vStep;
-    //left=utils.hOffset;
-    //buttonText = "[Back]";
-    //buttonStart=new button();
-    //buttonStart.setLT(left, top, buttonText);
-    //fill(255, 0, 0);
-    //text(buttonText, left, top);
     showReturnButton();
     showScreenCapture();
   }
@@ -236,6 +245,30 @@ class gameTree {
       NL1 = NL2;
       NL1id = NL2id;
       NL2id=-1;
+      setAllPanes();
+    } else if(buttonTreeDown.mouseOn()){
+      if (NL1.get(NL1id).depth>=2){
+        NL2 = NL1;
+        NL2id = NL1id;
+        color2 = NL2.get(NL2id).player;
+        uctNode parent = NL2.get(NL2id).parent;
+        if (parent.depth==1){
+          NL1 = originalNL1;
+        } else {
+          color1 = parent.player;
+          assert parent.parent!=null;
+          if (color1==1) NL1 = parent.parent.childR;
+          else if (color1==2) NL1 = parent.parent.childG;
+          else if (color1==3) NL1 = parent.parent.childW;
+          else if (color1==4) NL1 = parent.parent.childB;
+        }
+        int nl1Size = NL1.size();
+        for (NL1id=0; NL1id<nl1Size; NL1id++){
+          if (NL1.get(NL1id)==parent){
+            break;
+          }
+        }
+      }
       setAllPanes();
     } else if (buttonReturnToMenu.mouseOn()) {
       displayManager = dP.onContents;
