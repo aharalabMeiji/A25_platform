@@ -105,7 +105,8 @@ class gameTree {
     buttonTreeColor=new button();
     buttonTreeDown=new button();
     buttonTreeUp=new button();
-    NL1=uct.rootNode.legalMoves;//ここが唯一の紐づけ
+    //NL1=uct.rootNode.legalMoves;//ここが唯一の紐づけ
+    NL1=mySimulator.rootNode.legalMoves;//ここが唯一の紐づけ
     originalNL1 = NL1;
     
     prize pz=new prize();

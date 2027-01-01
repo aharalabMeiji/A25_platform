@@ -84,6 +84,16 @@ class winPoints {
       nd.px[p] += this.panels[p];//
     }
   }
+  void addWPToNode(uctNode nd, int q){// q: チャンスノードのプレイヤーコード
+    nd.addNa(q,1);//nd.nx[q]++;
+    for (int p=1; p<5; p++) {
+      //print("(q,p)=("+q+","+p+")w="+points[p]+":p="+panels[p]);
+      //print("::"+nd.getWa(q,p)+","+nd.getPa(q,p)+","+nd.getNa(q));
+      nd.addWa(q,p,points[p]);//
+      nd.addPa(q,p,panels[p]);//
+      //println(":->:"+nd.getWa(q,p)+","+nd.getPa(q,p)+","+nd.getNa(q));
+    }
+  }
 }
 
 winPoints playoutToEnd(board sub, player[] _participants, int nextplayer) {//class winPointsの関数にしてもよい。
@@ -202,7 +212,8 @@ void showSimulator() {
     ucb1Simulator();
     //UCB1(ucb1);
   } else if (gameOptions.simStrategy==3) {
-    UCT1();
+    uct1Simulator();
+    //UCT1();
   } else {
     fullRandomMC();
   }
@@ -342,7 +353,7 @@ void showSimulator() {
 //      float maxUct=-100;
 //      uctNode maxNd=null;
 //      for (uctNode nd : ucb.fullNodes) {
-//        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
+//        float newUct = nd.UCBValue(/*nd.player,*/ simulator.mainBoard.playoutCount) ;
 //        if (newUct>maxUct) {
 //          maxUct=newUct;
 //          maxNd=nd;
@@ -409,7 +420,7 @@ void showSimulator() {
 //      float maxUct=-100;
 //      uctNode maxNd=null;
 //      for (uctNode nd : ucb.fullNodes) {
-//        float newUct = nd.UCBValue(nd.player, simulator.mainBoard.playoutCount) ;
+//        float newUct = nd.UCBValue(/*nd.player,*/ simulator.mainBoard.playoutCount) ;
 //        if (newUct>maxUct) {
 //          maxUct=newUct;
 //          maxNd=nd;

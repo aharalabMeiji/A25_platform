@@ -135,7 +135,7 @@ class UCB1Simulator extends simulators { //<>//
     float maxUcb1=-100;
     uctNode maxUcb1Node=null;
     for (uctNode nd : nds) {
-      float newUcb1 = nd.UCBValue(nd.player, totalPlayout) ;
+      float newUcb1 = nd.UCBValue(/*nd.player,*/ totalPlayout) ;
       if (newUcb1>maxUcb1) {
         maxUcb1=newUcb1;
         maxUcb1Node=nd;
@@ -340,7 +340,7 @@ class UCB1Simulator extends simulators { //<>//
             }
           }
         }
-        mainBoard.displaySimUcb();// Uct1 ディスプレイ
+        mainBoard.displaySimUcb();// Ucb1 ディスプレイ
         showMainBoardButton();
       }
     }

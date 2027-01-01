@@ -17,6 +17,7 @@ class uctNode{
   int []bd;// 盤面// ここをboard 型にするかどうか。
   //float NN=1;// 累計試行回数
   float[] uct;//使わないかも
+  float uctValue;// こっちを使う
   int player=0;//currentPlayerがいいかも
   int rootPlayer=0;// = this.ancestor.player
   int move=-1;// attack chance時には、625までの数が入る。
@@ -104,6 +105,22 @@ class uctNode{
     assert 0<=qp && qp<25;
     px[qp] += buff;
   }
+  void copyWo2Wa(int player,int p){
+    int qp = player * 5 + p;
+    wx[qp] = wo[qp];
+  }
+  void copyWa2Wo(int player,int p){
+    int qp = player * 5 + p;
+    wo[qp] = wx[qp];
+  }
+  void copyPo2Pa(int player,int p){
+    int qp = player * 5 + p;
+    px[qp] = po[qp];
+  }
+  void copyPa2Po(int player,int p){
+    int qp = player * 5 + p;
+    po[qp] = px[qp];
+  }
   boolean setItem(int _p, int _m) {
     player=_p;
     move=_m;
@@ -129,7 +146,7 @@ class uctNode{
   //  //float u2 = 2.0*sqrt(log(NN)/na);
   //  return u1 + u2;
   //}
-  float UCBValue(int player, int NN){
+  float UCBValue(int NN){
     // maxnアルゴリズムのUCB値 + 盤面
     float u1 = getWa(0,player)/na;//
     if (u1>0.99 || u1<0.01)
@@ -267,18 +284,18 @@ class chanceNode extends uctNode{
   }
 }
 
-uctNode getMaxUcbFromNodeList(player pl, ArrayList<uctNode> nds, int NN) {
-  float best = 0;
-  uctNode bestNd=null;
-  for (uctNode nd : nds) {
-    float tmpUcb = nd.UCBValue(pl.playerColor, NN);
-    if (best < tmpUcb) {
-      best = tmpUcb;
-      bestNd=nd;
-    }
-  }
-  return bestNd;
-}
+//uctNode getMaxUcbFromNodeList(player pl, ArrayList<uctNode> nds, int NN) {
+//  float best = 0;
+//  uctNode bestNd=null;
+//  for (uctNode nd : nds) {
+//    float tmpUcb = nd.UCBValue(/*pl.playerColor,*/ NN);/////////////////////
+//    if (best < tmpUcb) {
+//      best = tmpUcb;
+//      bestNd=nd;
+//    }
+//  }
+//  return bestNd;
+//}
 
 int XXXBrain(player pl) {
   pl.myBoard.buildVP(pl.playerColor);
