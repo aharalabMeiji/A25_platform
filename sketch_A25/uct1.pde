@@ -135,28 +135,28 @@ class UCT1Simulator extends simulators {
           switch(q) {
           case 1:
             if (nd.getNa(q)>0) {
-            weightedDenominator += conditionalOrderRrate;
+              weightedDenominator += conditionalOrderRrate;
               weightedSumOfWa += (conditionalOrderRrate*nd.getWa(q, p)/nd.getNa(q));
               weightedSumOfPa += (conditionalOrderRrate*nd.getPa(q, p)/nd.getNa(q));
             }
             break;
           case 2:
             if (nd.getNa(q)>0) {
-            weightedDenominator += conditionalOrderGrate;
+              weightedDenominator += conditionalOrderGrate;
               weightedSumOfWa += (conditionalOrderGrate*nd.getWa(q, p)/nd.getNa(q));
               weightedSumOfPa += (conditionalOrderGrate*nd.getPa(q, p)/nd.getNa(q));
             }
             break;
           case 3:
             if (nd.getNa(q)>0) {
-            weightedDenominator += conditionalOrderWrate;
+              weightedDenominator += conditionalOrderWrate;
               weightedSumOfWa += (conditionalOrderWrate*nd.getWa(q, p)/nd.getNa(q));
               weightedSumOfPa += (conditionalOrderWrate*nd.getPa(q, p)/nd.getNa(q));
             }
             break;
           case 4:
             if (nd.getNa(q)>0) {
-            weightedDenominator += conditionalOrderBrate;
+              weightedDenominator += conditionalOrderBrate;
               weightedSumOfWa += (conditionalOrderBrate*nd.getWa(q, p)/nd.getNa(q));
               weightedSumOfPa += (conditionalOrderBrate*nd.getPa(q, p)/nd.getNa(q));
             }
@@ -202,7 +202,7 @@ class UCT1Simulator extends simulators {
   void initialPlayoutForNewLeaf(uctNode node, int countMax) {
     //println("uctMctsBrain:プレイアウトを"+countMax+"回行う");
     // 仮定：onRGWBは設定済み
-    println(node.id+":onRGWB={"+node.onRGWB[1]+","+node.onRGWB[2]+","+node.onRGWB[3]+","+node.onRGWB[4]+"}");
+    //println(node.id+":onRGWB={"+node.onRGWB[1]+","+node.onRGWB[2]+","+node.onRGWB[3]+","+node.onRGWB[4]+"}");
     for (int q=1; q<5; q++) {
       if (node.onRGWB[q]==false)   continue;//onRGWBでパスが決まっている者は行わない。
       ArrayList<uctNode> tmpNodes;
@@ -235,11 +235,11 @@ class UCT1Simulator extends simulators {
     }
   }
   void backPropagateFromNode(uctNode leaf) {
-    println("-leaf name:"+leaf.id);
+    //println("-leaf name:"+leaf.id);
     uctNode nd = leaf;
     while (nd.depth>1 && nd != leaf.ancestor) {
       uctNode ndParent = nd.parent;
-      println(nd.id+"->"+ndParent.id+"("+nd.player+")");
+      //println(nd.id+"->"+ndParent.id+"("+nd.player+")");
       ndParent.setNa(nd.player, ndParent.no[nd.player]);
       for (int p=1; p<5; p++) {
         ndParent.copyWo2Wa(nd.player, p);
@@ -356,7 +356,8 @@ class UCT1Simulator extends simulators {
         qtyNodes[0] ++;//ノード総数のカウント
         qtyNodes[1] ++;//深さ１ノードのカウント
         rootNode.legalMoves.add(newNode);//合法手リストに追加
-        newNode.onRGWB = new boolean[5];//お立ちの設定
+        bestMoves.add(newNode);
+        //newNode.onRGWB = new boolean[5];//お立ちの設定
         for (int p=1; p<5; p++) {//チャンスノードにノードをぶら下げるかどうかのフラグ
           if ( isPassChildrenList(newNode, p)) newNode.onRGWB[p]=false;
           else newNode.onRGWB[p]=true;
@@ -375,8 +376,9 @@ class UCT1Simulator extends simulators {
     newNode.activeNodes=new ArrayList<uctNode>();
     qtyNodes[0] ++;
     qtyNodes[1] ++;
-    rootNode.legalMoves.add(newNode);//ルートノードにぶら下げる
-    newNode.onRGWB = new boolean[5];
+    rootNode.legalMoves.add(newNode);//合法手リストに追加
+    bestMoves.add(newNode);
+    //newNode.onRGWB = new boolean[5];
     mainBoard.copyBoardToSub(subBoard);//ここは短縮化できるが、上との対照からこのままにしたほうがいい気がする。
     subBoard.copyBoardToBd(newNode.bd);
     for (int p=1; p<5; p++) {//チャンスノードにノードをぶら下げるかどうかのフラグ
@@ -388,7 +390,7 @@ class UCT1Simulator extends simulators {
     playoutCountPerQueue = int(3000/rootNode.legalMoves.size());//1回のコールで何回プレイアウトを行うかの見積もり。再設定せよ。
     for (uctNode nd : rootNode.legalMoves) {
       addChildrenUnderChanceNodes(nd);
-      initialPlayoutForNewLeaf(nd, 1);// 10 にする。
+      initialPlayoutForNewLeaf(nd, 10);// 10 にする。
       //for (uctNode leaf : nd.activeNodes){//計算の重複なので、省略可能。
       //  leaf.uctValue=leaf.UCBValue(/*leaf.player,*/nd.na);
       //}
@@ -458,13 +460,44 @@ class UCT1Simulator extends simulators {
     if (underCalculation==3)
       underCalculation=0;//繰り返し
   }
+  void expandLeaf(uctNode leaf) {
+  }
   @Override
     void runMCRegular() {// loop
     //トップスコアの手ノードから見て、３σ以上離れているものをbestMovesから除外して作業の対象から外す。
     //その上で、停止条件をstopIterationから決める。
-    underCalculation ++;//計算中表示のためのアルゴリズム
-    if (underCalculation==3)
-      underCalculation=0;//繰り返し
+    for (int repeat=0; repeat<playoutCountPerQueue; repeat++) {
+      for (uctNode ancestor : bestMoves) {//bestMovesの中身は最初はlegalMoves
+        //legalNodeごとにucb1値最大のノードをピックアップする
+        uctNode uctMaxNode = getUctMaxNode(ancestor.activeNodes, qtyPlayouts);
+        if (uctMaxNode==null) {// すでに尽きていてもこうなる。
+          ;        
+        } else {
+          // uctMaxNodeについてプレイアウトを行う。
+        
+          //プレイアウト回数が閾値まできたら、展開を行ってactiveNodesを更新する。-> 別関数expandLeaf(leaf)
+          if (repeat%500==0) {
+            //legalMovesの中から、有望と思われないものを休ませる。オプション
+            underCalculation ++;//計算中表示のためのアルゴリズム
+            if (underCalculation==3)
+              underCalculation=0;//繰り返し
+            // 画面表示
+          }
+        }
+      }
+    }
+  }
+  uctNode getUctMaxNode(ArrayList<uctNode> nds, int totalPlayout) {
+    float maxUct=-100;
+    uctNode maxUctNode=null;
+    for (uctNode node : nds) {
+      float newUct = node.UCBValue(totalPlayout) ;
+      if (newUct>maxUct) {
+        maxUct=newUct;
+        maxUctNode=node;
+      }
+    }
+    return maxUctNode;
   }
   @Override
     void gameEnd() {// terminate
@@ -479,7 +512,7 @@ class UCT1Simulator extends simulators {
 }
 
 void uct1Simulator() {
-  // UCB1手読み
+  // UCT読み
   if (mySimulator==null) mySimulator = new UCT1Simulator();
   if (simulationManager==sP.GameStart) {
     mySimulator.GameStart();
@@ -495,10 +528,10 @@ void uct1Simulator() {
     //} else if (simulationManager == sP.runMC) {
     //  if (mySimulator.mainBoard.attackChanceP()) {// アタックチャンス問題のとき
     //    mySimulator.runMCAttackChance();
-    //  } else {
-    //    mySimulator.runMCRegular();
-    //  }
+  } else {
+    mySimulator.runMCRegular();
   }
+
   mySimulator.mainBoard.displaySimUct();// Uct1 ディスプレイ
   showDispTree();
 }
