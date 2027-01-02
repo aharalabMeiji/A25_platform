@@ -215,7 +215,7 @@ class gameTree {
     text("↓", utils.unitSize*0.6, utils.mainU+utils.unitSize*0.425);
     textAlign(LEFT, TOP);
     treeNode21.showTreeNode(utils.unitSize*0.04, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
-    treeNode22.showTreeNode(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
+    treeNode22.showTreeNode(utils.unitSize*0.35, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,color3);
     treeNode23.showTreeNode(utils.unitSize*0.66, utils.mainU+utils.unitSize*0.46, utils.unitSize*0.3,0);
     textAlign(LEFT, CENTER);
     showReturnButton();
@@ -241,6 +241,10 @@ class gameTree {
       color2++;
       if (color2==5) color2=1;
       NL2id=-1;
+      setAllPanes();
+    } else if (buttonTree22.mouseOn()) {
+      color3++;
+      if (color3==5) color3=1;
       setAllPanes();
     } else if(buttonTreeUp.mouseOn()){
       NL1 = NL2;

@@ -47,6 +47,8 @@ class uctNode{
     id="";
     depth=0;    
     attackChanceNode=false;
+    onRGWB=new boolean[5];
+    onRGWB[1]=onRGWB[2]=onRGWB[3]=onRGWB[4]=true;
   }
   void initRewardOfNode(){
     na=0;nx=new float[5];no=new float[5];

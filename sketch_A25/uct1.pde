@@ -119,44 +119,56 @@ class UCT1Simulator extends simulators {
     }
     startTime=millis();
   }
-  void backPropagateFromChanceNodeToNode(uctNode nd){
+  void backPropagateFromChanceNodeToNode(uctNode nd) {
+    //println("backPropagateFromChanceNodeToNode:"+nd.id);
     nd.na = 0;
-    for (int q=1; q<5; q++){
+    for (int q=1; q<5; q++) {
       nd.addNa(0, nd.getNa(q));//
     }
-    for (int p=1; p<5; p++){
+    //println("na=["+nd.na+","+nd.nx[1]+","+nd.nx[2]+","+nd.nx[3]+","+nd.nx[4]+"]");
+    for (int p=1; p<5; p++) {
       float weightedDenominator=0;
       float weightedSumOfWa=0;
       float weightedSumOfPa=0;
-      for (int q=1; q<5; q++){
-        if (nd.onRGWB[q]){
-          switch(q){
+      for (int q=1; q<5; q++) {
+        if (nd.onRGWB[q]) {
+          switch(q) {
           case 1:
+            if (nd.getNa(q)>0) {
             weightedDenominator += conditionalOrderRrate;
-            weightedSumOfWa += (conditionalOrderRrate*nd.getWa(q,p)/nd.getNa(q));
-            weightedSumOfPa += (conditionalOrderRrate*nd.getPa(q,p)/nd.getNa(q));
+              weightedSumOfWa += (conditionalOrderRrate*nd.getWa(q, p)/nd.getNa(q));
+              weightedSumOfPa += (conditionalOrderRrate*nd.getPa(q, p)/nd.getNa(q));
+            }
             break;
           case 2:
+            if (nd.getNa(q)>0) {
             weightedDenominator += conditionalOrderGrate;
-            weightedSumOfWa += (conditionalOrderGrate*nd.getWa(q,p)/nd.getNa(q));
-            weightedSumOfPa += (conditionalOrderGrate*nd.getPa(q,p)/nd.getNa(q));
+              weightedSumOfWa += (conditionalOrderGrate*nd.getWa(q, p)/nd.getNa(q));
+              weightedSumOfPa += (conditionalOrderGrate*nd.getPa(q, p)/nd.getNa(q));
+            }
             break;
           case 3:
+            if (nd.getNa(q)>0) {
             weightedDenominator += conditionalOrderWrate;
-            weightedSumOfWa += (conditionalOrderWrate*nd.getWa(q,p)/nd.getNa(q));
-            weightedSumOfPa += (conditionalOrderWrate*nd.getPa(q,p)/nd.getNa(q));
+              weightedSumOfWa += (conditionalOrderWrate*nd.getWa(q, p)/nd.getNa(q));
+              weightedSumOfPa += (conditionalOrderWrate*nd.getPa(q, p)/nd.getNa(q));
+            }
             break;
           case 4:
+            if (nd.getNa(q)>0) {
             weightedDenominator += conditionalOrderBrate;
-            weightedSumOfWa += (conditionalOrderBrate*nd.getWa(q,p)/nd.getNa(q));
-            weightedSumOfPa += (conditionalOrderBrate*nd.getPa(q,p)/nd.getNa(q));
+              weightedSumOfWa += (conditionalOrderBrate*nd.getWa(q, p)/nd.getNa(q));
+              weightedSumOfPa += (conditionalOrderBrate*nd.getPa(q, p)/nd.getNa(q));
+            }
             break;
           }
         }
+        //println("q="+q+":nd.onRGWB[q]="+nd.onRGWB[q]+":weightedSumOfWa="+weightedSumOfWa+":weightedDenominator="+weightedDenominator);
       }
-      nd.setWa(0,p,(weightedSumOfWa/weightedDenominator*nd.na));  
-      nd.setPa(0,p,(weightedSumOfPa/weightedDenominator*nd.na));  
-    }  
+      //println(weightedSumOfWa, weightedSumOfPa, weightedDenominator, nd.na);
+      nd.setWa(0, p, (weightedSumOfWa/weightedDenominator*nd.na));
+      nd.setPa(0, p, (weightedSumOfPa/weightedDenominator*nd.na));
+    }
   }
   @Override
     void initialPlayouts(ArrayList<uctNode> nodes, int countMax) {
@@ -166,9 +178,9 @@ class UCT1Simulator extends simulators {
       nd.na=0;
       for (int p=1; p<5; p++) {
         nd.nx[p]=0;
-        for (int q=0; q<5; q++){
-          nd.setWa(q,p,0);
-          nd.setPa(q,p,0);
+        for (int q=0; q<5; q++) {
+          nd.setWa(q, p, 0);
+          nd.setPa(q, p, 0);
         }
       }
       //println("uctMctsBrain:プレイアウトをcountMax回行う");
@@ -179,7 +191,7 @@ class UCT1Simulator extends simulators {
           playoutWinPoint = playoutToEnd(subBoard, Participants, q);//ここは次手番をqに限定
           qtyPlayouts ++;
           //waRには「積み上げ」、waには「平均化」
-          playoutWinPoint.addWPToNode(nd, q); 
+          playoutWinPoint.addWPToNode(nd, q);
           backPropagateFromChanceNodeToNode(nd);
         }
       }
@@ -187,53 +199,79 @@ class UCT1Simulator extends simulators {
     // 最善勝率より、かなり低い枝はカットする。-> 不採用
     // 優勝が決まっているときには、優勝を逃す可能性のある枝を切る。-> 不採用
   }
-  void initialPlayoutForNewLeaf(uctNode node, int countMax){
-    //println("uctMctsBrain:プレイアウトをcountMax回行う");
+  void initialPlayoutForNewLeaf(uctNode node, int countMax) {
+    //println("uctMctsBrain:プレイアウトを"+countMax+"回行う");
+    // 仮定：onRGWBは設定済み
+    println(node.id+":onRGWB={"+node.onRGWB[1]+","+node.onRGWB[2]+","+node.onRGWB[3]+","+node.onRGWB[4]+"}");
     for (int q=1; q<5; q++) {
       if (node.onRGWB[q]==false)   continue;//onRGWBでパスが決まっている者は行わない。
       ArrayList<uctNode> tmpNodes;
-      switch(q){
-        case 1: tmpNodes=node.childR;break;
-        case 2: tmpNodes=node.childG;break;
-        case 3: tmpNodes=node.childW;break;
-        case 4: default: tmpNodes=node.childB;
+      switch(q) {
+      case 1:
+        tmpNodes=node.childR;
+        break;
+      case 2:
+        tmpNodes=node.childG;
+        break;
+      case 3:
+        tmpNodes=node.childW;
+        break;
+      case 4:
+      default:
+        tmpNodes=node.childB;
       }
-      for (uctNode leaf : tmpNodes){
+      for (uctNode leaf : tmpNodes) {
         for (int count=0; count<countMax; count++) {
           int r = int(random(4))+1;
           subBoard.copyBdToBoard(leaf.bd);
           playoutWinPoint = playoutToEnd(subBoard, Participants, r);//ここは次手番をrに限定
           qtyPlayouts ++;
           //waRには「積み上げ」、waには「平均化」
-          playoutWinPoint.addWPToNode(leaf, r); 
+          playoutWinPoint.addWPToNode(leaf, r);
           backPropagateFromChanceNodeToNode(leaf);
           backPropagateFromNode(leaf);
         }
       }
     }
   }
-  void backPropagateFromNode(uctNode leaf){
+  void backPropagateFromNode(uctNode leaf) {
+    println("-leaf name:"+leaf.id);
     uctNode nd = leaf;
-    while (nd.depth>1 && nd != leaf.ancestor){
+    while (nd.depth>1 && nd != leaf.ancestor) {
       uctNode ndParent = nd.parent;
+      println(nd.id+"->"+ndParent.id+"("+nd.player+")");
       ndParent.setNa(nd.player, ndParent.no[nd.player]);
-      for (int p=1; p<5; p++){
+      for (int p=1; p<5; p++) {
         ndParent.copyWo2Wa(nd.player, p);
         ndParent.copyPo2Pa(nd.player, p);
       }
       ArrayList<uctNode> tmpNodes=null;
-      switch(nd.player){
-        case 1: tmpNodes = ndParent.childR;break;
-        case 2: tmpNodes = ndParent.childG;break;
-        case 3: tmpNodes = ndParent.childW;break;
-        case 4: default: tmpNodes = ndParent.childB;
+      switch(nd.player) {
+      case 1:
+        tmpNodes = ndParent.childR;
+        break;
+      case 2:
+        tmpNodes = ndParent.childG;
+        break;
+      case 3:
+        tmpNodes = ndParent.childW;
+        break;
+      case 4:
+      default:
+        tmpNodes = ndParent.childB;
       }
-      for (uctNode node : tmpNodes){
+      for (uctNode node : tmpNodes) {
+        //print(node.id);
+        //print(",na:"+ndParent.getNa(nd.player));
         ndParent.addNa(nd.player, node.na);
-        for (int p=1; p<5; p++){
-          ndParent.addWa(nd.player, p, node.getWa(0,p));
-          ndParent.addPa(nd.player, p, node.getPa(0,p));
+        //print("->"+ndParent.getNa(nd.player));
+        for (int p=1; p<5; p++) {
+          //print(":wa["+p+"];"+ndParent.getWa(nd.player,p));
+          ndParent.addWa(nd.player, p, node.getWa(0, p));
+          ndParent.addPa(nd.player, p, node.getPa(0, p));
+          //print("->"+ndParent.getWa(nd.player,p));
         }
+        //println();
       }
       backPropagateFromChanceNodeToNode(ndParent);
       nd = nd.parent;
@@ -304,10 +342,17 @@ class UCT1Simulator extends simulators {
       if (mainBoard.vp[k]>0) {
         uctNode newNode = new uctNode();
         // 自分自身が先祖// 親はいない
-        newNode.setParameters(rootPlayer, k, //
-          rootNode.id + (kifu.playerColCode[rootPlayer]+nf(k+1, 2)),
-          1, newNode, null, false);//深さ１なので、player=rootPlayer
+        newNode.setParameters(//
+          rootPlayer, //
+          k, //move
+          rootNode.id + (kifu.playerColCode[rootPlayer]+nf(k+1, 2)), //id
+          1, //_depth
+          newNode, //ancestor
+          null, //parent
+          false//attackChanceNode
+          );//深さ１なので、player=rootPlayer
         newNode.setRootPlayer(rootPlayer);
+        newNode.activeNodes=new ArrayList<uctNode>();
         qtyNodes[0] ++;//ノード総数のカウント
         qtyNodes[1] ++;//深さ１ノードのカウント
         rootNode.legalMoves.add(newNode);//合法手リストに追加
@@ -327,6 +372,7 @@ class UCT1Simulator extends simulators {
       rootNode.id+(":"+kifu.playerColCode[rootPlayer]+"26"),
       1, newNode, null, false);
     newNode.setRootPlayer(rootPlayer);
+    newNode.activeNodes=new ArrayList<uctNode>();
     qtyNodes[0] ++;
     qtyNodes[1] ++;
     rootNode.legalMoves.add(newNode);//ルートノードにぶら下げる
@@ -340,19 +386,19 @@ class UCT1Simulator extends simulators {
 
     underCalculation=0;//計算厨であることを示すフラグ
     playoutCountPerQueue = int(3000/rootNode.legalMoves.size());//1回のコールで何回プレイアウトを行うかの見積もり。再設定せよ。
-    for (uctNode nd : rootNode.legalMoves){
+    for (uctNode nd : rootNode.legalMoves) {
       addChildrenUnderChanceNodes(nd);
-      initialPlayoutForNewLeaf(nd, 10);
+      initialPlayoutForNewLeaf(nd, 1);// 10 にする。
       //for (uctNode leaf : nd.activeNodes){//計算の重複なので、省略可能。
       //  leaf.uctValue=leaf.UCBValue(/*leaf.player,*/nd.na);
       //}
     }
     //チャンスノードごとに一定数の試行プレイアウトを行う。最低10回×４くらいか。
   }
-  void addChildrenUnderChanceNodes(uctNode node){
+  void addChildrenUnderChanceNodes(uctNode node) {
     for (int q=1; q<5; q++)
       node.no[q] = node.nx[q];
-    for (int pq=0; pq<25; pq++){
+    for (int pq=0; pq<25; pq++) {
       node.po[pq] = node.px[pq];
       node.wo[pq] = node.wx[pq];
     }
@@ -360,41 +406,46 @@ class UCT1Simulator extends simulators {
     node.childG=new ArrayList<uctNode>();
     node.childW=new ArrayList<uctNode>();
     node.childB=new ArrayList<uctNode>();
-    for (int p=1; p<5; p++){
+    node.activeNodes=new ArrayList<uctNode>();
+    for (int p=1; p<5; p++) {
       mainBoard.copyBdToBoard(node.bd);
       mainBoard.buildVP(p);
-      if (mainBoard.attackChanceP()){// addChildrenUnderChanceNodesAttackChance
-        for (int k=0; k<25; k++){
-          if (mainBoard.vp[k]>0){
-            for (int kac=0; kac<25; kac++){
-              if (mainBoard.s[kac].col>0 || k==kac){
+      if (mainBoard.attackChanceP()) {// addChildrenUnderChanceNodesAttackChance
+        for (int k=0; k<25; k++) {
+          if (mainBoard.vp[k]>0) {
+            for (int kac=0; kac<25; kac++) {
+              if (mainBoard.s[kac].col>0 || k==kac) {
                 uctNode newNode=new uctNode();
               }
             }
           }
         }
       } else {// addChildrenUnderChanceNodesRegular
-        for (int k=0; k<25; k++){
-          if(mainBoard.vp[k]>0){
+        for (int k=0; k<25; k++) {
+          if (mainBoard.vp[k]>0) {
             uctNode newNode=new uctNode();
             newNode.rootPlayer = node.ancestor.player;
             newNode.id = node.id+kifu.playerColCode[p]+nf(k+1, 2);
+            newNode.player=p;
             newNode.depth = node.depth+1;
             newNode.parent = node;
             newNode.ancestor = node.ancestor;
-            switch(p){
-            case 1: node.childR.add(newNode);break;
-            case 2: node.childG.add(newNode);break;
-            case 3: node.childW.add(newNode);break;
-            case 4: node.childB.add(newNode);
+            switch(p) {
+            case 1:
+              node.childR.add(newNode);
+              break;
+            case 2:
+              node.childG.add(newNode);
+              break;
+            case 3:
+              node.childW.add(newNode);
+              break;
+            case 4:
+              node.childB.add(newNode);
             }
-            assert node!=null;
-            assert node.ancestor!=null;
-            assert node.ancestor.activeNodes!=null;
-            print("uct1:line390"+node.ancestor.activeNodes.size();)
             node.ancestor.activeNodes.add(newNode);
             mainBoard.copyBoardToSub(subBoard);
-            subBoard.move(p,k);
+            subBoard.move(p, k);
             subBoard.copyBoardToBd(newNode.bd);
           }
         }
@@ -404,7 +455,7 @@ class UCT1Simulator extends simulators {
   @Override
     void runMCAttackChance() {// loop
     underCalculation ++;//計算中表示のためのアルゴリズム
-    if (underCalculation==3) 
+    if (underCalculation==3)
       underCalculation=0;//繰り返し
   }
   @Override
@@ -412,9 +463,8 @@ class UCT1Simulator extends simulators {
     //トップスコアの手ノードから見て、３σ以上離れているものをbestMovesから除外して作業の対象から外す。
     //その上で、停止条件をstopIterationから決める。
     underCalculation ++;//計算中表示のためのアルゴリズム
-    if (underCalculation==3) 
+    if (underCalculation==3)
       underCalculation=0;//繰り返し
-      
   }
   @Override
     void gameEnd() {// terminate
